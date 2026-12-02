@@ -24,7 +24,7 @@ internal fun String.withPrefixEachLines(prefix: String) =
         .lines()
         .joinToString("\n") { "$prefix$it" }
 
-private val KOTLIN_HARD_KEYWORDS =
+private val KotlinHardKeywords =
     setOf(
         "as",
         "break",
@@ -56,11 +56,11 @@ private val KOTLIN_HARD_KEYWORDS =
         "while",
     )
 
-private val VALID_KOTLIN_IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
+private val ValidKotlinIdentifier = Regex("[A-Za-z_][A-Za-z0-9_]*")
 
 /**
  * Kotlin の識別子としてそのまま使えない名前はバッククォートで囲んで返す。
  * 対象: hard keyword（`is` / `object` …）/ 識別子に使えない文字を含む（`under-package` のハイフンなど）/
  * 数字始まり / 空文字。enum 定数名や data class のプロパティ名をコードに埋め込むときに使う。
  */
-internal fun String.escapeKotlinIdentifierIfNeeded(): String = if (matches(VALID_KOTLIN_IDENTIFIER) && this !in KOTLIN_HARD_KEYWORDS && !contains(Regex("\\s"))) this else "`$this`"
+internal fun String.escapeKotlinIdentifierIfNeeded(): String = if (matches(ValidKotlinIdentifier) && this !in KotlinHardKeywords && !contains(Regex("\\s"))) this else "`$this`"

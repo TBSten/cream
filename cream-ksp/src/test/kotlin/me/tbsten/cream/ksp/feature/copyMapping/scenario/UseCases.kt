@@ -14,9 +14,9 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.containing
 import me.tbsten.cream.ksp.testing.poet.dataClass
 
-private val NULLABLE_STRING = STRING.copy(nullable = true)
-private val NULLABLE_INT = INT.copy(nullable = true)
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+private val NullableString = STRING.copy(nullable = true)
+private val NullableInt = INT.copy(nullable = true)
+private val JvmInlineAnnotation = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
 
 internal fun layerModelMappingUseCase(): SnapshotScenario {
     val holder =
@@ -27,7 +27,7 @@ internal fun layerModelMappingUseCase(): SnapshotScenario {
             .withCopyMapping(
                 source = classNameOf("GetItemApiResponse", "Item"),
                 target = classNameOf("Item"),
-                properties = listOf("imageUrl" to "thumbnailUrl"),
+                properties = mapOf("imageUrl" to "thumbnailUrl"),
             )
     val apiResponse =
         dataClass("GetItemApiResponse", Prop("item", classNameOf("GetItemApiResponse", "Item")))
@@ -36,9 +36,9 @@ internal fun layerModelMappingUseCase(): SnapshotScenario {
                     "Item",
                     Prop("itemId"),
                     Prop("name"),
-                    Prop("price", NULLABLE_INT),
+                    Prop("price", NullableInt),
                     Prop("description"),
-                    Prop("imageUrl", NULLABLE_STRING),
+                    Prop("imageUrl", NullableString),
                     Prop("stock", INT),
                     Prop("updatedAt"),
                 ),
@@ -48,12 +48,12 @@ internal fun layerModelMappingUseCase(): SnapshotScenario {
             "Item",
             Prop("itemId", classNameOf("ItemId")),
             Prop("name"),
-            Prop("price", NULLABLE_INT),
+            Prop("price", NullableInt),
             Prop("description"),
-            Prop("thumbnailUrl", NULLABLE_STRING),
+            Prop("thumbnailUrl", NullableString),
             Prop("stock", INT),
             Prop("updatedAt", ClassName("java.time", "Instant")),
         )
-    val itemId = clazz("ItemId", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE))
+    val itemId = clazz("ItemId", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JvmInlineAnnotation))
     return SnapshotScenario(holder, apiResponse, domainItem, itemId)
 }

@@ -197,7 +197,7 @@ Suite built: `feature/combineMapping/scenario/` (13 files / 38 scenarios / 114 g
 - multiSource families byte-identical to combineFrom (config-array `@Map` ≡ member `@Map` via same core).
 - Deferred (framework limits, like copyMapping): typealias (`SnapshotScenario` can't carry `TypeAliasSpec`),
   cross-package multi-file grouping + the one-bad-annotation-suppresses-holder short-circuit (single
-  `GENERATED_PACKAGE` generator can't express multi-package input) → EdgeUsage / integration tests.
+  `GeneratedPackage` generator can't express multi-package input) → EdgeUsage / integration tests.
 - Existing test data: `test/src/commonTest/.../combineMapping/{Basic,TypeAlias,PropertyMapping,Overlap,FunName,MultiSource}Test.kt`
 
 ## ParentOptional — child property → nullable accessor on sealed ancestors  ✅ DONE — live reference (sealed-parent accessor)

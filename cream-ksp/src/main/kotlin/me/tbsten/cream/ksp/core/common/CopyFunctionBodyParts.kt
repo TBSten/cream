@@ -6,7 +6,7 @@ import com.google.devtools.ksp.symbol.KSTypeParameter
 import me.tbsten.cream.ksp.core.error.UnknownCreamException
 import me.tbsten.cream.ksp.core.error.reportToGithub
 import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
-import me.tbsten.cream.ksp.util.isCountMoreThan
+import me.tbsten.cream.ksp.util.hasAtLeast
 import me.tbsten.cream.ksp.util.ksp.asString
 import me.tbsten.cream.ksp.util.lines
 
@@ -154,18 +154,16 @@ internal fun Appendable.appendWhereClause(
 ) {
     val whereTypeParameters =
         typeParameters
-            .filter { (_, typeParam) -> typeParam.bounds.isCountMoreThan(2, include = true) }
+            .filter { (_, typeParam) -> typeParam.bounds.hasAtLeast(2) }
     if (whereTypeParameters.isEmpty()) return
     append(" where ")
     append(
         whereTypeParameters
             .flatMap { (name, typeParam) ->
-                typeParam.bounds.map {
-                    Pair(name, it)
+                typeParam.bounds.map { bound ->
+                    "$name : ${bound.resolve().asString(omitPackages = omitPackages)}"
                 }
-            }.joinToString(", ") { (name, bound) ->
-                "$name : ${bound.resolve().asString(omitPackages = omitPackages)}"
-            },
+            }.joinToString(", "),
     )
 }
 
@@ -180,7 +178,7 @@ internal fun Appendable.appendConstructorCallBody(
     append(" = ${targetClass.fullName}(")
     appendLine()
     constructor.parameters.forEach { param ->
-        val escaped = param.name!!.asString().escapeKotlinIdentifier()
+        val escaped = param.nameOrThrow.escapeKotlinIdentifier()
         appendLine("    $escaped = $escaped,")
     }
     appendLine(")")

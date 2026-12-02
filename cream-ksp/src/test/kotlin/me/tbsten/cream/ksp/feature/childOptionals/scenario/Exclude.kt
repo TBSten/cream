@@ -16,8 +16,8 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(ChildOptionals.Exclude::class).build()
-private val PARENT_OPTIONAL = AnnotationSpec.builder(ParentOptional::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(ChildOptionals.Exclude::class).build()
+private val ParentOptionalAnnotation = AnnotationSpec.builder(ParentOptional::class).build()
 
 /**
  * A leaf property carrying BOTH `@ParentOptional` and `@ChildOptionals.Exclude`: the explicit
@@ -36,8 +36,8 @@ private fun parentOptionalOverridesExcludeScenario(): SnapshotScenario {
                     .addParameter(
                         ParameterSpec
                             .builder("amount", INT)
-                            .addAnnotation(PARENT_OPTIONAL)
-                            .addAnnotation(EXCLUDE)
+                            .addAnnotation(ParentOptionalAnnotation)
+                            .addAnnotation(ExcludeAnnotation)
                             .build(),
                     ).build(),
             ).addProperty(PropertySpec.builder("amount", INT).initializer("amount").build())
@@ -60,7 +60,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                             childClass(
                                 "Success",
                                 classNameOf("Source"),
-                                props = listOf(Prop("data"), Prop("trace", paramAnnotation = EXCLUDE)),
+                                props = listOf(Prop("data"), Prop("trace", paramAnnotation = ExcludeAnnotation)),
                             ),
                             objectChild("Loading", classNameOf("Source")),
                         ),
@@ -77,7 +77,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                             childClass(
                                 "Success",
                                 classNameOf("Source"),
-                                props = listOf(Prop("message", paramAnnotation = EXCLUDE), Prop("data")),
+                                props = listOf(Prop("message", paramAnnotation = ExcludeAnnotation), Prop("data")),
                             ),
                             childClass("Failure", classNameOf("Source"), props = listOf(Prop("message"))),
                         ),
@@ -94,12 +94,12 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                             childClass(
                                 "Success",
                                 classNameOf("Source"),
-                                props = listOf(Prop("token", paramAnnotation = EXCLUDE), Prop("data")),
+                                props = listOf(Prop("token", paramAnnotation = ExcludeAnnotation), Prop("data")),
                             ),
                             childClass(
                                 "Failure",
                                 classNameOf("Source"),
-                                props = listOf(Prop("token", paramAnnotation = EXCLUDE), Prop("error")),
+                                props = listOf(Prop("token", paramAnnotation = ExcludeAnnotation), Prop("error")),
                             ),
                         ),
                 ),
@@ -117,7 +117,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                             objectChild("Loading", classNameOf("Source")),
                         ),
                 ),
-                dataClass("Unrelated", Prop("ignored", paramAnnotation = EXCLUDE)),
+                dataClass("Unrelated", Prop("ignored", paramAnnotation = ExcludeAnnotation)),
             ),
         "parentOptionalOverridesExclude" to parentOptionalOverridesExcludeScenario(),
     )

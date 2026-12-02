@@ -7,7 +7,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.generatedClassName
 
 /** `@CombineMapping` を載せる holder。生成関数の可視性は visibility 引数（無ければ target）に従う。 */
 internal fun mappingHolder(): TypeSpec = TypeSpec.objectBuilder("Mapping").build()
@@ -16,7 +16,7 @@ internal fun mappingHolder(): TypeSpec = TypeSpec.objectBuilder("Mapping").build
 internal fun TypeSpec.withCombineMapping(
     sources: List<ClassName>,
     target: ClassName,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: Map<String, String> = emptyMap(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -45,7 +45,7 @@ internal fun combineMapping(
     holder: TypeSpec,
     sources: List<TypeSpec>,
     target: TypeSpec,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: Map<String, String> = emptyMap(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -54,13 +54,13 @@ internal fun combineMapping(
     SnapshotScenario(
         listOf(
             holder.withCombineMapping(
-                sources.map { classNameOf(it.name!!) },
-                classNameOf(target.name!!),
-                properties,
-                excludes,
-                visibility,
-                kdoc,
-                funName,
+                sources = sources.map { it.generatedClassName },
+                target = target.generatedClassName,
+                properties = properties,
+                excludes = excludes,
+                visibility = visibility,
+                kdoc = kdoc,
+                funName = funName,
             ),
         ) + sources + target,
     )
@@ -71,19 +71,19 @@ private fun sourcesBlock(sources: List<ClassName>): CodeBlock =
         .add("[")
         .apply {
             sources.forEachIndexed { index, source ->
-                if (index > 0) add(", ")
+                if (0 < index) add(", ")
                 add("%T::class", source)
             }
         }.add("]")
         .build()
 
-private fun propertiesBlock(properties: List<Pair<String, String>>): CodeBlock =
+private fun propertiesBlock(properties: Map<String, String>): CodeBlock =
     CodeBlock
         .builder()
         .add("[")
         .apply {
-            properties.forEachIndexed { index, (source, target) ->
-                if (index > 0) add(", ")
+            properties.entries.forEachIndexed { index, (source, target) ->
+                if (0 < index) add(", ")
                 add("%T(source = %S, target = %S)", CombineMapping.Map::class, source, target)
             }
         }.add("]")
@@ -95,7 +95,7 @@ private fun excludesBlock(excludes: List<String>): CodeBlock =
         .add("[")
         .apply {
             excludes.forEachIndexed { index, name ->
-                if (index > 0) add(", ")
+                if (0 < index) add(", ")
                 add("%S", name)
             }
         }.add("]")

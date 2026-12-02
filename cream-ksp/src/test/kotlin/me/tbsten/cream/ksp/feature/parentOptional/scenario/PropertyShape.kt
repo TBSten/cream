@@ -12,7 +12,7 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
@@ -41,7 +41,7 @@ private fun bodyPropChildScenario(vararg bodyProps: PropertySpec): SnapshotScena
                     TypeSpec
                         .classBuilder("Child")
                         .addSuperinterface(classNameOf("Source"))
-                        .apply { bodyProps.forEach { addProperty(it) } }
+                        .addProperties(bodyProps.asList())
                         .build(),
                     objectChild("Empty", classNameOf("Source")),
                 ),
@@ -57,7 +57,7 @@ private fun typealiasScenario(): SnapshotScenario =
     SnapshotScenario(
         listOf(
             FileSpec
-                .builder(GENERATED_PACKAGE, "$GENERATED_PACKAGE.Source")
+                .builder(GeneratedPackage, "$GeneratedPackage.Source")
                 .addTypeAlias(TypeAliasSpec.builder("UserId", STRING).build())
                 .addType(
                     sealedInterfaceParent(

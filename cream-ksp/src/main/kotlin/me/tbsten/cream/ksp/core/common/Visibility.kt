@@ -34,7 +34,13 @@ internal val KSClassDeclaration.visibilityStr: String
  */
 context(options: CreamOptions)
 internal fun CopyVisibility.toModifierString(inheritFrom: KSClassDeclaration): String {
-    val effective = if (this == CopyVisibility.INHERIT) options.defaultVisibility else this
+    val effective =
+        when (this) {
+            CopyVisibility.INHERIT -> options.defaultVisibility
+            CopyVisibility.PUBLIC,
+            CopyVisibility.INTERNAL,
+            -> this
+        }
     return when (effective) {
         CopyVisibility.INHERIT -> inheritFrom.visibilityStr
         CopyVisibility.PUBLIC -> "public"
@@ -58,5 +64,5 @@ internal fun KSAnnotation.copyVisibilityArgument(name: String = "visibility"): C
             is String -> value
             else -> return CopyVisibility.INHERIT
         }
-    return runCatching { CopyVisibility.valueOf(entryName) }.getOrDefault(CopyVisibility.INHERIT)
+    return CopyVisibility.entries.firstOrNull { it.name == entryName } ?: CopyVisibility.INHERIT
 }

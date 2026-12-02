@@ -19,7 +19,7 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
     AnnotationSpec.builder(CopyToChildren.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
 
-private val EXCLUDE = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
 
 /**
  * `@CopyToChildren.Map` 用の data class child。ctor は子固有の命名 [ownProps] + override の [overrideProps] を持ち、
@@ -30,7 +30,7 @@ private fun mappedChild(
     parent: ClassName,
     ownProps: List<Prop> = emptyList(),
     overrideProps: List<Prop> = emptyList(),
-    getterOverrides: List<Pair<String, String>> = emptyList(),
+    getterOverrides: Map<String, String> = emptyMap(),
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
     (ownProps + overrideProps).forEach { constructor.addParameter(it.name, it.type) }
@@ -70,7 +70,7 @@ private fun mapAndExcludeParent(): TypeSpec =
             PropertySpec
                 .builder("sourceName", STRING)
                 .addAnnotation(mapAnno("targetName"))
-                .addAnnotation(EXCLUDE)
+                .addAnnotation(ExcludeAnnotation)
                 .build(),
         ).addProperty(PropertySpec.builder("shared", STRING).build())
         .addType(
@@ -79,7 +79,7 @@ private fun mapAndExcludeParent(): TypeSpec =
                 classNameOf("Source"),
                 ownProps = listOf(Prop("targetName")),
                 overrideProps = listOf(Prop("shared")),
-                getterOverrides = listOf("sourceName" to "targetName"),
+                getterOverrides = mapOf("sourceName" to "targetName"),
             ),
         ).build()
 
@@ -97,7 +97,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                                 classNameOf("Source"),
                                 ownProps = listOf(Prop("targetName")),
                                 overrideProps = listOf(Prop("shared")),
-                                getterOverrides = listOf("sourceName" to "targetName"),
+                                getterOverrides = mapOf("sourceName" to "targetName"),
                             ),
                         ),
                 ),
@@ -114,7 +114,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                                 classNameOf("Source"),
                                 ownProps = listOf(Prop("targetName")),
                                 overrideProps = listOf(Prop("shared")),
-                                getterOverrides = listOf("sourceName" to "targetName"),
+                                getterOverrides = mapOf("sourceName" to "targetName"),
                             ),
                         ),
                 ),
@@ -130,7 +130,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                                 "Child",
                                 classNameOf("Source"),
                                 overrideProps = listOf(Prop("alpha")),
-                                getterOverrides = listOf("beta" to "alpha"),
+                                getterOverrides = mapOf("beta" to "alpha"),
                             ),
                         ),
                 ),
@@ -146,13 +146,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                                 "ChildA",
                                 classNameOf("Source"),
                                 ownProps = listOf(Prop("idA")),
-                                getterOverrides = listOf("sourceId" to "idA"),
+                                getterOverrides = mapOf("sourceId" to "idA"),
                             ),
                             mappedChild(
                                 "ChildB",
                                 classNameOf("Source"),
                                 ownProps = listOf(Prop("idB")),
-                                getterOverrides = listOf("sourceId" to "idB"),
+                                getterOverrides = mapOf("sourceId" to "idB"),
                             ),
                         ),
                 ),

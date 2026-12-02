@@ -1,3 +1,4 @@
+import dsl.JvmConfig
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.vanniktech.mavenPublish)
@@ -6,7 +7,7 @@ plugins {
 
 kotlin {
     explicitApi()
-    jvmToolchain(17)
+    jvmToolchain(JvmConfig.ToolchainVersion)
 
     compilerOptions.optIn.addAll(
         "com.google.devtools.ksp.KspExperimental",

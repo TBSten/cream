@@ -19,6 +19,7 @@ import me.tbsten.cream.ksp.core.common.createNewKotlinFile
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.reportCreamError
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.core.parentOptional.ParentOptionalAccessorSpec
@@ -32,7 +33,7 @@ import me.tbsten.cream.ksp.core.parentOptional.reportParentOptionalExtensionProp
 import me.tbsten.cream.ksp.util.ksp.collectSealedAncestors
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = ParentOptional::class.simpleName!!
+private val annotationName = ParentOptional::class.simpleNameOrThrow
 
 /** Accessor contributions for one sealed parent, keyed by accessor name in discovery order. */
 private class ParentAccessorGroup(
@@ -67,7 +68,10 @@ internal fun processParentOptional(): List<KSAnnotated> =
             // reaches generation anyway (a local class has no sealed ancestors), so only skip the
             // *dedupe* — the sealed-parent diagnostic below still fires for it.
             val propertyKey = property.qualifiedName?.asString()
-            if (propertyKey != null && !processedPropertyNames.add(propertyKey)) return@forEach
+            if (propertyKey != null) {
+                if (propertyKey in processedPropertyNames) return@forEach
+                processedPropertyNames += propertyKey
+            }
 
             // Read the raw KSAnnotation (not a getAnnotationsByType proxy): see the
             // GenerateSourceAnnotation docs for why KSP2's typed proxy is avoided.

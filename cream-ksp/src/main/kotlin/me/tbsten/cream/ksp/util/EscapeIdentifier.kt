@@ -70,8 +70,8 @@ private val bareIdentifierRegex = Regex("[\\p{L}_][\\p{L}\\p{Nd}_]*")
  * syntax error in the generated source.
  */
 internal fun String.escapeKotlinIdentifier(): String =
-    if (this in kotlinHardKeywords || !bareIdentifierRegex.matches(this)) {
-        "`$this`"
-    } else {
+    if (bareIdentifierRegex.matches(this) && this !in kotlinHardKeywords) {
         this
+    } else {
+        "`$this`"
     }

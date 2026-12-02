@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.library.ksp.core
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -15,6 +15,6 @@ fun DeclarationContainerScope.coreCommonRole() =
         example("GenerateSourceAnnotation.kt", "生成のきっかけになったアノテーションと、その生成ルール")
 
         layout {
-            KSP_MAIN / "core" / "common" / "*".ktFile()
+            KspMainPath / "core" / "common" / "*".ktFile()
         }
     }

@@ -16,7 +16,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 
-private val NULLABLE_STRING = STRING.copy(nullable = true)
+private val NullableString = STRING.copy(nullable = true)
 
 private fun copyToTargets(vararg targets: ClassName): AnnotationSpec =
     AnnotationSpec
@@ -37,7 +37,7 @@ private fun uiStateChild(
         .classBuilder(name)
         .addModifiers(DATA)
         .addSuperinterface(parent)
-        .apply { annotations.forEach { addAnnotation(it) } }
+        .addAnnotations(annotations)
         .primaryConstructor(constructor.build())
         .apply {
             props.forEach { p ->
@@ -58,7 +58,7 @@ internal fun itemDetailTransitionsUseCase(): SnapshotScenario {
         listOf(
             Prop("itemId"),
             Prop("isBookmarked", BOOLEAN),
-            Prop("snackbarMessage", NULLABLE_STRING),
+            Prop("snackbarMessage", NullableString),
         )
     val sharedNames = shared.map { it.name }.toSet()
     return SnapshotScenario(

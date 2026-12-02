@@ -23,7 +23,7 @@ internal fun <Value> Generator.Companion.list(
                 if (elementValues.isNotEmpty()) {
                     yield(GeneratorValue(label = "single", value = listOf(elementValues.first().value)))
                 }
-                if (elementValues.size > 1) {
+                if (1 < elementValues.size) {
                     yield(GeneratorValue(label = "all", value = elementValues.map { it.value }))
                 }
             }

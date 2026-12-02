@@ -1,5 +1,6 @@
 package me.tbsten.cream.ksp.testing.kotlincodelikestring.cream
 
+import io.kotest.assertions.fail
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.testing.kotlincodelikestring.buildKotlinCodeLikeString
 import me.tbsten.cream.ksp.testing.kotlincodelikestring.withPrefixEachLines
@@ -16,7 +17,7 @@ ${
                         is String -> buildKotlinCodeLikeString(optionValue)
                         is Boolean -> "\"${buildKotlinCodeLikeString(optionValue)}\""
                         is Enum<*> -> buildKotlinCodeLikeString(optionValue.name)
-                        else -> error("Unknown CreamOptions property type: ${optionValue?.let { it::class.simpleName }} ($optionValue)")
+                        else -> fail("Unknown CreamOptions property type: ${optionValue?.let { it::class.simpleName }} ($optionValue)")
                     } + if (optionValue == optionProperty.get(CreamOptions.default)) " /* default */" else ""
 
                 "arg(${buildKotlinCodeLikeString(optionProperty.name)}, $optionValueString)"

@@ -19,7 +19,7 @@ internal fun Generator.Companion.interfaceSpec(
     combine(name, properties, functions.combineToList()) { interfaceName, props, funs ->
         TypeSpec
             .interfaceBuilder(interfaceName)
-            .apply { props.forEach { addProperty(it) } }
+            .addProperties(props)
             .addFunctions(funs)
             .addDerivedTypeVariables(props.map { it.type })
             .build()

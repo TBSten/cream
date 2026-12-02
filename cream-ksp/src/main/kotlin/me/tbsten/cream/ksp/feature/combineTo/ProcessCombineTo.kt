@@ -1,6 +1,5 @@
 package me.tbsten.cream.ksp.feature.combineTo
 
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
@@ -14,23 +13,23 @@ import me.tbsten.cream.ksp.core.common.annotationsOf
 import me.tbsten.cream.ksp.core.common.asDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.createNewKotlinFile
 import me.tbsten.cream.ksp.core.common.fullName
-import me.tbsten.cream.ksp.core.common.funNameTemplate
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.onInvalid
-import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
-import me.tbsten.cream.ksp.core.common.resolveToClassDeclaration
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.common.warnIfSourceExcludeHasNoEffect
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineTo::class.simpleName!!
+private val annotationName = CombineTo::class.simpleNameOrThrow
 
 private data class CombineToSourceEntry(
     val sourceDeclaration: KSDeclaration,
+    val sourceClass: KSClassDeclaration,
     val annotation: KSAnnotation,
 )
 
@@ -81,7 +80,7 @@ internal fun processCombineTo(): List<KSAnnotated> =
                 targetClasses
                     .groupingBy { it }
                     .eachCount()
-                    .filterValues { it > 1 }
+                    .filterValues { 1 < it }
                     .keys
             if (duplicateTargets.isNotEmpty()) {
                 val duplicateNames = duplicateTargets.joinToString(", ") { it.fullName }
@@ -102,7 +101,7 @@ internal fun processCombineTo(): List<KSAnnotated> =
                 CombineToSourceAnnotation(annotation = combineToAnnotation).also { gsa ->
                     gsa
                         .validateFunName(
-                            generatesMultipleFunctions = targetClasses.size > 1,
+                            generatesMultipleFunctions = 1 < targetClasses.size,
                             declarationFullName = sourceClass.fullName,
                             ksNode = sourceDeclaration,
                         ).onInvalid { return@forEach }
@@ -129,6 +128,7 @@ internal fun processCombineTo(): List<KSAnnotated> =
                     targetClass,
                     CombineToSourceEntry(
                         sourceDeclaration = sourceDeclaration,
+                        sourceClass = sourceClass,
                         annotation = combineToAnnotation,
                     ),
                 )
@@ -139,17 +139,17 @@ internal fun processCombineTo(): List<KSAnnotated> =
         targetToSourcesMap.forEach { (targetClass, sourceEntries) ->
             sourceEntries.forEach { sourceEntry ->
                 val sourceDeclaration = sourceEntry.sourceDeclaration
-                val sourceClass = sourceDeclaration.resolveToClassDeclaration()!!
+                val sourceClass = sourceEntry.sourceClass
                 val otherSourceClasses =
                     sourceEntries
                         .filter { it.sourceDeclaration != sourceDeclaration }
-                        .map { it.sourceDeclaration.resolveToClassDeclaration()!! }
+                        .map { it.sourceClass }
 
                 val generateSourceAnnotation = CombineToSourceAnnotation(annotation = sourceEntry.annotation)
 
                 processContext.codeGenerator
                     .createNewKotlinFile(
-                        dependencies = Dependencies(aggregating = true, sourceDeclaration.containingFile!!),
+                        dependencies = sourceDeclaration.aggregatingDependencies(),
                         packageName = sourceClass.packageName,
                         fileName = "CombineTo__${sourceClass.underPackageName}__${targetClass.underPackageName}",
                     ) {

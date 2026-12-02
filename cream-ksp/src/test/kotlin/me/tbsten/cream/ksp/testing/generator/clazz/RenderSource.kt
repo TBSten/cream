@@ -6,10 +6,10 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.util.map
 
 /** Default package used when rendering generated classes into compilable source. */
-internal const val GENERATED_PACKAGE = "me.tbsten.cream.generated"
+internal const val GeneratedPackage = "me.tbsten.cream.generated"
 
 /** Renders a single [TypeSpec] into a compilable Kotlin source file string. */
-internal fun TypeSpec.toKotlinSource(packageName: String = GENERATED_PACKAGE): String =
+internal fun TypeSpec.toKotlinSource(packageName: String = GeneratedPackage): String =
     FileSpec
         .builder(packageName, name ?: "Generated")
         .addType(this)
@@ -17,4 +17,4 @@ internal fun TypeSpec.toKotlinSource(packageName: String = GENERATED_PACKAGE): S
         .toString()
 
 /** Lifts a class generator into a source-string generator for `compileWithCream`. */
-internal fun Generator<TypeSpec>.toSource(packageName: String = GENERATED_PACKAGE): Generator<String> = map { it.toKotlinSource(packageName) }
+internal fun Generator<TypeSpec>.toSource(packageName: String = GeneratedPackage): Generator<String> = map { it.toKotlinSource(packageName) }

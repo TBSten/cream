@@ -15,7 +15,7 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+private val JvmInlineAnnotation = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
 
 private val sourceB = dataClass("SourceB", Prop("extra", INT))
 
@@ -34,7 +34,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
         "valueClassSource" to
             combineMapping(
                 mappingHolder(),
-                listOf(clazz("SourceA", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE)), sourceB),
+                listOf(clazz("SourceA", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JvmInlineAnnotation)), sourceB),
                 dataClass("Target", Prop("value"), Prop("extra", INT)),
             ),
         "plainClassSource" to

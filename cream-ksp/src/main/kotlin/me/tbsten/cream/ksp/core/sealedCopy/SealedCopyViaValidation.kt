@@ -39,19 +39,17 @@ internal fun KSClassDeclaration.collectSealedCopyViaErrors(abstractProperties: L
     val viaFunctions = viaFunctions().toList()
     if (viaFunctions.isEmpty()) return emptyList()
 
-    if (viaFunctions.size > 1) {
-        val names = viaFunctions.joinToString { it.simpleName.asString() }
-        return listOf(
-            SealedCopyViaError(
-                message =
-                    "Subtype '$underPackageName' declares more than one @SealedCopy.Via function ($names). " +
-                        "Mark exactly one function with @SealedCopy.Via.",
-                node = this,
-            ),
-        )
-    }
-
-    val via = viaFunctions.first()
+    val via =
+        viaFunctions.singleOrNull()
+            ?: return listOf(
+                SealedCopyViaError(
+                    message =
+                        "Subtype '$underPackageName' declares more than one @SealedCopy.Via function " +
+                            "(${viaFunctions.joinToString { it.simpleName.asString() }}). " +
+                            "Mark exactly one function with @SealedCopy.Via.",
+                    node = this,
+                ),
+            )
     val abstractByName = abstractProperties.associateBy { it.simpleName.asString() }
     val errors = mutableListOf<SealedCopyViaError>()
 
@@ -131,7 +129,7 @@ internal fun KSClassDeclaration.collectSealedCopyViaErrors(abstractProperties: L
     val coveredNames =
         via.parameters
             .mapNotNull { param -> param.mappedAbstractPropertyName() }
-            .filter { abstractByName.containsKey(it) }
+            .filter(abstractByName::containsKey)
             .toSet()
     val missing = abstractProperties.map { it.simpleName.asString() }.filter { it !in coveredNames }
     if (missing.isNotEmpty()) {

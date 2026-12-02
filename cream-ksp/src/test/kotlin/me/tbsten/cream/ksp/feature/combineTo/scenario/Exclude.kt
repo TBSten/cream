@@ -9,20 +9,20 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CombineTo.Exclude::class).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "excludedProperty" to
             combinedInto(
                 dataClass("Target", Prop("name"), Prop("count", INT), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
+                dataClass("SourceA", Prop("name"), Prop("count", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("SourceB", Prop("extra", INT)),
             ),
         "excludeNoEffect" to
             combinedInto(
                 dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = EXCLUDE)),
+                dataClass("SourceA", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("SourceB", Prop("extra", INT)),
             ),
     )

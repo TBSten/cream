@@ -2,8 +2,8 @@
 
 package me.tbsten.cream.test.architecture.test.integrationTest
 
-import me.tbsten.cream.test.architecture.INTEGRATION_TEST
-import me.tbsten.cream.test.architecture.INTEGRATION_TEST_DATA
+import me.tbsten.cream.test.architecture.IntegrationTestDataPath
+import me.tbsten.cream.test.architecture.IntegrationTestPath
 import me.tbsten.cream.test.architecture.support.`対になるファイルがある`
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
@@ -17,7 +17,7 @@ fun DeclarationContainerScope.integrationTestRole() =
         example("copyTo/BasicTest.kt", "Basic.kt の生成関数のテスト")
 
         layout {
-            INTEGRATION_TEST / "*" / "**" / "*Test".ktFile()
+            IntegrationTestPath / "*" / "**" / "*Test".ktFile()
 
             `対になるデータファイルがある`()
         }
@@ -28,5 +28,5 @@ private fun FileConstraintScope.`対になるデータファイルがある`() =
         name = "対になるデータファイルがある",
         howToFix = "commonMain に同じパスの <Name>.kt を置くか、名前を揃える",
     ) { file ->
-        "$INTEGRATION_TEST_DATA/" + file.removePrefix("$INTEGRATION_TEST/").removeSuffix("Test.kt") + ".kt"
+        "$IntegrationTestDataPath/" + file.removePrefix("$IntegrationTestPath/").removeSuffix("Test.kt") + ".kt"
     }

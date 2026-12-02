@@ -49,7 +49,7 @@ import me.tbsten.cream.ksp.testing.generator.GeneratorBuilder
 import me.tbsten.cream.ksp.testing.generator.generator
 
 // 参考: https://kotlinlang.org/docs/types-overview.html 周辺。
-// TODO(#127): エスケープが要る名前（backtick / 非ASCII）や source↔target の関係（マッチ/リネーム等）は別途。
+// TODO(#127): エスケープが要る名前（backtick / 非 ASCII）や source↔target の関係（マッチ / リネーム等）は別途。
 
 /**
  * A generator of common property lists (analogous to the class-name generators), used as the default
@@ -60,7 +60,9 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * incl. variance / star projections / nesting, nullables, function types). The [Arb] yields
  * random-length lists with index-based names. Extra cases can be contributed via [builder].
  */
-internal fun Generator.Companion.properties(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = {}): Generator<List<PropertySpec>> =
+internal fun Generator.Companion.properties(
+    builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* Only the built-in cases unless the caller adds more. */ },
+): Generator<List<PropertySpec>> =
     generator {
         builder()
         "Primitive and basic types" case

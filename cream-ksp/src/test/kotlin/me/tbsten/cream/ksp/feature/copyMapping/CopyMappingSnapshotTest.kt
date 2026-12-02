@@ -22,6 +22,7 @@ import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
 import me.tbsten.cream.ksp.testing.generator.cream.valueClassMappingEnabledOnly
+import me.tbsten.cream.ksp.testing.generator.testName
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -33,7 +34,7 @@ import me.tbsten.cream.ksp.testing.generator.util.union
  *   the annotation-level `excludes` argument covers the same semantics (`excludes` family).
  * - `typealias` source/target — `SnapshotScenario` can't carry a `TypeAliasSpec`; covered by integration `TypeAliasTest`.
  * - cross-package emission (source/target in a different package than the holder) — the snapshot
- *   harness emits a single `GENERATED_PACKAGE`, so this is covered by `CopyMappingEdgeUsageTest`
+ *   harness emits a single `GeneratedPackage`, so this is covered by `CopyMappingEdgeUsageTest`
  *   (issue #145: the copy function lands in the holder package, never the source package).
  * - one-bad-annotation-suppresses-the-holder short-circuit + missing source/target diagnostics — pure misuse
  *   diagnostics, belong in `CopyMappingInvalidUsageTest`.
@@ -90,10 +91,11 @@ internal class CopyMappingSnapshotTest :
                         Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
-                ).forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                ).forEach { generated ->
+                    val (scenario, creamOptions) = generated.value
+                    val testCaseName = generated.testName
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
                     }
                 }

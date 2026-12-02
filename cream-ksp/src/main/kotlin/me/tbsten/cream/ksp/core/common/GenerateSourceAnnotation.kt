@@ -3,6 +3,7 @@ package me.tbsten.cream.ksp.core.common
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSDeclaration
 import me.tbsten.cream.CopyVisibility
+import me.tbsten.cream.ksp.core.error.UnknownCreamException
 import kotlin.reflect.KClass
 
 /**
@@ -54,13 +55,13 @@ internal interface GenerateSourceAnnotation {
     val annotatedDeclaration: KSDeclaration
         get() =
             annotation.parent as? KSDeclaration
-                ?: error("@$annotationSimpleName is not attached to a declaration")
+                ?: throw UnknownCreamException("@$annotationSimpleName is not attached to a declaration")
 
     /** User-provided KDoc description (`kdoc.description`); empty when absent. */
-    val kdocDescription: String get() = annotation.extractKDoc().first
+    val kdocDescription: String get() = annotation.extractKDoc().description
 
     /** User-provided KDoc examples (`kdoc.examples`); empty when absent. */
-    val kdocExamples: List<String> get() = annotation.extractKDoc().second
+    val kdocExamples: List<String> get() = annotation.extractKDoc().examples
 
     /** Visibility modifier for the generated function; [CopyVisibility.INHERIT] when absent. */
     val visibility: CopyVisibility get() = annotation.copyVisibilityArgument()

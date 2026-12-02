@@ -19,7 +19,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 
-private val NULLABLE_STRING = STRING.copy(nullable = true)
+private val NullableString = STRING.copy(nullable = true)
 
 private fun feedLoadingObject(parent: ClassName): TypeSpec =
     TypeSpec
@@ -34,7 +34,7 @@ private fun feedLoadingObject(parent: ClassName): TypeSpec =
                 .build(),
         ).addProperty(
             PropertySpec
-                .builder("bannerMessage", NULLABLE_STRING)
+                .builder("bannerMessage", NullableString)
                 .addModifiers(OVERRIDE)
                 .getter(FunSpec.getterBuilder().addStatement("return null").build())
                 .build(),
@@ -45,7 +45,7 @@ internal fun feedRefreshUseCase(): SnapshotScenario {
     val shared =
         listOf(
             Prop("isRefreshing", BOOLEAN),
-            Prop("bannerMessage", NULLABLE_STRING),
+            Prop("bannerMessage", NullableString),
         )
     return sealedCopy(
         sealedInterfaceParent(

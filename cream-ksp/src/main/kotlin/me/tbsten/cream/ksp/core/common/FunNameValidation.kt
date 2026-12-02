@@ -35,14 +35,22 @@ internal enum class FunNameValidity {
     Invalid,
 }
 
-internal val FunNameValidity.isValid: Boolean get() = this == FunNameValidity.Valid
+internal val FunNameValidity.isInvalid: Boolean
+    get() =
+        when (this) {
+            FunNameValidity.Valid -> false
+            FunNameValidity.Invalid -> true
+        }
 
 /**
  * Run [block] (typically a non-local `return` that skips the offending unit) when the funName is
  * [FunNameValidity.Invalid]. A no-op when it is [FunNameValidity.Valid].
  */
 internal inline fun FunNameValidity.onInvalid(block: () -> Unit) {
-    if (this == FunNameValidity.Invalid) block()
+    when (this) {
+        FunNameValidity.Valid -> Unit
+        FunNameValidity.Invalid -> block()
+    }
 }
 
 /**
@@ -66,11 +74,14 @@ internal fun GenerateSourceAnnotation.validateFunName(
     declarationFullName: String,
     ksNode: KSNode?,
 ): FunNameValidity {
-    if (!generatesMultipleFunctions) return FunNameValidity.Valid
-    if (containsAnyCopyFunNameToken(funNameTemplate)) return FunNameValidity.Valid
-    logger.error(
-        invalidFunNameException(funNameTemplate, annotationSimpleName, declarationFullName).message.orEmpty(),
-        ksNode,
-    )
-    return FunNameValidity.Invalid
+    // A single generated function cannot collide with itself, and a template with any token gives
+    // each generated function its own name, so only a plain literal shared by several collides.
+    if (generatesMultipleFunctions && !containsAnyCopyFunNameToken(funNameTemplate)) {
+        logger.error(
+            invalidFunNameException(funNameTemplate, annotationSimpleName, declarationFullName).message.orEmpty(),
+            ksNode,
+        )
+        return FunNameValidity.Invalid
+    }
+    return FunNameValidity.Valid
 }

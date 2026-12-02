@@ -1,5 +1,6 @@
 package me.tbsten.cream.ksp.testing.generator.util
 
+import io.kotest.assertions.fail
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary
 import me.tbsten.cream.ksp.testing.generator.Generator
@@ -11,7 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.GeneratorValue
  * samples it. The dual of [cartesian] — a union of value spaces rather than a product.
  */
 internal fun <T> List<Generator<T>>.union(): Generator<T> {
-    require(isNotEmpty()) { "union requires at least one generator" }
+    if (isEmpty()) fail("union requires at least one generator")
     val generators = this
 
     return object : Generator<T> {

@@ -5,7 +5,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.of
 import me.tbsten.cream.ksp.testing.generator.Generator
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 import me.tbsten.cream.ksp.testing.generator.generator
 
 /**
@@ -13,7 +13,7 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * どの feature の scenario も「コンパイルする宣言の集合」として表現できる）。[files] はそのまま
  * `runCompileSnapshotTest(inputs = ...)` に渡せる。
  *
- * 大半の scenario は単一パッケージ（[GENERATED_PACKAGE]）なので `vararg` / `List<TypeSpec>` の便宜ファクトリで
+ * 大半の scenario は単一パッケージ（[GeneratedPackage]）なので `vararg` / `List<TypeSpec>` の便宜ファクトリで
  * 足りる。コピー元/コピー先と holder が別パッケージといった cross-package scenario は [inputFileSpec] を
  * 複数組み合わせて渡す。
  */
@@ -22,11 +22,11 @@ internal data class SnapshotScenario(
 )
 
 /**
- * 単一パッケージ（[GENERATED_PACKAGE]）の宣言集合から [SnapshotScenario] を作る便宜ファクトリ。大半の
+ * 単一パッケージ（[GeneratedPackage]）の宣言集合から [SnapshotScenario] を作る便宜ファクトリ。大半の
  * scenario 用。`List<FileSpec>` を取る本来のコンストラクタと JVM シグネチャが衝突するため、コンストラクタ
  * ではなく同名のトップレベル関数にしている（呼び出し側は `SnapshotScenario(...)` のまま）。
  */
-internal fun SnapshotScenario(declarations: List<TypeSpec>): SnapshotScenario = SnapshotScenario(listOf(inputFileSpec(GENERATED_PACKAGE, declarations)))
+internal fun SnapshotScenario(declarations: List<TypeSpec>): SnapshotScenario = SnapshotScenario(listOf(inputFileSpec(GeneratedPackage, declarations)))
 
 internal fun SnapshotScenario(vararg declarations: TypeSpec): SnapshotScenario = SnapshotScenario(declarations.toList())
 
@@ -42,7 +42,7 @@ internal fun inputFileSpec(
     val fileName = declarations.firstOrNull()?.name?.let { "$packageName.$it" } ?: packageName
     return FileSpec
         .builder(packageName, fileName)
-        .apply { declarations.forEach { addType(it) } }
+        .addTypes(declarations)
         .build()
 }
 
@@ -62,7 +62,7 @@ internal fun SnapshotScenario.plusDeclarations(vararg declarations: TypeSpec): S
         files.map { file ->
             file
                 .toBuilder()
-                .apply { declarations.forEach { addType(it) } }
+                .addTypes(declarations.asList())
                 .build()
         },
     )

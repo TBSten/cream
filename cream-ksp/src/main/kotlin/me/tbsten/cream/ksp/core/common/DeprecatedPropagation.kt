@@ -36,9 +36,14 @@ internal fun Deprecated.toAnnotationLine(): String =
     buildString {
         append("@Deprecated(")
         append(message.toKotlinStringLiteral())
-        if (level != DeprecationLevel.WARNING) {
-            append(", level = DeprecationLevel.")
-            append(level.name)
+        when (level) {
+            DeprecationLevel.WARNING -> Unit
+            DeprecationLevel.ERROR,
+            DeprecationLevel.HIDDEN,
+            -> {
+                append(", level = DeprecationLevel.")
+                append(level.name)
+            }
         }
         append(")")
     }

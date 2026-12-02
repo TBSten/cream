@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.library.ksp
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -12,6 +12,6 @@ fun DeclarationContainerScope.utilRole() =
         example("ksp/SealedHierarchy.kt", "KSP API の汎用拡張")
 
         layout {
-            KSP_MAIN / "util" / "**" / "*".ktFile()
+            KspMainPath / "util" / "**" / "*".ktFile()
         }
     }

@@ -2,7 +2,7 @@
 
 package me.tbsten.cream.test.architecture.library.ksp.kspProcessorAndProvider
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
@@ -18,7 +18,7 @@ fun DeclarationContainerScope.kspProcessContextRole() =
         `feature と core に依存しない 4 つの依存の束`()
 
         layout {
-            KSP_MAIN / "ProcessContext".ktFile()
+            KspMainPath / "ProcessContext".ktFile()
         }
     }
 

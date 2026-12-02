@@ -1,3 +1,4 @@
+import dsl.JvmConfig
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
@@ -9,7 +10,7 @@ plugins {
 
 kotlin {
     explicitApi()
-    jvmToolchain(17)
+    jvmToolchain(JvmConfig.ToolchainVersion)
 
     // tested on CI
     iosSimulatorArm64()
@@ -76,8 +77,8 @@ android {
                 .toInt()
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JvmConfig.CompatibilityVersion
+        targetCompatibility = JvmConfig.CompatibilityVersion
     }
 }
 

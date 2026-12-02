@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.library.ksp.core
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -20,6 +20,6 @@ fun DeclarationContainerScope.coreGeneratorRole() =
         example("parentOptional/ParentOptionalAccessor.kt", "sealed な親への nullable アクセサの生成")
 
         layout {
-            KSP_MAIN / "core" / "*[A-Z]*" / "*".ktFile()
+            KspMainPath / "core" / "*[A-Z]*" / "*".ktFile()
         }
     }

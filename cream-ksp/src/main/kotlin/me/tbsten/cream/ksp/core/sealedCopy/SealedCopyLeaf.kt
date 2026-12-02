@@ -126,11 +126,18 @@ private fun List<KSPropertyDeclaration>.identityBindings(): List<ArgumentBinding
  *    diverges from the abstract properties, giving a clear use-site diagnostic
  *  - otherwise a `copy(...)` must actually be declared and accept every abstract property
  */
-private fun KSClassDeclaration.hasDelegatableCopy(abstractProperties: List<KSPropertyDeclaration>): Boolean {
-    if (classKind == ClassKind.OBJECT) return false
-    if (modifiers.contains(Modifier.DATA) && classKind == ClassKind.CLASS) return true
-    return findCompatibleCopyFunction("copy", abstractProperties) != null
-}
+private fun KSClassDeclaration.hasDelegatableCopy(abstractProperties: List<KSPropertyDeclaration>): Boolean =
+    when (classKind) {
+        ClassKind.OBJECT -> false
+        ClassKind.CLASS ->
+            Modifier.DATA in modifiers ||
+                findCompatibleCopyFunction("copy", abstractProperties) != null
+        ClassKind.INTERFACE,
+        ClassKind.ENUM_CLASS,
+        ClassKind.ENUM_ENTRY,
+        ClassKind.ANNOTATION_CLASS,
+        -> findCompatibleCopyFunction("copy", abstractProperties) != null
+    }
 
 private fun KSClassDeclaration.findCompatibleCopyFunction(
     funName: String,

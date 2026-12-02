@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.test.kspTest
 
-import me.tbsten.cream.test.architecture.KSP_TEST
+import me.tbsten.cream.test.architecture.KspTestPath
 import me.tbsten.cream.test.architecture.features
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
@@ -18,7 +18,7 @@ fun DeclarationContainerScope.featureTestRole() =
         example("copyTo/scenario/Generics.kt", "ジェネリクスの scenario")
 
         layout {
-            KSP_TEST {
+            KspTestPath {
                 "feature" {
                     features.forEach { feature ->
                         val name = feature.replaceFirstChar { it.uppercase() }

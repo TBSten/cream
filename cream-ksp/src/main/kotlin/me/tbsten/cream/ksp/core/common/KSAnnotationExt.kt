@@ -66,10 +66,10 @@ internal fun Sequence<KSAnnotation>.resolveClassListOrReport(
 
 /**
  * Extract the `properties` argument (a list of `@...Map(source =, target =)` instances)
- * into (sourceProperty -> targetProperty) pairs. Entries missing either end are skipped;
+ * into [PropertyMapping]s. Entries missing either end are skipped;
  * returns empty when the argument is absent.
  */
-internal fun KSAnnotation.extractPropertyMappings(): List<Pair<String, String>> {
+internal fun KSAnnotation.extractPropertyMappings(): List<PropertyMapping> {
     val properties =
         getArgument<List<*>>("properties")
             ?: return emptyList()
@@ -78,7 +78,10 @@ internal fun KSAnnotation.extractPropertyMappings(): List<Pair<String, String>> 
         val sourceProperty = mapAnnotation.getArgument<String>("source")
         val targetProperty = mapAnnotation.getArgument<String>("target")
         if (sourceProperty != null && targetProperty != null) {
-            sourceProperty to targetProperty
+            PropertyMapping(
+                sourceProperty = sourceProperty,
+                targetProperty = targetProperty,
+            )
         } else {
             null
         }
@@ -96,17 +99,23 @@ internal fun KSAnnotation.extractExcludes(): List<String> =
 
 /**
  * Extract `kdoc` argument (a [me.tbsten.cream.KDoc] annotation instance) into a
- * (description, examples) pair. Returns empty when the argument is absent or empty.
+ * [KDocArgument]. Returns empty when the argument is absent or empty.
  */
-internal fun KSAnnotation.extractKDoc(): Pair<String, List<String>> {
+internal fun KSAnnotation.extractKDoc(): KDocArgument {
     val kdocAnnotation =
         getArgument<KSAnnotation>("kdoc")
-            ?: return "" to emptyList()
+            ?: return KDocArgument(
+                description = "",
+                examples = emptyList(),
+            )
     val description = kdocAnnotation.getArgument(KDoc::description) ?: ""
     val examples =
         kdocAnnotation
             .getArgument(KDoc::examples)
             ?.filterIsInstance<String>()
             ?: emptyList()
-    return description to examples
+    return KDocArgument(
+        description = description,
+        examples = examples,
+    )
 }

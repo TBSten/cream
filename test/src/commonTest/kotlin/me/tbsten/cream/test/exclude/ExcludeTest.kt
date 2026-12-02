@@ -2,6 +2,7 @@ package me.tbsten.cream.test.exclude
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 
 class ExcludeTest :
     FreeSpec({
@@ -58,9 +59,10 @@ class ExcludeTest :
             val state: SealedCopyExcludeState =
                 SealedCopyExcludeState.Success(name = "keep", count = 0, data = "d")
             val result = state.copy(count = 5)
-            (result as SealedCopyExcludeState.Success).name shouldBe "keep"
-            result.count shouldBe 5
-            result.data shouldBe "d"
+            val success = result.shouldBeInstanceOf<SealedCopyExcludeState.Success>()
+            success.name shouldBe "keep"
+            success.count shouldBe 5
+            success.data shouldBe "d"
         }
 
         "CopyToChildren.Exclude - copyToLoading uses caller-supplied count" {

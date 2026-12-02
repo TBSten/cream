@@ -5,7 +5,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 
 internal class SnapshotScenarioTest :
     FreeSpec({
@@ -16,9 +16,9 @@ internal class SnapshotScenarioTest :
 
             assertSoftly {
                 scenario.files.size shouldBe 1
-                scenario.files[0].packageName shouldBe GENERATED_PACKAGE
+                scenario.files[0].packageName shouldBe GeneratedPackage
                 // ファイル名（= Input: facet 名）は先頭宣言の完全修飾名にする。
-                scenario.files[0].name shouldBe "$GENERATED_PACKAGE.Source"
+                scenario.files[0].name shouldBe "$GeneratedPackage.Source"
                 scenario.files[0].toString() shouldContain "class Source"
                 scenario.files[0].toString() shouldContain "class Target"
             }

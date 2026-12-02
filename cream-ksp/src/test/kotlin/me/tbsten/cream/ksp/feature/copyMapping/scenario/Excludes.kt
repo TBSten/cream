@@ -22,7 +22,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                 mappingHolder(),
                 dataClass("Source", Prop("sourceName"), Prop("shared")),
                 dataClass("Target", Prop("targetName"), Prop("shared")),
-                properties = listOf("sourceName" to "targetName"),
+                properties = mapOf("sourceName" to "targetName"),
                 excludes = listOf("targetName"),
             ),
         "excludeUnmatchedName" to
@@ -46,7 +46,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                 dataClass("Source", Prop("sourceName"), Prop("shared")),
                 dataClass("Target", Prop("targetName"), Prop("shared")),
                 canReverse = true,
-                properties = listOf("sourceName" to "targetName"),
+                properties = mapOf("sourceName" to "targetName"),
                 excludes = listOf("targetName"),
             ),
         // The unmatched warning must fire ONCE (not once per direction) and name the entry as

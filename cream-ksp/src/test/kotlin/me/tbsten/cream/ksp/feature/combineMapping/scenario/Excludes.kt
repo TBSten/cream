@@ -23,7 +23,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                 mappingHolder(),
                 listOf(dataClass("SourceA", Prop("sourceName"), Prop("shared")), excludePartnerSource),
                 dataClass("Target", Prop("targetName"), Prop("shared"), Prop("extra", INT)),
-                properties = listOf("sourceName" to "targetName"),
+                properties = mapOf("sourceName" to "targetName"),
                 excludes = listOf("targetName"),
             ),
         "excludeUnmatchedName" to

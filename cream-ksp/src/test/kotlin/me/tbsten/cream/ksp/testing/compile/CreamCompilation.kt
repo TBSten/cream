@@ -7,6 +7,7 @@ import com.tschuchort.compiletesting.SourceFile
 import com.tschuchort.compiletesting.kspProcessorOptions
 import com.tschuchort.compiletesting.symbolProcessorProviders
 import com.tschuchort.compiletesting.useKsp2
+import io.kotest.assertions.fail
 import me.tbsten.cream.CopyTo
 import me.tbsten.cream.ksp.CreamSymbolProcessorProvider
 import org.intellij.lang.annotations.Language
@@ -111,9 +112,8 @@ private val creamCompilationClasspath: List<File> =
 
 private fun Class<*>.classpathRoot(): File {
     val location =
-        checkNotNull(protectionDomain?.codeSource?.location) {
-            "Cannot locate the classpath root for $name (codeSource is null)."
-        }
+        protectionDomain?.codeSource?.location
+            ?: fail("Cannot locate the classpath root for $name (codeSource is null).")
     return File(location.toURI())
 }
 

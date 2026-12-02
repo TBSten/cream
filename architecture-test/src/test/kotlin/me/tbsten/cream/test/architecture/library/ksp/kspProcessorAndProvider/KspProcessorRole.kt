@@ -2,7 +2,7 @@
 
 package me.tbsten.cream.test.architecture.library.ksp.kspProcessorAndProvider
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
@@ -18,7 +18,7 @@ fun DeclarationContainerScope.kspProcessorRole() =
         `SymbolProcessor の実装だけを置く`()
 
         layout {
-            KSP_MAIN / "CreamSymbolProcessor".ktFile()
+            KspMainPath / "CreamSymbolProcessor".ktFile()
         }
     }
 

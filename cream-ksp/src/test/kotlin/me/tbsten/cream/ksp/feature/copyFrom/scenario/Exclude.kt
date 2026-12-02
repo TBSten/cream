@@ -16,18 +16,18 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "excludedProperty" to
             copyFrom(
-                dataClass("Target", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
+                dataClass("Target", Prop("name"), Prop("count", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("Source", Prop("name"), Prop("count", INT)),
             ),
         "excludeNoEffect" to
             copyFrom(
-                dataClass("Target", Prop("name"), Prop("targetOnly", INT, paramAnnotation = EXCLUDE)),
+                dataClass("Target", Prop("name"), Prop("targetOnly", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("Source", Prop("name")),
             ),
         "mapAndExclude" to
@@ -43,7 +43,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                                     .builder("targetName", STRING)
                                     .addAnnotation(
                                         AnnotationSpec.builder(CopyFrom.Map::class).addMember("%S", "sourceName").build(),
-                                    ).addAnnotation(EXCLUDE)
+                                    ).addAnnotation(ExcludeAnnotation)
                                     .build(),
                             ).addParameter("shared", STRING)
                             .build(),

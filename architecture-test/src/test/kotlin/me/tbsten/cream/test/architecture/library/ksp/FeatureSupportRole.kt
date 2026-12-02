@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.library.ksp
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.cream.test.architecture.features
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
@@ -12,7 +12,7 @@ fun DeclarationContainerScope.featureSupportRole() =
         example("ChildOptionalsDiagnostics.kt", "@ChildOptionals 専用の診断")
 
         layout {
-            KSP_MAIN {
+            KspMainPath {
                 "feature" {
                     features.forEach { feature ->
                         val name = feature.replaceFirstChar { it.uppercase() }

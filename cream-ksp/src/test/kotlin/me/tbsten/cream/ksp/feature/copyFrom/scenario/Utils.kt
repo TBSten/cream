@@ -7,7 +7,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CopyFrom
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.generatedClassName
 
 /** [this] を target として `@CopyFrom([source])`（任意で `visibility = ...` / `kdoc = ...` / `funName = ...`）を付与する。 */
 internal fun TypeSpec.withCopyFrom(
@@ -39,4 +39,4 @@ internal fun copyFrom(
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
     funName: CodeBlock? = null,
-): SnapshotScenario = SnapshotScenario(target.withCopyFrom(classNameOf(source.name!!), visibility, kdoc, funName), source)
+): SnapshotScenario = SnapshotScenario(target.withCopyFrom(source.generatedClassName, visibility, kdoc, funName), source)

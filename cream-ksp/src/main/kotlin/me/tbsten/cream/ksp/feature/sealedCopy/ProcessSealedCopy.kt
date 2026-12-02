@@ -1,7 +1,6 @@
 package me.tbsten.cream.ksp.feature.sealedCopy
 
 import com.google.devtools.ksp.isAbstract
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
@@ -18,18 +17,20 @@ import me.tbsten.cream.ksp.core.common.funNameTemplate
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveSealedCopyFunName
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.core.sealedCopy.appendSealedCopyFunction
 import me.tbsten.cream.ksp.core.sealedCopy.collectAbstractProperties
 import me.tbsten.cream.ksp.core.sealedCopy.collectSealedCopyViaErrors
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
 import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.lines
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = SealedCopy::class.simpleName!!
+private val annotationName = SealedCopy::class.simpleNameOrThrow
 
 context(processContext: ProcessContext)
 internal fun processSealedCopy(): List<KSAnnotated> =
@@ -86,7 +87,7 @@ internal fun processSealedCopy(): List<KSAnnotated> =
                     .groupingBy { (_, funName) -> funName }
                     .eachCount()
                     .entries
-                    .firstOrNull { it.value > 1 }
+                    .firstOrNull { 1 < it.value }
                     ?.key
             if (duplicateFunName != null) {
                 processContext.logger.reportSealedCopyDuplicateFunName(annotated, duplicateFunName)
@@ -96,7 +97,8 @@ internal fun processSealedCopy(): List<KSAnnotated> =
             // Warn for @SealedCopy.Exclude on non-abstract properties (no-op: they are not in copy())
             annotated
                 .getAllProperties()
-                .filter { !it.isAbstract() && it.annotationsOf(SealedCopy.Exclude::class).any() }
+                .filterNot { it.isAbstract() }
+                .filter { it.annotationsOf(SealedCopy.Exclude::class).any() }
                 .forEach { prop ->
                     processContext.logger.warn(
                         "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
@@ -123,11 +125,7 @@ internal fun processSealedCopy(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies =
-                        Dependencies(
-                            aggregating = true,
-                            annotated.containingFile!!,
-                        ),
+                    dependencies = annotated.aggregatingDependencies(),
                     packageName = annotated.packageName,
                     fileName = "SealedCopy__${annotated.underPackageName}",
                 ) {
@@ -221,5 +219,5 @@ private fun Any.toNonCopyableStrategy(): NonCopyableStrategy? {
             is String -> this
             else -> return null
         }
-    return runCatching { NonCopyableStrategy.valueOf(entryName) }.getOrNull()
+    return NonCopyableStrategy.entries.firstOrNull { it.name == entryName }
 }

@@ -3,14 +3,14 @@ package me.tbsten.cream.ksp.core
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import io.kotest.core.spec.style.FreeSpec
-import me.tbsten.cream.ksp.testing.konsist.COMPOSITION_ROOT_TYPES
-import me.tbsten.cream.ksp.testing.konsist.CORE_PACKAGE
-import me.tbsten.cream.ksp.testing.konsist.CORE_SUBPACKAGES
-import me.tbsten.cream.ksp.testing.konsist.CREAM_ROOT
-import me.tbsten.cream.ksp.testing.konsist.FEATURE_PACKAGE
-import me.tbsten.cream.ksp.testing.konsist.KSP_API_PACKAGE
-import me.tbsten.cream.ksp.testing.konsist.PROCESS_CONTEXT_TYPE
-import me.tbsten.cream.ksp.testing.konsist.UTIL_PACKAGE
+import me.tbsten.cream.ksp.testing.konsist.CompositionRootTypes
+import me.tbsten.cream.ksp.testing.konsist.CorePackage
+import me.tbsten.cream.ksp.testing.konsist.CoreSubpackages
+import me.tbsten.cream.ksp.testing.konsist.CreamRoot
+import me.tbsten.cream.ksp.testing.konsist.FeaturePackage
+import me.tbsten.cream.ksp.testing.konsist.KspApiPackage
+import me.tbsten.cream.ksp.testing.konsist.ProcessContextType
+import me.tbsten.cream.ksp.testing.konsist.UtilPackage
 import me.tbsten.cream.ksp.testing.konsist.creamKspMain
 import me.tbsten.cream.ksp.testing.konsist.importsFrom
 import me.tbsten.cream.ksp.testing.konsist.inLayer
@@ -35,32 +35,32 @@ internal class ArchTest :
         "core レイヤ" - {
             "feature レイヤに依存しない" {
                 creamKspMain
-                    .filter { it.inLayer(CORE_PACKAGE) }
-                    .assertFalse { file -> file.importsFrom("$FEATURE_PACKAGE.") }
+                    .filter { it.inLayer(CorePackage) }
+                    .assertFalse { file -> file.importsFrom("$FeaturePackage.") }
             }
 
             "root infra（ProcessContext / CreamSymbolProcessor / Provider）に依存しない" {
                 // core receives a narrowed `context(options, logger)` instead of the whole ProcessContext,
                 // and never reaches back into the composition root.
                 creamKspMain
-                    .filter { it.inLayer(CORE_PACKAGE) }
+                    .filter { it.inLayer(CorePackage) }
                     .assertFalse { file ->
-                        file.importsFrom(PROCESS_CONTEXT_TYPE, *COMPOSITION_ROOT_TYPES)
+                        file.importsFrom(ProcessContextType, *CompositionRootTypes)
                     }
             }
 
             "common / copyFun / combineFun / sealedCopy / parentOptional / error サブパッケージにのみ置く（core/ 直下に .kt を置かない）" {
                 creamKspMain
-                    .filter { it.inLayer(CORE_PACKAGE) }
-                    .assertTrue { file -> file.packagee?.name in CORE_SUBPACKAGES }
+                    .filter { it.inLayer(CorePackage) }
+                    .assertTrue { file -> file.packagee?.name in CoreSubpackages }
             }
         }
 
         "util レイヤ" - {
             "core / feature レイヤに依存しない" {
                 creamKspMain
-                    .filter { it.inLayer(UTIL_PACKAGE) }
-                    .assertFalse { file -> file.importsFrom("$CORE_PACKAGE.", "$FEATURE_PACKAGE.") }
+                    .filter { it.inLayer(UtilPackage) }
+                    .assertFalse { file -> file.importsFrom("$CorePackage.", "$FeaturePackage.") }
             }
 
             "cream 固有の型を参照しない（自分自身の util パッケージのみ許可）" {
@@ -68,10 +68,10 @@ internal class ArchTest :
                 // `me.tbsten.cream.*` import (core / feature / ProcessContext / options / runtime annotations, …)
                 // would make it cream-specific and therefore not a generic, reusable helper.
                 creamKspMain
-                    .filter { it.inLayer(UTIL_PACKAGE) }
+                    .filter { it.inLayer(UtilPackage) }
                     .assertFalse { file ->
                         file.imports.any { import ->
-                            import.name.startsWith("$CREAM_ROOT.") && !import.name.startsWith("$UTIL_PACKAGE.")
+                            import.name.startsWith("$CreamRoot.") && !import.name.startsWith("$UtilPackage.")
                         }
                     }
             }
@@ -80,8 +80,8 @@ internal class ArchTest :
                 // Helpers that touch the KSP API belong in `util.ksp`. The top-level `util` package stays
                 // Kotlin-only so it can be reused in non-KSP contexts.
                 creamKspMain
-                    .filter { it.packagee?.name == UTIL_PACKAGE }
-                    .assertFalse { file -> file.importsFrom("$KSP_API_PACKAGE.") }
+                    .filter { it.packagee?.name == UtilPackage }
+                    .assertFalse { file -> file.importsFrom("$KspApiPackage.") }
             }
         }
     })

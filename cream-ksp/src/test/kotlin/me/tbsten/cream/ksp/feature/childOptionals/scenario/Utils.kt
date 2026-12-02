@@ -65,7 +65,7 @@ internal fun sealedInterfaceParent(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .apply { abstractProps.forEach { addProperty(PropertySpec.builder(it.name, it.type).build()) } }
-        .apply { children.forEach { addType(it) } }
+        .addTypes(children)
         .build()
 
 /**
@@ -83,7 +83,7 @@ internal fun childClass(
     val constructor = FunSpec.constructorBuilder()
     (overrides + props).forEach { p ->
         constructor.addParameter(
-            ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+            ParameterSpec.builder(p.name, p.type).apply { if (p.paramAnnotation != null) addAnnotation(p.paramAnnotation) }.build(),
         )
     }
     return TypeSpec
@@ -105,12 +105,12 @@ internal fun childClass(
                 addProperty(
                     PropertySpec
                         .builder(p.name, p.type)
-                        .apply { p.visibility?.let { addModifiers(it) } }
+                        .apply { if (p.visibility != null) addModifiers(p.visibility) }
                         .initializer(p.name)
                         .build(),
                 )
             }
-            bodyProps.forEach { addProperty(it) }
+            addProperties(bodyProps)
         }.build()
 }
 
@@ -134,5 +134,5 @@ internal fun nestedSealed(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()

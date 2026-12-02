@@ -14,7 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
 
 private fun noEffectParent(): TypeSpec =
     TypeSpec
@@ -23,7 +23,7 @@ private fun noEffectParent(): TypeSpec =
         .addProperty(
             PropertySpec
                 .builder("tag", STRING)
-                .addAnnotation(EXCLUDE)
+                .addAnnotation(ExcludeAnnotation)
                 .getter(FunSpec.getterBuilder().addStatement("return %S", "tag").build())
                 .build(),
         ).addType(childClass("Child", classNameOf("Source"), extras = listOf(Prop("name"))))
@@ -35,7 +35,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
             copyToChildren(
                 sealedInterfaceParent(
                     "Source",
-                    abstractProps = listOf(Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
+                    abstractProps = listOf(Prop("name"), Prop("count", INT, paramAnnotation = ExcludeAnnotation)),
                     children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name"), Prop("count", INT)))),
                 ),
             ),

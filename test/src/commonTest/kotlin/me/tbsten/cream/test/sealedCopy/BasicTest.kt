@@ -3,6 +3,7 @@ package me.tbsten.cream.test.sealedCopy
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 
 class BasicTest :
@@ -34,10 +35,12 @@ class BasicTest :
 
             // Each branch must round-trip through *its own* data class .copy(), not
             // collapse to a single supertype instance.
-            (updated[0] as BasicState.Loading).sessionId shouldBe "z"
-            (updated[0] as BasicState.Loading).attempt shouldBe 1
-            (updated[1] as BasicState.Success).sessionId shouldBe "z"
-            (updated[1] as BasicState.Success).payload shouldBe "x"
+            val loading = updated[0].shouldBeInstanceOf<BasicState.Loading>()
+            loading.sessionId shouldBe "z"
+            loading.attempt shouldBe 1
+            val success = updated[1].shouldBeInstanceOf<BasicState.Success>()
+            success.sessionId shouldBe "z"
+            success.payload shouldBe "x"
         }
 
         "copy_doesNotShareIdentityWithReceiver" {
