@@ -1,6 +1,7 @@
 @file:OptIn(KspExperimental::class)
 
 import com.google.devtools.ksp.KspExperimental
+import dsl.JvmConfig
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)

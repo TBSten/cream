@@ -60,7 +60,9 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * incl. variance / star projections / nesting, nullables, function types). The [Arb] yields
  * random-length lists with index-based names. Extra cases can be contributed via [builder].
  */
-internal fun Generator.Companion.properties(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* Only the built-in cases unless the caller adds more. */ }): Generator<List<PropertySpec>> =
+internal fun Generator.Companion.properties(
+    builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* Only the built-in cases unless the caller adds more. */ },
+): Generator<List<PropertySpec>> =
     generator {
         builder()
         "Primitive and basic types" case

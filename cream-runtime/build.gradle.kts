@@ -1,3 +1,4 @@
+import dsl.JvmConfig
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {

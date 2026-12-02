@@ -1,3 +1,4 @@
+import dsl.JvmConfig
 plugins {
     // alias(libs.plugins.kotlin.jvm) と書かない。build-logic（includeBuild）経由で Kotlin plugin が
     // classpath にあると "already on the classpath with an unknown version" で失敗する。バージョンなしの
@@ -8,7 +9,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(JvmConfig.ToolchainVersion)
 
     compilerOptions.freeCompilerArgs.add("-Xcontext-parameters")
 }
