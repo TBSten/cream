@@ -10,7 +10,7 @@ internal fun CreamCompilationResult.generatedSourceText(): String =
     generatedSources()
         .sortedBy { it.name }
         .joinToString(separator = "\n\n// ----- next file -----\n\n") { file ->
-            "// file: ${file.name}\n" + file.readText().trimEnd()
+            listOf("// file: ${file.name}", file.readText().trimEnd()).joinToString("\n")
         }
 
 internal fun CreamCompilationResult.kspSourcesDir(): File = compilation.kspSourcesDir

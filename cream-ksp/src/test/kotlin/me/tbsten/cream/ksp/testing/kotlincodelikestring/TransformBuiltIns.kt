@@ -8,7 +8,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.reflect.KClass
-import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
 import kotlin.reflect.jvm.isAccessible
@@ -286,8 +285,7 @@ private fun buildClassExpression(
             val property = properties[name] ?: return@mapNotNull null
             property.isAccessible = true
 
-            @Suppress("UNCHECKED_CAST")
-            val propValue = (property as KProperty1<Any, *>).get(value)
+            val propValue = property.getter.call(value)
             "${name.escapeKotlinIdentifierIfNeeded()} = ${buildKotlinCodeLikeString(propValue, indent, className, fallback, transform)}"
         }
     if (parts.isEmpty()) return "${className(value)}()"

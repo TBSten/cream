@@ -6,9 +6,10 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
 import me.tbsten.cream.ChildOptionals
 import me.tbsten.cream.ksp.core.common.reportCreamError
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 
-private val annotationName = ChildOptionals::class.simpleName!!
+private val annotationName = ChildOptionals::class.simpleNameOrThrow
 
 /**
  * The blanket sweep found a property whose type references type parameter(s) the annotated

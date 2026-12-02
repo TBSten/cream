@@ -1,6 +1,7 @@
 package me.tbsten.cream.test.copyToChildren
 
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 
 class ComplexTypesTest :
@@ -47,8 +48,8 @@ class ComplexTypesTest :
             val intermediate: ComplexTypeChild2 = source.copyToComplexTypeChild2()
             val final =
                 intermediate.copyToComplexTypeChild1(
-                    stringList = intermediate.stringList!!,
-                    intMap = intermediate.intMap!!,
+                    stringList = intermediate.stringList.shouldNotBeNull(),
+                    intMap = intermediate.intMap.shouldNotBeNull(),
                 )
 
             final shouldBe

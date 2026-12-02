@@ -36,7 +36,7 @@ private fun childWithDeprecatedProp(
 ): TypeSpec =
     TypeSpec
         .classBuilder(name)
-        .apply { classDeprecation?.let { addAnnotation(it) } }
+        .apply { if (classDeprecation != null) addAnnotation(classDeprecation) }
         .addSuperinterface(classNameOf("Source"))
         .primaryConstructor(
             FunSpec
@@ -45,7 +45,7 @@ private fun childWithDeprecatedProp(
                     ParameterSpec
                         .builder(propName, STRING)
                         .addAnnotation(parentOptional())
-                        .apply { propertyDeprecation?.let { addAnnotation(it) } }
+                        .apply { if (propertyDeprecation != null) addAnnotation(propertyDeprecation) }
                         .build(),
                 ).build(),
         ).addProperty(PropertySpec.builder(propName, STRING).initializer(propName).build())

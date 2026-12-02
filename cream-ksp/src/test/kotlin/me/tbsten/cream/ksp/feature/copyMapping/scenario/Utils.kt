@@ -7,7 +7,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CopyMapping
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.generatedClassName
 
 /** `@CopyMapping` を載せる holder。生成関数の可視性は visibility 引数（無ければ target）に従う。 */
 internal fun mappingHolder(): TypeSpec = TypeSpec.objectBuilder("Mapping").build()
@@ -17,7 +17,7 @@ internal fun TypeSpec.withCopyMapping(
     source: ClassName,
     target: ClassName,
     canReverse: Boolean = false,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: Map<String, String> = emptyMap(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -48,7 +48,7 @@ internal fun copyMapping(
     source: TypeSpec,
     target: TypeSpec,
     canReverse: Boolean = false,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: Map<String, String> = emptyMap(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -56,26 +56,26 @@ internal fun copyMapping(
 ): SnapshotScenario =
     SnapshotScenario(
         holder.withCopyMapping(
-            classNameOf(source.name!!),
-            classNameOf(target.name!!),
-            canReverse,
-            properties,
-            excludes,
-            visibility,
-            kdoc,
-            funName,
+            source = source.generatedClassName,
+            target = target.generatedClassName,
+            canReverse = canReverse,
+            properties = properties,
+            excludes = excludes,
+            visibility = visibility,
+            kdoc = kdoc,
+            funName = funName,
         ),
         source,
         target,
     )
 
-private fun propertiesBlock(properties: List<Pair<String, String>>): CodeBlock =
+private fun propertiesBlock(properties: Map<String, String>): CodeBlock =
     CodeBlock
         .builder()
         .add("[")
         .apply {
-            properties.forEachIndexed { index, (source, target) ->
-                if (index > 0) add(", ")
+            properties.entries.forEachIndexed { index, (source, target) ->
+                if (0 < index) add(", ")
                 add("%T(source = %S, target = %S)", CopyMapping.Map::class, source, target)
             }
         }.add("]")
@@ -87,7 +87,7 @@ private fun excludesBlock(excludes: List<String>): CodeBlock =
         .add("[")
         .apply {
             excludes.forEachIndexed { index, name ->
-                if (index > 0) add(", ")
+                if (0 < index) add(", ")
                 add("%S", name)
             }
         }.add("]")

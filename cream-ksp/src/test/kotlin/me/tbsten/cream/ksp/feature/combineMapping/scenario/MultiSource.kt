@@ -41,6 +41,6 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> =
                 mappingHolder(),
                 listOf(dataClass("SourceA", Prop("fromA")), dataClass("SourceB", Prop("originalB"), Prop("extra", INT))),
                 dataClass("Target", Prop("fromA"), Prop("renamed"), Prop("extra", INT)),
-                properties = listOf("originalB" to "renamed"),
+                properties = mapOf("originalB" to "renamed"),
             ),
     )

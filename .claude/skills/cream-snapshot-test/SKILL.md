@@ -363,7 +363,7 @@ the snapshots surfaced (with an issue link if you filed one); and the **Step 7 c
   visibility test (fix: make the child a top-level sibling, or use a sealed-class parent).
 - **`SnapshotScenario` holds a `List<FileSpec>` (`scenario.files`, one per package).** The
   single-package convenience (`SnapshotScenario(vararg/List<TypeSpec>)`) wraps every decl in one
-  `GENERATED_PACKAGE` file (named after the first decl's FQN). So: (1) **cross-package** output
+  `GeneratedPackage` file (named after the first decl's FQN). So: (1) **cross-package** output
   (source/target in a different package than the holder) IS expressible — build each file with
   `inputFileSpec(packageName, …)` and pass them all
   (`SnapshotScenario(files = listOf(inputFileSpec("a", …), inputFileSpec("b", …)))`); `scenario.files`

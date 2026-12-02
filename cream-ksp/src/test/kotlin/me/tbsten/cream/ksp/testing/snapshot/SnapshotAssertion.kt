@@ -15,7 +15,8 @@ private val updateSnapshots: Boolean
 
 private val snapshotRoot: File by lazy {
     val dir = File("src/test/resources/snapshots")
-    if (!dir.exists()) dir.mkdirs()
+    // mkdirs() does nothing when the directory already exists.
+    dir.mkdirs()
     dir
 }
 
@@ -76,27 +77,34 @@ internal fun assertMatchesSnapshot(
     val builder = SnapshotFacetBuilderImpl()
     builder.block()
     val facets = builder.build()
-    require(facets.isNotEmpty()) {
-        "assertMatchesSnapshot(\"$name\") requires at least one facet inside its block."
-    }
+    if (facets.isEmpty()) fail("assertMatchesSnapshot(\"$name\") requires at least one facet inside its block.")
 
     val file = File(snapshotRoot, snapshotRelativePath(name))
     val normalizedActual = renderFacets(facets)
 
-    if (!file.exists()) {
-        if (updateSnapshots) {
-            file.parentFile.mkdirs()
-            file.writeText(normalizedActual, Charsets.UTF_8)
-            return
-        }
-        fail(
-            "Snapshot file not found: ${file.path}\n" +
-                "Run with -Dcream.snapshot.update=true to create it.\n" +
-                "Actual content:\n" +
-                normalizedActual,
-        )
+    if (file.exists()) {
+        assertMatchesExistingSnapshot(file = file, normalizedActual = normalizedActual)
+        return
     }
+    if (updateSnapshots) {
+        file.parentFile.mkdirs()
+        file.writeText(normalizedActual, Charsets.UTF_8)
+        return
+    }
+    fail(
+        listOf(
+            "Snapshot file not found: ${file.path}",
+            "Run with -Dcream.snapshot.update=true to create it.",
+            "Actual content:",
+            normalizedActual,
+        ).joinToString("\n"),
+    )
+}
 
+private fun assertMatchesExistingSnapshot(
+    file: File,
+    normalizedActual: String,
+) {
     val expected = file.readText(Charsets.UTF_8)
     if (expected != normalizedActual) {
         if (updateSnapshots) {
@@ -104,8 +112,10 @@ internal fun assertMatchesSnapshot(
             return
         }
         withClue(
-            "Snapshot mismatch for ${file.path}\n" +
+            listOf(
+                "Snapshot mismatch for ${file.path}",
                 "Run with -Dcream.snapshot.update=true to update.",
+            ).joinToString("\n"),
         ) {
             normalizedActual shouldBe expected
         }
@@ -178,12 +188,8 @@ private data class Facet(
 )
 
 private fun renderFacets(facets: List<Facet>): String =
-    buildString {
-        for ((index, facet) in facets.withIndex()) {
-            if (index > 0) append('\n')
-            append("## ").append(facet.name).append("\n\n")
-            append(renderFencedBlock(facet.content, facet.lang)).append('\n')
-        }
+    facets.joinToString(separator = "\n") { facet ->
+        "## ${facet.name}\n\n${renderFencedBlock(facet.content, facet.lang)}\n"
     }
 
 /**

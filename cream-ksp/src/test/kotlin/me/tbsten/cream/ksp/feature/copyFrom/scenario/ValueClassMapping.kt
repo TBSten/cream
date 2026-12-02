@@ -14,7 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 private fun copyFromMapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
     AnnotationSpec.builder(CopyFrom.Map::class).apply { sourcePropertyNames.forEach { addMember("%S", it) } }.build()
 
-private val COPY_FROM_EXCLUDE = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
+private val CopyFromExcludeAnnotation = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
 
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) through `@CopyFrom`: wrap / unwrap
@@ -62,7 +62,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         // "@Exclude ... has no effect" warning (suppressing a conversion default IS effective).
         "excludeSuppressesConversion" to
             SnapshotScenario(
-                dataClass("Target", Prop("id", classNameOf("DomainId"), paramAnnotation = COPY_FROM_EXCLUDE), Prop("name"))
+                dataClass("Target", Prop("id", classNameOf("DomainId"), paramAnnotation = CopyFromExcludeAnnotation), Prop("name"))
                     .withCopyFrom(classNameOf("Source")),
                 dataClass("Source", Prop("id"), Prop("name")),
                 valueClass("DomainId"),

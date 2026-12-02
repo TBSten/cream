@@ -2,7 +2,6 @@ package me.tbsten.cream.ksp.feature.childOptionals
 
 import com.google.devtools.ksp.getDeclaredProperties
 import com.google.devtools.ksp.processing.Dependencies
-import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
@@ -17,9 +16,8 @@ import me.tbsten.cream.ksp.core.common.annotationsOf
 import me.tbsten.cream.ksp.core.common.createNewKotlinFile
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
-import me.tbsten.cream.ksp.core.common.reportCreamError
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
-import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.core.parentOptional.ParentOptionalAccessorSpec
 import me.tbsten.cream.ksp.core.parentOptional.ParentOptionalEntry
 import me.tbsten.cream.ksp.core.parentOptional.appendParentOptionalAccessor
@@ -33,7 +31,7 @@ import me.tbsten.cream.ksp.util.ksp.collectIntermediateSealedSubclasses
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = ChildOptionals::class.simpleName!!
+private val annotationName = ChildOptionals::class.simpleNameOrThrow
 
 context(processContext: ProcessContext)
 internal fun processChildOptionals(): List<KSAnnotated> =
@@ -71,13 +69,11 @@ internal fun processChildOptionals(): List<KSAnnotated> =
                     .toSet()
 
             val entriesByAccessorName = LinkedHashMap<String, MutableList<ParentOptionalEntry>>()
-            parent.collectConcreteSubclasses().forEach leaf@{ leaf ->
-                // The sweep skips what it cannot usefully lift rather than failing the whole
-                // hierarchy; the same shape carrying an explicit @ParentOptional is an error,
-                // reported by that feature.
-                if (!leaf.isAccessibleFromGeneratedAccessor()) return@leaf
-                leaf.getDeclaredProperties().forEach property@{ property ->
-                    if (!property.isAccessibleFromGeneratedAccessor()) return@property
+            // The sweep skips what it cannot usefully lift rather than failing the whole
+            // hierarchy; the same shape carrying an explicit @ParentOptional is an error,
+            // reported by that feature.
+            parent.collectConcreteSubclasses().filter { it.isAccessibleFromGeneratedAccessor() }.forEach { leaf ->
+                leaf.getDeclaredProperties().filter { it.isAccessibleFromGeneratedAccessor() }.forEach property@{ property ->
 
                     // Ownership routes generation here, so an explicit @ParentOptional layers its
                     // arguments over this annotation's.
@@ -133,11 +129,9 @@ internal fun processChildOptionals(): List<KSAnnotated> =
             // An intermediate sealed type's own @ParentOptional properties are declared by no
             // leaf, so the sweep above misses them, while ownership cedes this ancestor to this
             // feature. One `is Intermediate` branch covers every leaf below it.
-            parent.collectIntermediateSealedSubclasses().forEach intermediate@{ intermediate ->
-                if (!intermediate.isAccessibleFromGeneratedAccessor()) return@intermediate
-                intermediate.getDeclaredProperties().forEach property@{ property ->
+            parent.collectIntermediateSealedSubclasses().filter { it.isAccessibleFromGeneratedAccessor() }.forEach { intermediate ->
+                intermediate.getDeclaredProperties().filter { it.isAccessibleFromGeneratedAccessor() }.forEach property@{ property ->
                     val parentOptionalAnnotation = property.parentOptionalAnnotationOrNull() ?: return@property
-                    if (!property.isAccessibleFromGeneratedAccessor()) return@property
                     if (property.isExtensionProperty()) return@property
 
                     val propertyGsa =

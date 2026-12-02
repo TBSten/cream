@@ -21,13 +21,14 @@ import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.resolveToClassDeclaration
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.warnIfMappingExcludesHaveNoEffect
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineMapping::class.simpleName!!
+private val annotationName = CombineMapping::class.simpleNameOrThrow
 
 /**
  * Data class to hold CombineMapping annotation information
@@ -80,11 +81,18 @@ private fun parseCombineMapping(
     }
 
     sourceClasses.forEach { sourceClass ->
-        if (sourceClass.classKind != ClassKind.CLASS &&
-            sourceClass.classKind != ClassKind.ANNOTATION_CLASS
-        ) {
-            logger.reportCombineMappingInvalidSourceKind(annotatedDeclaration, sourceClass)
-            return null
+        when (sourceClass.classKind) {
+            ClassKind.CLASS,
+            ClassKind.ANNOTATION_CLASS,
+            -> Unit
+            ClassKind.INTERFACE,
+            ClassKind.ENUM_CLASS,
+            ClassKind.ENUM_ENTRY,
+            ClassKind.OBJECT,
+            -> {
+                logger.reportCombineMappingInvalidSourceKind(annotatedDeclaration, sourceClass)
+                return null
+            }
         }
     }
 

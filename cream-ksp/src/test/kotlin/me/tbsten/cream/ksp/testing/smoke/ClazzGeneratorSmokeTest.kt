@@ -25,6 +25,7 @@ import me.tbsten.cream.ksp.testing.generator.clazz.property
 import me.tbsten.cream.ksp.testing.generator.clazz.toKotlinSource
 import me.tbsten.cream.ksp.testing.generator.clazz.toSource
 import me.tbsten.cream.ksp.testing.generator.clazz.typeSpec
+import me.tbsten.cream.ksp.testing.generator.testName
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
 import io.kotest.core.spec.style.FreeSpec as KotestFreeSpec
@@ -191,10 +192,10 @@ internal class ClazzGeneratorSmokeTest :
                 reps.any { it.label == "class, Single type parameter" } shouldBe true
                 reps.any { it.label == "interface, Two type parameters" } shouldBe true
                 reps.any { it.label == "class, Multiple bounds" } shouldBe true
-                reps.count { it.label!!.startsWith("class, ") } shouldBe 9
-                reps.count { it.label!!.startsWith("interface, ") } shouldBe 9
-                reps.count { it.label!!.startsWith("enum, ") } shouldBe 6
-                reps.count { it.label!!.startsWith("object, ") } shouldBe 6
+                reps.count { it.testName.startsWith("class, ") } shouldBe 9
+                reps.count { it.testName.startsWith("interface, ") } shouldBe 9
+                reps.count { it.testName.startsWith("enum, ") } shouldBe 6
+                reps.count { it.testName.startsWith("object, ") } shouldBe 6
             }
 
             "typeSpec renders generic class / interface declarations" {

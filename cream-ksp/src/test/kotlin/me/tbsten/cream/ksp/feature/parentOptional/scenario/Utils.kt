@@ -14,6 +14,7 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
+import io.kotest.assertions.fail
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ParentOptional
 import me.tbsten.cream.ksp.testing.poet.Prop
@@ -33,8 +34,8 @@ internal fun parentOptional(
     AnnotationSpec
         .builder(ParentOptional::class)
         .apply {
-            require(propertyName == null || propertyNameCode == null) {
-                "Pass either propertyName or propertyNameCode, not both."
+            if (propertyName != null && propertyNameCode != null) {
+                fail("Pass either propertyName or propertyNameCode, not both.")
             }
             if (propertyName != null) addMember("%L = %S", ParentOptional::propertyName.name, propertyName)
             if (propertyNameCode != null) addMember("%L = %L", ParentOptional::propertyName.name, propertyNameCode)
@@ -70,7 +71,7 @@ internal fun sealedInterfaceParent(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addTypeVariables(typeVariables)
-        .apply { children.forEach { addType(it) } }
+        .addTypes(children)
         .build()
 
 /** [parent] を実装する data class child。[props] の `paramAnnotation` / `visibility` を宣言に反映する。 */
@@ -84,7 +85,7 @@ internal fun childClass(
     val constructor = FunSpec.constructorBuilder()
     props.forEach { p ->
         constructor.addParameter(
-            ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+            ParameterSpec.builder(p.name, p.type).apply { if (p.paramAnnotation != null) addAnnotation(p.paramAnnotation) }.build(),
         )
     }
     return TypeSpec
@@ -98,7 +99,7 @@ internal fun childClass(
                 addProperty(
                     PropertySpec
                         .builder(p.name, p.type)
-                        .apply { p.visibility?.let { addModifiers(it) } }
+                        .apply { if (p.visibility != null) addModifiers(p.visibility) }
                         .initializer(p.name)
                         .build(),
                 )
@@ -126,5 +127,5 @@ internal fun nestedSealed(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()

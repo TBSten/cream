@@ -15,7 +15,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 private fun combineToMapAnno(vararg targetPropertyNames: String): AnnotationSpec =
     AnnotationSpec.builder(CombineTo.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
 
-private val COMBINE_TO_EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
+private val CombineToExcludeAnnotation = AnnotationSpec.builder(CombineTo.Exclude::class).build()
 
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) in the N→1 combine path: the wrap /
@@ -62,7 +62,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         "excludeSuppressesConversion" to
             combinedInto(
                 dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")),
-                dataClass("SourceA", Prop("id", paramAnnotation = COMBINE_TO_EXCLUDE)),
+                dataClass("SourceA", Prop("id", paramAnnotation = CombineToExcludeAnnotation)),
                 dataClass("SourceB", Prop("name")),
             ).plusDeclarations(valueClass("DomainId")),
     )

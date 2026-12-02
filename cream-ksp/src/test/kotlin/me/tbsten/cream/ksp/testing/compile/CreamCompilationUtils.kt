@@ -20,8 +20,8 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
 internal inline fun TestScope.runCompileSnapshotTest(
     inputs: List<FileSpec>,
     options: CreamOptions,
-    crossinline assertions: (CreamCompilationResult) -> Unit = { },
-    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { },
+    crossinline assertions: (CreamCompilationResult) -> Unit = { /* Most cases are fully checked by the golden file. */ },
+    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { /* The standard facets cover most cases. */ },
 ): CreamCompilationResult {
     val compileResult =
         compileWithCream(options = options.toKspArgs()) {
@@ -50,8 +50,8 @@ internal inline fun TestScope.runCompileSnapshotTest(
 internal inline fun TestScope.runCompileSnapshotTest(
     input: FileSpec,
     options: CreamOptions,
-    crossinline assertions: (CreamCompilationResult) -> Unit = { },
-    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { },
+    crossinline assertions: (CreamCompilationResult) -> Unit = { /* Most cases are fully checked by the golden file. */ },
+    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { /* The standard facets cover most cases. */ },
 ): CreamCompilationResult =
     runCompileSnapshotTest(
         inputs = listOf(input),
@@ -68,5 +68,9 @@ internal inline fun TestScope.runCompileSnapshotTest(
 internal fun CreamOptions.toKspArgs(): Map<String, String> =
     CreamOptions.properties.associate { property ->
         val value = property.get(this)
-        "cream.${property.name}" to if (value is Enum<*>) value.name else value.toString()
+        "cream.${property.name}" to
+            when (value) {
+                is Enum<*> -> value.name
+                else -> value.toString()
+            }
     }

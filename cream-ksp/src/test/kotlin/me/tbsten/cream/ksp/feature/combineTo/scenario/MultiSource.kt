@@ -12,7 +12,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CombineTo.Exclude::class).build()
 
 private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
     AnnotationSpec.builder(CombineTo.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
@@ -48,7 +48,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
         "excludeSuppressesAcrossSources" to
             combinedInto(
                 dataClass("Target", Prop("shared"), Prop("uniqueA", INT), Prop("uniqueB", BOOLEAN)),
-                dataClass("SourceA", Prop("shared", paramAnnotation = EXCLUDE), Prop("uniqueA", INT)),
+                dataClass("SourceA", Prop("shared", paramAnnotation = ExcludeAnnotation), Prop("uniqueA", INT)),
                 dataClass("SourceB", Prop("shared"), Prop("uniqueB", BOOLEAN)),
             ),
         "mapAcrossSources" to

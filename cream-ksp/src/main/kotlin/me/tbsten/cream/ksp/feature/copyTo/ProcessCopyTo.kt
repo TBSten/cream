@@ -1,6 +1,5 @@
 package me.tbsten.cream.ksp.feature.copyTo
 
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSClassDeclaration
@@ -19,15 +18,17 @@ import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.onInvalid
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.common.warnIfSourceExcludeHasNoEffect
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
 import me.tbsten.cream.ksp.options.CreamOptions
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyTo::class.simpleName!!
+private val annotationName = CopyTo::class.simpleNameOrThrow
 
 context(processContext: ProcessContext)
 internal fun processCopyTo(): List<KSAnnotated> =
@@ -60,7 +61,7 @@ internal fun processCopyTo(): List<KSAnnotated> =
                 CopyToSourceAnnotation(annotation = copyToAnnotation).also { gsa ->
                     gsa
                         .validateFunName(
-                            generatesMultipleFunctions = targetClasses.size > 1 || targetClasses.any { it.isSealed() },
+                            generatesMultipleFunctions = 1 < targetClasses.size || targetClasses.any { it.isSealed() },
                             declarationFullName = sourceClass.fullName,
                             ksNode = sourceDeclaration,
                         ).onInvalid { return@forEach }
@@ -75,7 +76,7 @@ internal fun processCopyTo(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, sourceDeclaration.containingFile!!),
+                    dependencies = sourceDeclaration.aggregatingDependencies(),
                     packageName = sourceClass.packageName,
                     fileName = "CopyTo__${sourceClass.underPackageName}",
                 ) {

@@ -12,10 +12,22 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 
-/** [GENERATED_PACKAGE] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
-internal fun classNameOf(vararg simpleNames: String): ClassName = ClassName(GENERATED_PACKAGE, *simpleNames)
+/** [GeneratedPackage] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
+internal fun classNameOf(vararg simpleNames: String): ClassName = ClassName(GeneratedPackage, *simpleNames)
+
+/** [GeneratedPackage] 配下で、この top-level 型を指す [ClassName]。 */
+internal val TypeSpec.generatedClassName: ClassName
+    get() = classNameOf(name ?: throw AnonymousTypeSpecException(typeSpec = this))
+
+/** 名前で参照したい型に、名前の無い (anonymous) [TypeSpec] が渡された。 */
+internal class AnonymousTypeSpecException(
+    val typeSpec: TypeSpec,
+) : IllegalArgumentException(
+        "An anonymous TypeSpec cannot be referred to by name: $typeSpec. " +
+            "Build the type with a name (e.g. TypeSpec.classBuilder(\"Foo\")).",
+    )
 
 /** primary-constructor の `val` プロパティ。型（型変数も可）・可視性・param 注釈（@Map / @Exclude 等）を持てる。 */
 internal class Prop(
@@ -39,13 +51,13 @@ internal fun clazz(
     constructorVisibility: KModifier? = null,
 ): TypeSpec {
     val builder = TypeSpec.classBuilder(name).addModifiers(modifiers).addTypeVariables(typeVariables)
-    annotations.forEach { builder.addAnnotation(it) }
+    builder.addAnnotations(annotations)
     if (props.isNotEmpty()) {
         val constructor = FunSpec.constructorBuilder()
-        constructorVisibility?.let { constructor.addModifiers(it) }
+        if (constructorVisibility != null) constructor.addModifiers(constructorVisibility)
         props.forEach { p ->
             constructor.addParameter(
-                ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+                ParameterSpec.builder(p.name, p.type).apply { if (p.paramAnnotation != null) addAnnotation(p.paramAnnotation) }.build(),
             )
         }
         builder.primaryConstructor(constructor.build())
@@ -53,13 +65,13 @@ internal fun clazz(
             builder.addProperty(
                 PropertySpec
                     .builder(p.name, p.type)
-                    .apply { p.visibility?.let { addModifiers(it) } }
+                    .apply { if (p.visibility != null) addModifiers(p.visibility) }
                     .initializer(p.name)
                     .build(),
             )
         }
     }
-    secondaryConstructors.forEach { builder.addFunction(it) }
+    builder.addFunctions(secondaryConstructors)
     return builder.build()
 }
 
@@ -102,13 +114,13 @@ internal fun valueClass(
         .primaryConstructor(
             FunSpec
                 .constructorBuilder()
-                .apply { constructorVisibility?.let { addModifiers(it) } }
+                .apply { if (constructorVisibility != null) addModifiers(constructorVisibility) }
                 .addParameter(underlyingName, underlyingType)
                 .build(),
         ).addProperty(
             PropertySpec
                 .builder(underlyingName, underlyingType)
-                .apply { propertyVisibility?.let { addModifiers(it) } }
+                .apply { if (propertyVisibility != null) addModifiers(propertyVisibility) }
                 .initializer(underlyingName)
                 .build(),
         ).build()
@@ -117,10 +129,10 @@ internal fun valueClass(
 internal fun TypeSpec.asInner(): TypeSpec = toBuilder().addModifiers(KModifier.INNER).build()
 
 /** [this] に [nested] を入れ子として加えたコピーを返す。 */
-internal fun TypeSpec.containing(vararg nested: TypeSpec): TypeSpec = toBuilder().apply { nested.forEach { addType(it) } }.build()
+internal fun TypeSpec.containing(vararg nested: TypeSpec): TypeSpec = toBuilder().addTypes(nested.asList()).build()
 
 /** [name] という空クラスに [nested] を入れた TypeSpec（Outer / Middle / Parent のような容器用）。 */
 internal fun classWithNested(
     name: String,
     vararg nested: TypeSpec,
-): TypeSpec = TypeSpec.classBuilder(name).apply { nested.forEach { addType(it) } }.build()
+): TypeSpec = TypeSpec.classBuilder(name).addTypes(nested.asList()).build()

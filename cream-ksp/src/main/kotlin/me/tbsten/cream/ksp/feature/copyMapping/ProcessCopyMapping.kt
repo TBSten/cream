@@ -5,7 +5,6 @@ import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
-import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.validate
 import me.tbsten.cream.CopyMapping
 import me.tbsten.cream.ksp.ProcessContext
@@ -15,10 +14,11 @@ import me.tbsten.cream.ksp.core.common.annotationsOf
 import me.tbsten.cream.ksp.core.common.asClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.createNewKotlinFile
 import me.tbsten.cream.ksp.core.common.fullName
-import me.tbsten.cream.ksp.core.common.isValid
+import me.tbsten.cream.ksp.core.common.isInvalid
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.common.warnIfMappingExcludesHaveNoEffect
@@ -28,7 +28,7 @@ import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyMapping::class.simpleName!!
+private val annotationName = CopyMapping::class.simpleNameOrThrow
 
 /**
  * Data class to hold CopyMapping annotation information
@@ -125,16 +125,16 @@ internal fun processCopyMapping(): List<KSAnnotated> =
             // Fail fast (before opening any output file) when a plain-literal funName would
             // produce more than one colliding function. Mirrors CopyTo/CopyFrom, which guard before
             // createNewKotlinFile so a rejected funName never leaves a partial generated file.
-            val allFunNamesOk =
-                copyMappings.all { mapping ->
+            val hasInvalidFunName =
+                copyMappings.any { mapping ->
                     CopyMappingSourceAnnotation(annotation = mapping.rawAnnotation)
                         .validateFunName(
                             generatesMultipleFunctions = mapping.canReverse || mapping.targetClass.isSealed(),
                             declarationFullName = annotatedDeclaration.fullName,
                             ksNode = annotatedDeclaration,
-                        ).isValid
+                        ).isInvalid
                 }
-            if (!allFunNamesOk) return@forEach
+            if (hasInvalidFunName) return@forEach
 
             // The `excludes` no-effect warning is evaluated once per mapping annotation across
             // BOTH directions (not per generated function): a `canReverse` reverse pass or a

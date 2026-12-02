@@ -17,53 +17,53 @@ import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
  * file only encodes the package names and reusable predicates those specs share.
  */
 
-internal const val CREAM_ROOT = "me.tbsten.cream"
-internal const val KSP_ROOT = "$CREAM_ROOT.ksp"
-internal const val UTIL_PACKAGE = "$KSP_ROOT.util"
-internal const val CORE_PACKAGE = "$KSP_ROOT.core"
-internal const val FEATURE_PACKAGE = "$KSP_ROOT.feature"
-internal const val KSP_API_PACKAGE = "com.google.devtools.ksp"
-internal const val PROCESS_CONTEXT_TYPE = "$KSP_ROOT.ProcessContext"
-internal const val MAX_FILE_LINES = 300
+internal const val CreamRoot = "me.tbsten.cream"
+internal const val KspRoot = "$CreamRoot.ksp"
+internal const val UtilPackage = "$KspRoot.util"
+internal const val CorePackage = "$KspRoot.core"
+internal const val FeaturePackage = "$KspRoot.feature"
+internal const val KspApiPackage = "com.google.devtools.ksp"
+internal const val ProcessContextType = "$KspRoot.ProcessContext"
+internal const val MaxFileLines = 300
 
 /**
  * Composition-root infra types defined directly in the root `me.tbsten.cream.ksp` package. Neither
- * `core` nor `feature` may import these. (`feature` may still import [PROCESS_CONTEXT_TYPE].) Listed
+ * `core` nor `feature` may import these. (`feature` may still import [ProcessContextType].) Listed
  * explicitly so the intent matches `ksp-architecture.md`, rather than relying on `CreamSymbolProcessor`
  * being a prefix of `CreamSymbolProcessorProvider`.
  */
-internal val COMPOSITION_ROOT_TYPES =
+internal val CompositionRootTypes =
     arrayOf(
-        "$KSP_ROOT.CreamSymbolProcessor",
-        "$KSP_ROOT.CreamSymbolProcessorProvider",
+        "$KspRoot.CreamSymbolProcessor",
+        "$KspRoot.CreamSymbolProcessorProvider",
     )
 
 /**
- * Per-file overrides to [MAX_FILE_LINES] (keyed by file name). Files here may grow up to their
+ * Per-file overrides to [MaxFileLines] (keyed by file name). Files here may grow up to their
  * listed limit instead of the default 300. Keep this list tiny and justified — it is an escape
  * hatch, not the norm.
  *
  * - `FindMatchedProperty.kt`: プロパティ照合（`@Map` / 名前一致 / デフォルト値）の分岐が密結合で、
  *   無理に割るとロジックが追いにくくなるため、目安 300 ではなく上限 500 まで許容する。
  */
-internal val FILE_LINE_LIMIT_OVERRIDES =
+internal val FileLineLimitOverrides =
     mapOf(
         "FindMatchedProperty.kt" to 500,
     )
 
 /** The sub-packages `core` is allowed to contain (`core/` must not hold files directly). */
-internal val CORE_SUBPACKAGES =
+internal val CoreSubpackages =
     setOf(
-        "$CORE_PACKAGE.common",
-        "$CORE_PACKAGE.copyFun",
-        "$CORE_PACKAGE.combineFun",
-        "$CORE_PACKAGE.sealedCopy",
-        "$CORE_PACKAGE.parentOptional",
-        "$CORE_PACKAGE.error",
+        "$CorePackage.common",
+        "$CorePackage.copyFun",
+        "$CorePackage.combineFun",
+        "$CorePackage.sealedCopy",
+        "$CorePackage.parentOptional",
+        "$CorePackage.error",
     )
 
 /** The only files allowed directly in the root `me.tbsten.cream.ksp` package (the composition root). */
-internal val ROOT_ALLOWED_FILES =
+internal val RootAllowedFiles =
     setOf(
         "CreamSymbolProcessor.kt",
         "CreamSymbolProcessorProvider.kt",

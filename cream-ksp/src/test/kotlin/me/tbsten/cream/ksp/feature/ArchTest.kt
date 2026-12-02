@@ -5,8 +5,8 @@ import com.lemonappdev.konsist.api.verify.assertTrue
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import me.tbsten.cream.ksp.testing.konsist.COMPOSITION_ROOT_TYPES
-import me.tbsten.cream.ksp.testing.konsist.FEATURE_PACKAGE
+import me.tbsten.cream.ksp.testing.konsist.CompositionRootTypes
+import me.tbsten.cream.ksp.testing.konsist.FeaturePackage
 import me.tbsten.cream.ksp.testing.konsist.creamKspMain
 import me.tbsten.cream.ksp.testing.konsist.importsFrom
 import me.tbsten.cream.ksp.testing.konsist.inLayer
@@ -30,7 +30,7 @@ internal class ArchTest :
         // offending feature. The package list is discovered from the scope at registration time.
         val featurePackages =
             creamKspMain
-                .filter { it.inLayer(FEATURE_PACKAGE) }
+                .filter { it.inLayer(FeaturePackage) }
                 .groupBy { it.packagee?.name.orEmpty() }
                 .toSortedMap()
 
@@ -42,12 +42,12 @@ internal class ArchTest :
 
         "各ファイルは feature.<name> サブパッケージに置く（feature/ 直下・深いネストを禁止）" {
             creamKspMain
-                .filter { it.inLayer(FEATURE_PACKAGE) }
+                .filter { it.inLayer(FeaturePackage) }
                 .assertTrue { file ->
                     val packageName = file.packagee?.name.orEmpty()
                     // exactly one segment below `feature`: me.tbsten.cream.ksp.feature.<name>
-                    packageName.startsWith("$FEATURE_PACKAGE.") &&
-                        !packageName.removePrefix("$FEATURE_PACKAGE.").contains('.')
+                    packageName.startsWith("$FeaturePackage.") &&
+                        !packageName.removePrefix("$FeaturePackage.").contains('.')
                 }
         }
 
@@ -56,7 +56,7 @@ internal class ArchTest :
                 "他の feature を参照しない（feature 間で関数などを使い合わない）" {
                     files.assertFalse { file ->
                         file.imports.any { import ->
-                            import.name.startsWith("$FEATURE_PACKAGE.") &&
+                            import.name.startsWith("$FeaturePackage.") &&
                                 !import.name.startsWith("$packageName.")
                         }
                     }
@@ -64,7 +64,7 @@ internal class ArchTest :
 
                 "composition root（CreamSymbolProcessor / Provider）に依存しない（ProcessContext のみ可）" {
                     // feature は ProcessContext だけを上向きに依存してよく、合成ルート本体には触れない。
-                    files.assertFalse { file -> file.importsFrom(*COMPOSITION_ROOT_TYPES) }
+                    files.assertFalse { file -> file.importsFrom(*CompositionRootTypes) }
                 }
 
                 "context(ProcessContext) な internal fun processXxx(): List<KSAnnotated> を公開する" {

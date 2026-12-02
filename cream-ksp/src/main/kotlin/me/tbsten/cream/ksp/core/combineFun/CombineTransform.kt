@@ -34,22 +34,22 @@ internal fun Appendable.appendCombineToFunction(
         ClassKind.ANNOTATION_CLASS,
         ->
             appendCombineToClassFunction(
-                primarySource,
-                otherSources,
-                target,
-                generateSourceAnnotation,
-                findMappedSourceProperty,
-                isExcluded,
-                omitPackages,
+                primarySource = primarySource,
+                otherSources = otherSources,
+                targetClass = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = findMappedSourceProperty,
+                isExcluded = isExcluded,
+                omitPackages = omitPackages,
             )
 
         ClassKind.OBJECT ->
             if (!skipsObjectTarget) {
                 appendCombineToObjectFunction(
-                    primarySource,
-                    otherSources,
-                    target,
-                    generateSourceAnnotation,
+                    primarySource = primarySource,
+                    otherSources = otherSources,
+                    targetObject = target,
+                    generateSourceAnnotation = generateSourceAnnotation,
                 )
             }
 

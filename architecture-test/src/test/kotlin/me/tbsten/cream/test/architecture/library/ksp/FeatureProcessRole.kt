@@ -2,7 +2,7 @@
 
 package me.tbsten.cream.test.architecture.library.ksp
 
-import me.tbsten.cream.test.architecture.KSP_MAIN
+import me.tbsten.cream.test.architecture.KspMainPath
 import me.tbsten.cream.test.architecture.features
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
@@ -25,7 +25,7 @@ fun DeclarationContainerScope.featureProcessRole() =
         `入口の関数 1 つと private な補助だけを置く`()
 
         layout {
-            KSP_MAIN {
+            KspMainPath {
                 "feature" {
                     features.forEach { feature ->
                         val name = feature.replaceFirstChar { it.uppercase() }

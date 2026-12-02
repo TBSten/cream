@@ -7,7 +7,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CombineFrom
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.generatedClassName
 
 /** [this] を target として `@CombineFrom([sources]…)`（任意で `visibility` / `kdoc` / `funName`）を付与する。 */
 internal fun TypeSpec.withCombineFrom(
@@ -43,7 +43,7 @@ internal fun combineFrom(
     SnapshotScenario(
         listOf(
             target.withCombineFrom(
-                *sources.map { classNameOf(it.name!!) }.toTypedArray(),
+                *sources.map { it.generatedClassName }.toTypedArray(),
                 visibility = visibility,
                 kdoc = kdoc,
                 funName = funName,

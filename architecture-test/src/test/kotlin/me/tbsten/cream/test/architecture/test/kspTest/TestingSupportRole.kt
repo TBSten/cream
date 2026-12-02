@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.test.kspTest
 
-import me.tbsten.cream.test.architecture.KSP_TEST
+import me.tbsten.cream.test.architecture.KspTestPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -18,6 +18,6 @@ fun DeclarationContainerScope.testingSupportRole() =
         example("testing/smoke/CreamCompilationSmokeTest.kt", "支援コード自身の smoke test")
 
         layout {
-            KSP_TEST / "testing" / "*" / "**" / "*".ktFile()
+            KspTestPath / "testing" / "*" / "**" / "*".ktFile()
         }
     }

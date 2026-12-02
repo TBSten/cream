@@ -1,7 +1,6 @@
 package me.tbsten.cream.ksp.feature.copyToChildren
 
 import com.google.devtools.ksp.isAbstract
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSAnnotated
@@ -17,15 +16,17 @@ import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.onInvalid
 import me.tbsten.cream.ksp.core.common.reportCreamError
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyToChildren::class.simpleName!!
+private val annotationName = CopyToChildren::class.simpleNameOrThrow
 
 context(processContext: ProcessContext)
 internal fun processCopyToChildren(): List<KSAnnotated> =
@@ -83,7 +84,8 @@ internal fun processCopyToChildren(): List<KSAnnotated> =
             // Warn for @CopyToChildren.Exclude on non-abstract properties (no-op: not in generated copy functions)
             sourceSealedClass
                 .getAllProperties()
-                .filter { !it.isAbstract() && it.annotationsOf(CopyToChildren.Exclude::class).any() }
+                .filterNot { it.isAbstract() }
+                .filter { it.annotationsOf(CopyToChildren.Exclude::class).any() }
                 .forEach { prop ->
                     processContext.logger.warn(
                         "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
@@ -93,11 +95,7 @@ internal fun processCopyToChildren(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies =
-                        Dependencies(
-                            aggregating = true,
-                            sourceSealedClass.containingFile!!,
-                        ),
+                    dependencies = sourceSealedClass.aggregatingDependencies(),
                     packageName = sourceSealedClass.packageName,
                     fileName = "CopyToChildren__${sourceSealedClass.underPackageName}",
                 ) {

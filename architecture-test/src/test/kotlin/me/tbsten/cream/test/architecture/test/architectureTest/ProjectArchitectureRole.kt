@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.test.architectureTest
 
-import me.tbsten.cream.test.architecture.ARCHITECTURE_DEFINITION_ROOT
+import me.tbsten.cream.test.architecture.ArchitectureDefinitionRootPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -12,6 +12,6 @@ fun DeclarationContainerScope.projectArchitectureRole() =
         example("ProjectArchitecture.kt", "定義の入口")
 
         layout {
-            ARCHITECTURE_DEFINITION_ROOT / "ProjectArchitecture".ktFile()
+            ArchitectureDefinitionRootPath / "ProjectArchitecture".ktFile()
         }
     }

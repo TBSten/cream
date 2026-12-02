@@ -44,7 +44,13 @@ internal fun ParentOptionalAccessorSpec.validatedVisibilityModifierOrNull(): Str
             annotationVisibilities.any { it == CopyVisibility.PUBLIC } -> CopyVisibility.PUBLIC
             else -> CopyVisibility.INHERIT
         }
-    val effective = if (fromAnnotation == CopyVisibility.INHERIT) options.defaultVisibility else fromAnnotation
+    val effective =
+        when (fromAnnotation) {
+            CopyVisibility.INHERIT -> options.defaultVisibility
+            CopyVisibility.PUBLIC,
+            CopyVisibility.INTERNAL,
+            -> fromAnnotation
+        }
     return when (effective) {
         CopyVisibility.INHERIT -> inheritedNarrowestModifier()
         CopyVisibility.INTERNAL -> "internal"
@@ -98,12 +104,15 @@ private fun KSType.referencedClassDeclarations(): Sequence<KSClassDeclaration> =
         when (val declaration = declaration) {
             is KSClassDeclaration -> yieldAll(declaration.classChain())
             is KSTypeAlias -> yieldAll(declaration.type.resolve().referencedClassDeclarations())
-            else -> {} // KSTypeParameter etc.
+            // A type parameter's bounds are exposure-checked on the parent declaration itself.
+            else -> Unit
         }
         arguments.forEach { argument ->
             val argumentType = argument.type?.resolve() ?: return@forEach
-            if (argumentType.declaration !is KSTypeParameter) {
-                yieldAll(argumentType.referencedClassDeclarations())
+            when (argumentType.declaration) {
+                // Same reason as above: the bounds are checked where the type parameter is declared.
+                is KSTypeParameter -> Unit
+                else -> yieldAll(argumentType.referencedClassDeclarations())
             }
         }
     }
@@ -113,7 +122,7 @@ private fun ParentOptionalAccessorSpec.reportPublicAccessorExposesInternal(
     exposedInternal: KSDeclaration,
     forcedByAnnotation: Boolean,
 ) {
-    val annotationName = entries.firstOrNull()?.sourceAnnotation?.annotationSimpleName ?: return
+    val annotationName = representative.sourceAnnotation.annotationSimpleName
     // Not `fullName`, which throws UnknownCreamException when qualifiedName is null and would
     // mask this InvalidCreamUsageException.
     val exposedName = exposedInternal.qualifiedName?.asString() ?: exposedInternal.simpleName.asString()
@@ -135,6 +144,6 @@ private fun ParentOptionalAccessorSpec.reportPublicAccessorExposesInternal(
                     "or make $exposedName public.",
         ),
         entries.firstOrNull { it.sourceAnnotation.visibility == CopyVisibility.PUBLIC }?.property
-            ?: entries.first().property,
+            ?: representative.property,
     )
 }

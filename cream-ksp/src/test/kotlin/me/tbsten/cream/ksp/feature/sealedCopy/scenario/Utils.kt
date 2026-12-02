@@ -63,12 +63,12 @@ internal fun sealedInterfaceParent(
                     PropertySpec
                         .builder(p.name, p.type)
                         .apply {
-                            p.visibility?.let { addModifiers(it) }
-                            p.paramAnnotation?.let { addAnnotation(it) }
+                            if (p.visibility != null) addModifiers(p.visibility)
+                            if (p.paramAnnotation != null) addAnnotation(p.paramAnnotation)
                         }.build(),
                 )
             }
-        }.apply { children.forEach { addType(it) } }
+        }.addTypes(children)
         .build()
 
 internal fun childClass(

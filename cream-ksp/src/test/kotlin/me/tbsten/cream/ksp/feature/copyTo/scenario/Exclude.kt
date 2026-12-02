@@ -17,37 +17,37 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CopyTo.Exclude::class).build()
+private val ExcludeAnnotation = AnnotationSpec.builder(CopyTo.Exclude::class).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     return Generator.snapshotScenarios(
         "excludedProperty" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
+                dataClass("Source", Prop("name"), Prop("count", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("Target", Prop("name"), Prop("count", INT)),
             ),
         "excludeNoEffect" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = EXCLUDE)),
+                dataClass("Source", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = ExcludeAnnotation)),
                 dataClass("Target", Prop("name")),
             ),
         "genericExclude" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("item", t, paramAnnotation = EXCLUDE), typeVariables = listOf(t)),
+                dataClass("Source", Prop("name"), Prop("item", t, paramAnnotation = ExcludeAnnotation), typeVariables = listOf(t)),
                 dataClass("Target", Prop("name"), Prop("item", t), typeVariables = listOf(t)),
             ),
         "nullableExclude" to
             copyTo(
-                dataClass("Source", Prop("note", STRING.copy(nullable = true), paramAnnotation = EXCLUDE)),
+                dataClass("Source", Prop("note", STRING.copy(nullable = true), paramAnnotation = ExcludeAnnotation)),
                 dataClass("Target", Prop("note", STRING.copy(nullable = true))),
             ),
         "allParamsExcluded" to
             copyTo(
                 dataClass(
                     "Source",
-                    Prop("name", paramAnnotation = EXCLUDE),
-                    Prop("count", INT, paramAnnotation = EXCLUDE),
+                    Prop("name", paramAnnotation = ExcludeAnnotation),
+                    Prop("count", INT, paramAnnotation = ExcludeAnnotation),
                 ),
                 dataClass("Target", Prop("name"), Prop("count", INT)),
             ),
@@ -64,7 +64,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                                     .builder("sourceName", STRING)
                                     .addAnnotation(
                                         AnnotationSpec.builder(CopyTo.Map::class).addMember("%S", "targetName").build(),
-                                    ).addAnnotation(EXCLUDE)
+                                    ).addAnnotation(ExcludeAnnotation)
                                     .build(),
                             ).addParameter("shared", STRING)
                             .build(),

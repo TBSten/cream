@@ -23,6 +23,6 @@ internal fun canReverseScenarios(): Generator<SnapshotScenario> =
                 dataClass("Source", Prop("sourceName"), Prop("shared")),
                 dataClass("Target", Prop("targetName"), Prop("shared")),
                 canReverse = true,
-                properties = listOf("sourceName" to "targetName"),
+                properties = mapOf("sourceName" to "targetName"),
             ),
     )

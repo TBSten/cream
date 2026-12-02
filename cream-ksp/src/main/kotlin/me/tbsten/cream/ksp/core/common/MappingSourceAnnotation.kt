@@ -12,17 +12,17 @@ import com.google.devtools.ksp.symbol.KSAnnotation
  * `warned…ExcludeAnnotation` properties keep their `null` default; ineffective `excludes` entries
  * are reported by [warnIfMappingExcludesHaveNoEffect] instead.
  *
- * [reversed] swaps each `(source -> target)` pair for the `canReverse` reverse-direction function,
+ * [reversed] swaps each [PropertyMapping] for the `canReverse` reverse-direction function,
  * which shares this same [annotation].
  */
 internal data class CopyMappingSourceAnnotation(
     override val annotation: KSAnnotation,
     val reversed: Boolean = false,
 ) : GenerateSourceAnnotation {
-    val propertyMappings: List<Pair<String, String>>
+    val propertyMappings: List<PropertyMapping>
         get() =
-            annotation.extractPropertyMappings().let { pairs ->
-                if (reversed) pairs.map { (source, target) -> target to source } else pairs
+            annotation.extractPropertyMappings().let { mappings ->
+                if (reversed) mappings.map(PropertyMapping::reversed) else mappings
             }
 
     /**
@@ -34,16 +34,23 @@ internal data class CopyMappingSourceAnnotation(
     val excludes: List<String>
         get() {
             val names = annotation.extractExcludes()
-            if (!reversed) return names
-            val mappings = annotation.extractPropertyMappings()
-            return names.map { name ->
-                mappings.firstOrNull { (_, target) -> target == name }?.first ?: name
+            if (reversed) {
+                val mappings = annotation.extractPropertyMappings()
+                return names.map { name ->
+                    mappings.firstOrNull { it.targetProperty == name }?.sourceProperty ?: name
+                }
             }
+            return names
         }
 
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithPropertyMappings(source, parameterName, propertyMappings, accepts)
+            parameter.findSourcePropertyWithPropertyMappings(
+                source = source,
+                parameterName = parameterName,
+                propertyMappings = propertyMappings,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =
@@ -61,7 +68,7 @@ internal data class CopyMappingSourceAnnotation(
 internal data class CombineMappingSourceAnnotation(
     override val annotation: KSAnnotation,
 ) : GenerateSourceAnnotation {
-    val propertyMappings: List<Pair<String, String>>
+    val propertyMappings: List<PropertyMapping>
         get() = annotation.extractPropertyMappings()
 
     /** Generated (target-side) parameter names whose auto-copy default is dropped. */
@@ -70,7 +77,12 @@ internal data class CombineMappingSourceAnnotation(
 
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithPropertyMappings(source, parameterName, propertyMappings, accepts)
+            parameter.findSourcePropertyWithPropertyMappings(
+                source = source,
+                parameterName = parameterName,
+                propertyMappings = propertyMappings,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =

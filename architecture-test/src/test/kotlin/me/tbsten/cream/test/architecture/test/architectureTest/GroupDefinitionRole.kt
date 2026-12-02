@@ -2,7 +2,7 @@
 
 package me.tbsten.cream.test.architecture.test.architectureTest
 
-import me.tbsten.cream.test.architecture.ARCHITECTURE_DEFINITION_ROOT
+import me.tbsten.cream.test.architecture.ArchitectureDefinitionRootPath
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
@@ -19,7 +19,7 @@ fun DeclarationContainerScope.groupDefinitionRole() =
         `ファイル名と同じ名前の拡張関数 1 つだけを置く`()
 
         layout {
-            ARCHITECTURE_DEFINITION_ROOT / "**" / "*Group".ktFile()
+            ArchitectureDefinitionRootPath / "**" / "*Group".ktFile()
         }
     }
 

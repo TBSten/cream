@@ -4,7 +4,6 @@ import com.google.devtools.ksp.getConstructors
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.symbol.KSTypeParameter
 import me.tbsten.cream.ksp.core.common.FindMappedSourceProperty
 import me.tbsten.cream.ksp.core.common.GenerateSourceAnnotation
 import me.tbsten.cream.ksp.core.common.IsExcluded
@@ -24,6 +23,7 @@ import me.tbsten.cream.ksp.core.common.findValueClassConversionOutcome
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.getCopyFunctionTypeParameters
 import me.tbsten.cream.ksp.core.common.isExcludedFromCopy
+import me.tbsten.cream.ksp.core.common.nameOrThrow
 import me.tbsten.cream.ksp.core.common.resolveConstructorParamTypeParameter
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.toModifierString
@@ -90,11 +90,11 @@ internal fun Appendable.appendCombineToClassFunction(
                                 parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)
                             }
                     }
-                }.map { it.name!!.asString() }
+                }.map { it.nameOrThrow }
 
         appendCombineToClassKDoc(allSources, targetClass, generateSourceAnnotation, funName, requiredCtorParamNames)
 
-        deprecatedAnnotationLine(allSources)?.let { appendLine(it) }
+        deprecatedAnnotationLine(allSources)?.let(::appendLine)
 
         append("${generateSourceAnnotation.visibility.toModifierString(targetClass)} fun ")
         appendTypeParameterList(typeParameters, omitPackages)
@@ -133,23 +133,22 @@ internal fun Appendable.appendCombineToClassFunction(
 
         // One renderer for both the parameter type and any constructor call in its default, so
         // the two can never disagree on omitted packages / type parameters.
-        val renderType: (KSType) -> String = { type ->
+        fun renderType(type: KSType): String =
             type.asString(
                 omitPackages = omitPackages,
-                typeParameterToString = {
+                typeParameterToString = { typeParameter ->
                     resolveConstructorParamTypeParameter(
-                        it.declaration as KSTypeParameter,
-                        primarySource,
-                        targetClass,
-                        typeParameters,
+                        typeParameter = typeParameter,
+                        sourceClass = primarySource,
+                        targetClass = targetClass,
+                        typeParameters = typeParameters,
                     )
                 },
             )
-        }
 
         // Add parameters for constructor
         constructor.parameters.forEach { parameter ->
-            val paramName = parameter.name!!.asString()
+            val paramName = parameter.nameOrThrow
             val paramType = renderType(parameter.type.resolve())
             val modifiers = if (parameter.isVararg) "vararg " else ""
             append("    $modifiers${paramName.escapeKotlinIdentifier()}: $paramType")
@@ -207,7 +206,7 @@ internal fun Appendable.appendCombineToClassFunction(
                         val qualifier = convertedSource.defaultValueQualifier(primarySource)
                         val sourceAccess =
                             "$qualifier.${conversion.sourceProperty.simpleName.asString().escapeKotlinIdentifier()}"
-                        append(" = ${conversion.defaultValueExpression(sourceAccess, renderType)}")
+                        append(" = ${conversion.defaultValueExpression(sourceAccess, ::renderType)}")
                     }
                 } else {
                     // Warn once, highest-priority source first, unless `@Exclude` opted out.

@@ -2,8 +2,8 @@
 
 package me.tbsten.cream.test.architecture.test.integrationTest
 
-import me.tbsten.cream.test.architecture.INTEGRATION_TEST
-import me.tbsten.cream.test.architecture.INTEGRATION_TEST_DATA
+import me.tbsten.cream.test.architecture.IntegrationTestDataPath
+import me.tbsten.cream.test.architecture.IntegrationTestPath
 import me.tbsten.cream.test.architecture.support.`対になるファイルがある`
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
@@ -22,7 +22,7 @@ fun DeclarationContainerScope.integrationTestDataRole() =
         example("copyTo/Basic.kt", "@CopyTo の基本ケース")
 
         layout {
-            INTEGRATION_TEST_DATA / "*" / "**" / "*".ktFile()
+            IntegrationTestDataPath / "*" / "**" / "*".ktFile()
 
             `対になるテストファイルがある`()
         }
@@ -33,7 +33,7 @@ private fun FileConstraintScope.`対になるテストファイルがある`() =
         name = "対になる *Test.kt がある",
         howToFix = "commonTest に同じパスの <Name>Test.kt を置くか、名前を揃える",
     ) { file ->
-        val relative = file.removePrefix("$INTEGRATION_TEST_DATA/")
+        val relative = file.removePrefix("$IntegrationTestDataPath/")
         // <feature>/ のサブディレクトリにある補助のモデルは対のテストを持たない
-        if (relative.count { it == '/' } == 1) "$INTEGRATION_TEST/" + relative.removeSuffix(".kt") + "Test.kt" else null
+        if (relative.count { it == '/' } == 1) "$IntegrationTestPath/" + relative.removeSuffix(".kt") + "Test.kt" else null
     }

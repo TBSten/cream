@@ -6,5 +6,6 @@ import io.kotest.core.spec.style.FreeSpec
 internal class CopyToBasicUsageTest :
     FreeSpec({
         "TODO(#127): not yet reimplemented".config(enabled = false) {
+            // Left empty on purpose: the test is disabled until #127 reimplements it.
         }
     })

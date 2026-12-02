@@ -20,6 +20,7 @@ import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
 import me.tbsten.cream.ksp.testing.generator.cream.valueClassMappingEnabledOnly
+import me.tbsten.cream.ksp.testing.generator.testName
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -108,10 +109,11 @@ internal class CopyToChildrenSnapshotTest :
                         Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
-                ).forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                ).forEach { generated ->
+                    val (scenario, creamOptions) = generated.value
+                    val testCaseName = generated.testName
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
                     }
                 }

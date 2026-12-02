@@ -2,7 +2,7 @@
 
 package me.tbsten.cream.test.architecture.library.runtime
 
-import me.tbsten.cream.test.architecture.RUNTIME_MAIN
+import me.tbsten.cream.test.architecture.RuntimeMainPath
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
@@ -24,7 +24,7 @@ fun DeclarationContainerScope.runtimeApiRole() =
         `KDoc 付きの公開アノテーションとトークン定数だけを置く`()
 
         layout {
-            RUNTIME_MAIN / "*".ktFile()
+            RuntimeMainPath / "*".ktFile()
         }
     }
 

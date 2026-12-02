@@ -25,13 +25,13 @@ android {
                 .toInt()
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JvmConfig.CompatibilityVersion
+        targetCompatibility = JvmConfig.CompatibilityVersion
     }
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(JvmConfig.ToolchainVersion)
 
     iosSimulatorArm64()
     jvm()

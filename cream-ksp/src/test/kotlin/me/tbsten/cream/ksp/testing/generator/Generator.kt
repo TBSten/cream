@@ -26,3 +26,17 @@ internal data class GeneratorValue<Value>(
     val label: String? = null,
     val value: Value,
 )
+
+/**
+ * The test name for this value. Snapshot cases are always labelled (`"name" case ...`), so a
+ * missing label is a mistake in the test's own generator.
+ */
+internal val GeneratorValue<*>.testName: String
+    get() = label ?: throw UnlabelledGeneratorValueException(value = value)
+
+internal class UnlabelledGeneratorValueException(
+    val value: Any?,
+) : IllegalStateException(
+        "A generator value has no label, so it cannot name a test: $value. " +
+            "Label every case with `\"name\" case ...`.",
+    )

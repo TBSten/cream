@@ -10,6 +10,7 @@ import me.tbsten.cream.ksp.core.common.ParentOptionalSourceAnnotation
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.core.error.UnknownCreamException
 import me.tbsten.cream.ksp.util.ksp.asString
 
 /**
@@ -35,7 +36,16 @@ internal data class ParentOptionalAccessorSpec(
     val parent: KSClassDeclaration,
     val accessorName: String,
     val entries: List<ParentOptionalEntry>,
-)
+) {
+    /**
+     * The first merged entry, which stands for the whole accessor (its type, KDoc and diagnostics).
+     * An accessor exists only because some property contributed to it, so [entries] is never empty.
+     */
+    val representative: ParentOptionalEntry
+        get() =
+            entries.firstOrNull()
+                ?: throw UnknownCreamException("accessor $accessorName on ${parent.fullName} has no entries")
+}
 
 /**
  * Validate this accessor and render its property type text (WITHOUT the trailing `?`), or
@@ -53,23 +63,24 @@ internal data class ParentOptionalAccessorSpec(
  */
 context(logger: KSPLogger)
 internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPackages: List<String>): String? {
-    val annotationName = entries.firstOrNull()?.sourceAnnotation?.annotationSimpleName ?: return null
+    val annotationName = representative.sourceAnnotation.annotationSimpleName
 
     val duplicatedChild =
         entries
             .groupBy { it.child.fullName }
-            .values
-            .firstOrNull { it.size > 1 }
+            .entries
+            .firstOrNull { (_, childEntries) -> 1 < childEntries.size }
     if (duplicatedChild != null) {
+        val (childName, childEntries) = duplicatedChild
         logger.reportCreamError(
             InvalidCreamUsageException(
                 message =
                     "@$annotationName accessor \"${parent.fullName}.$accessorName\" merges " +
-                        "multiple properties of the same child ${duplicatedChild.first().child.fullName} " +
-                        "(${duplicatedChild.joinToString(", ") { it.property.simpleName.asString() }}).",
+                        "multiple properties of the same child $childName " +
+                        "(${childEntries.joinToString(", ") { it.property.simpleName.asString() }}).",
                 solution = "Give each property a distinct accessor name via @ParentOptional(propertyName = ...).",
             ),
-            duplicatedChild.last().property,
+            childEntries.lastOrNull()?.property,
         )
         return null
     }
@@ -81,8 +92,12 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
         entries.map { entry ->
             entry.renderPropertyTypeOrNull(parent, omitPackages = emptyList(), annotationName) ?: return null
         }
-    val mismatched = canonicalTexts.zip(entries).firstOrNull { (text, _) -> text != canonicalTexts.first() }
-    if (mismatched != null) {
+    val representativeText = canonicalTexts.firstOrNull() ?: return null
+    val mismatchedEntry =
+        entries
+            .zip(canonicalTexts) { entry, text -> entry.takeIf { text != representativeText } }
+            .firstNotNullOfOrNull { it }
+    if (mismatchedEntry != null) {
         logger.reportCreamError(
             InvalidCreamUsageException(
                 message =
@@ -95,7 +110,7 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
                     "Align the property types, or give each property a distinct accessor name " +
                         "via @ParentOptional(propertyName = ...).",
             ),
-            mismatched.second.property,
+            mismatchedEntry.property,
         )
         return null
     }
@@ -112,22 +127,18 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
                     "Rename the generated accessor via @ParentOptional(propertyName = ...), " +
                         "or remove/rename the member property on ${parent.fullName}.",
             ),
-            entries.first().property,
+            representative.property,
         )
         return null
     }
 
-    return entries
-        .first()
-        .renderPropertyTypeOrNull(parent, omitPackages = omitPackages, annotationName = annotationName)
+    return representative.renderPropertyTypeOrNull(parent, omitPackages = omitPackages, annotationName = annotationName)
 }
 
 /** `true` when the first (representative) merged property's type is already nullable. */
 internal val ParentOptionalAccessorSpec.isPropertyTypeNullable: Boolean
     get() =
-        entries
-            .first()
-            .property.type
+        representative.property.type
             .resolve()
             .isMarkedNullable
 
@@ -145,8 +156,8 @@ private fun ParentOptionalEntry.renderPropertyTypeOrNull(
     val mapping = childTypeParamToParentName(child, parent)
     val unmappedNames = mutableListOf<String>()
     val text =
-        property.type.resolve().asString(omitPackages = omitPackages) { typeParamType ->
-            val name = typeParamType.declaration.simpleName.asString()
+        property.type.resolve().asString(omitPackages = omitPackages) { typeParameter ->
+            val name = typeParameter.simpleName.asString()
             mapping[name] ?: name.also { unmappedNames += it }
         }
     if (unmappedNames.isNotEmpty()) {
@@ -209,8 +220,8 @@ internal fun KSPropertyDeclaration.typeParameterNamesUnpinnedBy(
 ): List<String> {
     val mapping = childTypeParamToParentName(child, parent)
     val unmappedNames = mutableListOf<String>()
-    type.resolve().asString { typeParamType ->
-        val name = typeParamType.declaration.simpleName.asString()
+    type.resolve().asString { typeParameter ->
+        val name = typeParameter.simpleName.asString()
         (mapping[name] ?: name.also { unmappedNames += it })
     }
     return unmappedNames.distinct()

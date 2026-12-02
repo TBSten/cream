@@ -58,33 +58,37 @@ internal fun Appendable.appendCopyFunction(
                 // to its concrete subclasses. The sealed check must come BEFORE concreteClassRejection()
                 // because a sealed class is also abstract and the abstract check would pre-empt it.
                 appendCopyToSealedClassFunction(
-                    source,
-                    target,
-                    generateSourceAnnotation,
-                    findMappedSourceProperty,
-                    isExcluded,
-                    skipsObjectTarget,
-                    omitPackages,
+                    source = source,
+                    targetClass = target,
+                    generateSourceAnnotation = generateSourceAnnotation,
+                    findMappedSourceProperty = findMappedSourceProperty,
+                    isExcluded = isExcluded,
+                    skipsObjectTarget = skipsObjectTarget,
+                    omitPackages = omitPackages,
                 )
             } else {
-                when (val rejection = target.concreteClassRejection()) {
-                    null ->
-                        appendCopyToClassFunction(
-                            source,
-                            target,
-                            generateSourceAnnotation,
-                            findMappedSourceProperty,
-                            isExcluded,
-                            omitPackages,
-                        )
-
-                    else -> reportRejection(rejection, target)
+                val rejection = target.concreteClassRejection()
+                if (rejection == null) {
+                    appendCopyToClassFunction(
+                        source = source,
+                        targetClass = target,
+                        generateSourceAnnotation = generateSourceAnnotation,
+                        findMappedSourceProperty = findMappedSourceProperty,
+                        isExcluded = isExcluded,
+                        omitPackages = omitPackages,
+                    )
+                } else {
+                    reportRejection(rejection = rejection, target = target)
                 }
             }
 
         ClassKind.OBJECT ->
             if (!skipsObjectTarget) {
-                appendCopyToObjectFunction(source, target, generateSourceAnnotation)
+                appendCopyToObjectFunction(
+                    source = source,
+                    targetObject = target,
+                    generateSourceAnnotation = generateSourceAnnotation,
+                )
             }
 
         // A sealed interface fans out to its concrete subclasses; a non-sealed interface cannot
@@ -92,20 +96,20 @@ internal fun Appendable.appendCopyFunction(
         ClassKind.INTERFACE ->
             if (target.isSealed()) {
                 appendCopyToSealedClassFunction(
-                    source,
-                    target,
-                    generateSourceAnnotation,
-                    findMappedSourceProperty,
-                    isExcluded,
-                    skipsObjectTarget,
-                    omitPackages,
+                    source = source,
+                    targetClass = target,
+                    generateSourceAnnotation = generateSourceAnnotation,
+                    findMappedSourceProperty = findMappedSourceProperty,
+                    isExcluded = isExcluded,
+                    skipsObjectTarget = skipsObjectTarget,
+                    omitPackages = omitPackages,
                 )
             } else {
-                reportRejection(CopyTargetRejection.NON_SEALED_INTERFACE, target)
+                reportRejection(rejection = CopyTargetRejection.NON_SEALED_INTERFACE, target = target)
             }
 
         ClassKind.ENUM_CLASS,
         ClassKind.ENUM_ENTRY,
-        -> reportRejection(CopyTargetRejection.ENUM_CLASS, target)
+        -> reportRejection(rejection = CopyTargetRejection.ENUM_CLASS, target = target)
     }
 }

@@ -29,7 +29,7 @@ private fun varargTarget(
                 .constructorBuilder()
                 .addParameter("name", STRING)
                 .addParameter(ParameterSpec.builder(varargName, elementType, VARARG).build())
-                .apply { extra?.let { addParameter(it) } }
+                .apply { if (extra != null) addParameter(extra) }
                 .build(),
         ).addProperty(PropertySpec.builder("name", STRING).initializer("name").build())
         .build()

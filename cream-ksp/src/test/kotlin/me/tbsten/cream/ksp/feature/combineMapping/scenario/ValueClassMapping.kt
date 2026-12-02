@@ -49,6 +49,6 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                         dataClass("SourceB", Prop("name")),
                     ),
                 target = dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")),
-                properties = listOf("rawId" to "id"),
+                properties = mapOf("rawId" to "id"),
             ).plusDeclarations(valueClass("DomainId")),
     )

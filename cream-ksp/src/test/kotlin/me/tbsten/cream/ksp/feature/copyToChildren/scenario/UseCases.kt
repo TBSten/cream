@@ -29,7 +29,7 @@ private fun phaseInterface(
         .addModifiers(SEALED)
         .addSuperinterface(parent)
         .apply { abstractProps.forEach { addProperty(PropertySpec.builder(it.name, it.type).build()) } }
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()
 
 private fun idleObject(parent: ClassName): TypeSpec =

@@ -9,7 +9,7 @@ import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
 
-private val ENUM_CONSTANTS = listOf("A", "B")
+private val EnumConstants = listOf("A", "B")
 
 /**
  * A generator of enum declarations as a built [TypeSpec] (mirrors [TypeSpec.enumBuilder]) with a
@@ -28,7 +28,7 @@ internal fun Generator.Companion.enumSpec(
             .withMembers(ctors, props, funs, secondaryConstructorModifiers = listOf(KModifier.PRIVATE))
             .also { builder ->
                 val primaryParamCount = ctors.firstOrNull()?.parameters?.size ?: 0
-                ENUM_CONSTANTS.forEach { constant ->
+                EnumConstants.forEach { constant ->
                     if (primaryParamCount == 0) {
                         builder.addEnumConstant(constant)
                     } else {

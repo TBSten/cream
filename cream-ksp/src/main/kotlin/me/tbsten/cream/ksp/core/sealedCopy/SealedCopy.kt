@@ -49,15 +49,22 @@ internal fun Appendable.appendSealedCopyFunction(
             .toList()
     val nonCopyableLeaves = classifiedLeaves.filterIsInstance<SealedCopyLeaf.NonCopyable>()
 
-    if (nonCopyableStrategy == NonCopyableStrategy.ERROR && nonCopyableLeaves.isNotEmpty()) {
-        val exception = nonCopyableErrorException(sealedClass, nonCopyableLeaves, funName)
-        // Report a clean positioned COMPILATION_ERROR and emit nothing for this function so the
-        // transactional output buffer leaves no partial file behind.
-        logger.error(exception.message.orEmpty(), sealedClass)
-        return
-    }
-
-    val nullable = nonCopyableStrategy == NonCopyableStrategy.RETURN_NULL && nonCopyableLeaves.isNotEmpty()
+    val hasNonCopyableLeaf = nonCopyableLeaves.isNotEmpty()
+    val nullable =
+        when (nonCopyableStrategy) {
+            NonCopyableStrategy.ERROR -> {
+                if (hasNonCopyableLeaf) {
+                    val exception = nonCopyableErrorException(sealedClass, nonCopyableLeaves, funName)
+                    // Report a clean positioned COMPILATION_ERROR and emit nothing for this function so the
+                    // transactional output buffer leaves no partial file behind.
+                    logger.error(exception.message.orEmpty(), sealedClass)
+                    return
+                }
+                false
+            }
+            NonCopyableStrategy.RETURN_AS_IS -> false
+            NonCopyableStrategy.RETURN_NULL -> hasNonCopyableLeaf
+        }
     val returnTypeText = renderSealedReceiverType(sealedClass, omitPackages) + if (nullable) "?" else ""
 
     // A param is REQUIRED when it does NOT receive a `= this.x` default in the emitted header,

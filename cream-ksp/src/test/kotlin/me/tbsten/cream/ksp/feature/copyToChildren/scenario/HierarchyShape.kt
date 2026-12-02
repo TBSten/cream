@@ -19,7 +19,7 @@ private fun nestedBranch(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()
 
 private fun enumLeaf(): TypeSpec =

@@ -1,6 +1,6 @@
 package me.tbsten.cream.test.architecture.test.architectureTest
 
-import me.tbsten.cream.test.architecture.ARCHITECTURE_DEFINITION_ROOT
+import me.tbsten.cream.test.architecture.ArchitectureDefinitionRootPath
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.kotlin.ktFile
 
@@ -13,7 +13,7 @@ fun DeclarationContainerScope.definitionConstantRole() =
         example("Features.kt", "cream-ksp の feature の一覧")
 
         layout {
-            ARCHITECTURE_DEFINITION_ROOT {
+            ArchitectureDefinitionRootPath {
                 "Paths".ktFile()
                 "Features".ktFile()
             }

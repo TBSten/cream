@@ -73,20 +73,20 @@ internal fun KSValueParameter.findPropertyByNameResolution(
  * Find source property using explicit property mappings (used by both CopyMapping and CombineMapping).
  *
  * Property mappings define explicit source -> target property name mappings.
- * For example, if mapping is ("xProp" -> "yProp"), then when looking for target parameter "yProp",
+ * For example, if mapping is `PropertyMapping(sourceProperty = "xProp", targetProperty = "yProp")`, then when looking for target parameter "yProp",
  * this function will find source property "xProp".
  */
 internal fun KSValueParameter.findSourcePropertyWithPropertyMappings(
     source: KSClassDeclaration,
     parameterName: String,
-    propertyMappings: List<Pair<String, String>>,
+    propertyMappings: List<PropertyMapping>,
     accepts: (KSPropertyDeclaration) -> Boolean,
 ): KSPropertyDeclaration? {
     val sourcePropertyName =
         propertyMappings
-            .firstOrNull { (_, target) ->
-                target == parameterName
-            }?.first ?: return null
+            .firstOrNull { it.targetProperty == parameterName }
+            ?.sourceProperty
+            ?: return null
 
     return source
         .getAllProperties()

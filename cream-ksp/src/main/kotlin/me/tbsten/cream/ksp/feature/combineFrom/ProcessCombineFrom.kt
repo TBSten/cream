@@ -1,6 +1,5 @@
 package me.tbsten.cream.ksp.feature.combineFrom
 
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSAnnotation
@@ -21,12 +20,14 @@ import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
 import me.tbsten.cream.ksp.core.common.resolveFunName
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.lines
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineFrom::class.simpleName!!
+private val annotationName = CombineFrom::class.simpleNameOrThrow
 
 /**
  * One resolved `@CombineFrom` occurrence: its raw [annotation], the (deduped) [sources] it combines
@@ -119,8 +120,8 @@ internal fun processCombineFrom(): List<KSAnnotated> =
                 occurrences
                     .groupBy { it.overloadKey }
                     .values
-                    .firstOrNull { it.size > 1 }
-                    ?.first()
+                    .firstOrNull { 1 < it.size }
+                    ?.firstOrNull()
             if (duplicateOverload != null) {
                 processContext.logger.reportCombineFromDuplicateOverload(
                     targetDeclaration,
@@ -132,7 +133,7 @@ internal fun processCombineFrom(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, targetDeclaration.containingFile!!),
+                    dependencies = targetDeclaration.aggregatingDependencies(),
                     packageName = targetClass.packageName,
                     fileName = "CombineFrom__${targetClass.underPackageName}",
                 ) {
@@ -182,11 +183,13 @@ private fun KSPLogger.reportCombineFromDuplicateOverload(
 ) {
     // Spell out the colliding overload so the user can see WHICH function is duplicated: the
     // extension receiver (sources[0]) and the leading parameter types (sources[1..]).
+    // A combine always has at least two sources, so the receiver is never actually missing.
     val receiver =
         duplicate.sources
-            .first()
-            .simpleName
-            .asString()
+            .firstOrNull()
+            ?.simpleName
+            ?.asString()
+            .orEmpty()
     val parameterTypes = duplicate.sources.drop(1).joinToString { it.simpleName.asString() }
     val overload = "$receiver.${duplicate.funName}($parameterTypes)"
     reportCreamError(

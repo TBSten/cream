@@ -1,6 +1,5 @@
 package me.tbsten.cream.ksp.feature.copyFrom
 
-import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.validate
 import me.tbsten.cream.CopyFrom
@@ -14,13 +13,15 @@ import me.tbsten.cream.ksp.core.common.omitPackagesFor
 import me.tbsten.cream.ksp.core.common.onInvalid
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
+import me.tbsten.cream.ksp.core.common.simpleNameOrThrow
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
+import me.tbsten.cream.ksp.util.ksp.aggregatingDependencies
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyFrom::class.simpleName!!
+private val annotationName = CopyFrom::class.simpleNameOrThrow
 
 context(processContext: ProcessContext)
 internal fun processCopyFrom(): List<KSAnnotated> =
@@ -55,7 +56,7 @@ internal fun processCopyFrom(): List<KSAnnotated> =
                     CopyFromSourceAnnotation(annotation = copyFromAnnotation).also {
                         it
                             .validateFunName(
-                                generatesMultipleFunctions = sourceClasses.size > 1 || targetClass.isSealed(),
+                                generatesMultipleFunctions = 1 < sourceClasses.size || targetClass.isSealed(),
                                 declarationFullName = targetClass.fullName,
                                 ksNode = targetDeclaration,
                             ).onInvalid { return@forEach }
@@ -64,7 +65,7 @@ internal fun processCopyFrom(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, targetDeclaration.containingFile!!),
+                    dependencies = targetDeclaration.aggregatingDependencies(),
                     packageName = targetClass.packageName,
                     fileName = "CopyFrom__${targetClass.underPackageName}",
                 ) {

@@ -22,7 +22,7 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * via [addDerivedTypeVariables]). Extra cases can be contributed via [builder], mirroring
  * [Generator.properties].
  */
-internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = {}): Generator<List<PropertySpec>> =
+internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* Only the built-in cases unless the caller adds more. */ }): Generator<List<PropertySpec>> =
     generator {
         builder()
         val t = TypeVariableName("T")

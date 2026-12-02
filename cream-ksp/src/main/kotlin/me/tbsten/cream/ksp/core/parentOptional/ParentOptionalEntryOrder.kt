@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.core.common.fullName
  * `Leaf` branch and return the wrong property for `Leaf` instances at runtime.
  */
 internal fun ParentOptionalAccessorSpec.withEntriesMostDerivedFirst(): ParentOptionalAccessorSpec {
+    // A single entry has nothing to shadow.
     if (entries.size <= 1) return this
 
     // Resolved once per distinct child: getAllSuperTypes resolves the whole supertype graph.
@@ -34,7 +35,8 @@ internal fun ParentOptionalAccessorSpec.withEntriesMostDerivedFirst(): ParentOpt
 
     val remaining = entries.toMutableList()
     val ordered = ArrayList<ParentOptionalEntry>(entries.size)
-    while (remaining.isNotEmpty()) {
+    while (true) {
+        val head = remaining.firstOrNull() ?: break
         // The first (discovery order) entry with no remaining strict subtype: every more-derived
         // entry has already been emitted, so this branch cannot shadow one of theirs.
         val next =
@@ -42,7 +44,7 @@ internal fun ParentOptionalAccessorSpec.withEntriesMostDerivedFirst(): ParentOpt
                 remaining.none { other -> other !== candidate && other.isStrictSubtypeOf(candidate) }
             }
                 // Unreachable (subtyping is acyclic) — defensive so odd resolver models cannot hang.
-                ?: remaining.first()
+                ?: head
         remaining.remove(next)
         ordered += next
     }

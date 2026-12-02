@@ -4,7 +4,6 @@ import com.google.devtools.ksp.getConstructors
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.symbol.KSTypeParameter
 import me.tbsten.cream.ksp.core.common.FindMappedSourceProperty
 import me.tbsten.cream.ksp.core.common.GenerateSourceAnnotation
 import me.tbsten.cream.ksp.core.common.IsExcluded
@@ -23,6 +22,7 @@ import me.tbsten.cream.ksp.core.common.findValueClassConversion
 import me.tbsten.cream.ksp.core.common.findValueClassConversionOutcome
 import me.tbsten.cream.ksp.core.common.getCopyFunctionTypeParameters
 import me.tbsten.cream.ksp.core.common.isExcludedFromCopy
+import me.tbsten.cream.ksp.core.common.nameOrThrow
 import me.tbsten.cream.ksp.core.common.resolveConstructorParamTypeParameter
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.toModifierString
@@ -73,11 +73,11 @@ internal fun Appendable.appendCopyToClassFunction(
                         conversion == null ||
                             parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)
                     }
-                }.map { it.name!!.asString() }
+                }.map { it.nameOrThrow }
 
         appendCopyToClassKDoc(source, targetClass, generateSourceAnnotation, funName, requiredParamNames)
 
-        deprecatedAnnotationLine(listOf(source))?.let { appendLine(it) }
+        deprecatedAnnotationLine(listOf(source))?.let(::appendLine)
 
         append("${generateSourceAnnotation.visibility.toModifierString(targetClass)} fun ")
         appendTypeParameterList(typeParameters, omitPackages)
@@ -89,22 +89,21 @@ internal fun Appendable.appendCopyToClassFunction(
 
         // The same renderer produces the parameter type AND any value-class constructor call in
         // its default, so the two can never disagree on omitted packages / type parameters.
-        val renderType: (KSType) -> String = { type ->
+        fun renderType(type: KSType): String =
             type.asString(
                 omitPackages = omitPackages,
-                typeParameterToString = {
+                typeParameterToString = { typeParameter ->
                     resolveConstructorParamTypeParameter(
-                        it.declaration as KSTypeParameter,
-                        source,
-                        targetClass,
-                        typeParameters,
+                        typeParameter = typeParameter,
+                        sourceClass = source,
+                        targetClass = targetClass,
+                        typeParameters = typeParameters,
                     )
                 },
             )
-        }
 
         constructor.parameters.forEach { parameter ->
-            val paramName = parameter.name!!.asString()
+            val paramName = parameter.nameOrThrow
             val paramType = renderType(parameter.type.resolve())
             val modifiers = if (parameter.isVararg) "vararg " else ""
             append("    $modifiers${paramName.escapeKotlinIdentifier()}: $paramType")
@@ -135,7 +134,7 @@ internal fun Appendable.appendCopyToClassFunction(
                         if (!parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)) {
                             val sourceAccess =
                                 "this.${conversion.sourceProperty.simpleName.asString().escapeKotlinIdentifier()}"
-                            append(" = ${conversion.defaultValueExpression(sourceAccess, renderType)}")
+                            append(" = ${conversion.defaultValueExpression(sourceAccess, ::renderType)}")
                         }
                     }
 
