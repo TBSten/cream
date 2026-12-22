@@ -15,7 +15,12 @@ internal fun <T, R> Generator<T>.map(transform: (T) -> R): Generator<R> {
                 source.representativeValues().forEach {
                     val mapped = transform(it.value)
                     val label = it.label
-                    yield(GeneratorValue(label, mapped))
+                    yield(
+                        GeneratorValue(
+                            label = label,
+                            value = mapped,
+                        ),
+                    )
                 }
             }
 

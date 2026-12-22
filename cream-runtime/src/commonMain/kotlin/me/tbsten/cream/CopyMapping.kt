@@ -130,7 +130,10 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 @Retention(AnnotationRetention.SOURCE)
 @Repeatable
 public annotation class CopyMapping(

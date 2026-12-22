@@ -26,7 +26,15 @@ internal data class SnapshotScenario(
  * scenario 用。`List<FileSpec>` を取る本来のコンストラクタと JVM シグネチャが衝突するため、コンストラクタ
  * ではなく同名のトップレベル関数にしている（呼び出し側は `SnapshotScenario(...)` のまま）。
  */
-internal fun SnapshotScenario(declarations: List<TypeSpec>): SnapshotScenario = SnapshotScenario(listOf(inputFileSpec(GENERATED_PACKAGE, declarations)))
+internal fun SnapshotScenario(declarations: List<TypeSpec>): SnapshotScenario =
+    SnapshotScenario(
+        listOf(
+            inputFileSpec(
+                packageName = GENERATED_PACKAGE,
+                declarations,
+            ),
+        ),
+    )
 
 internal fun SnapshotScenario(vararg declarations: TypeSpec): SnapshotScenario = SnapshotScenario(declarations.toList())
 
@@ -41,15 +49,21 @@ internal fun inputFileSpec(
 ): FileSpec {
     val fileName = declarations.firstOrNull()?.name?.let { "$packageName.$it" } ?: packageName
     return FileSpec
-        .builder(packageName, fileName)
-        .apply { declarations.forEach { addType(it) } }
+        .builder(
+            packageName,
+            fileName,
+        ).apply { declarations.forEach { addType(it) } }
         .build()
 }
 
 internal fun inputFileSpec(
     packageName: String,
     vararg declarations: TypeSpec,
-): FileSpec = inputFileSpec(packageName, declarations.toList())
+): FileSpec =
+    inputFileSpec(
+        packageName = packageName,
+        declarations.toList(),
+    )
 
 /**
  * [this] の各 file に [declarations] を top-level 宣言として追加したコピーを返す。既存のファクトリ

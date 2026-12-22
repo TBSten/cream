@@ -88,7 +88,11 @@ mavenPublishing {
         signAllPublications()
     }
 
-    coordinates(group.toString(), "cream-runtime", version.toString())
+    coordinates(
+        group.toString(),
+        "cream-runtime",
+        version.toString(),
+    )
 
     pom {
         name = "cream.kt runtime"

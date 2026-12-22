@@ -18,9 +18,21 @@ private fun sealedClassParent(): TypeSpec {
             .classBuilder("Child")
             .addModifiers(DATA)
             .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("value", INT).build())
-            .addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "value",
+                        INT,
+                    ).build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "value",
+                        INT,
+                    ).initializer("value")
+                    .build(),
+            ).build()
     return TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
@@ -33,11 +45,24 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
         "sealedInterfaceParent" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Child", classNameOf("Source"), props = listOf(Prop("value", INT))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "value",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

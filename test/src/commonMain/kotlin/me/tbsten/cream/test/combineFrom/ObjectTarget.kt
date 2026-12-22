@@ -14,5 +14,8 @@ data class ObjectSourceB(
     val propertyB: Int,
 )
 
-@CombineFrom(ObjectSourceA::class, ObjectSourceB::class)
+@CombineFrom(
+    ObjectSourceA::class,
+    ObjectSourceB::class,
+)
 object TargetObject

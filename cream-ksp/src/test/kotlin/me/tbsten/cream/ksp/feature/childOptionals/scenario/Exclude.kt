@@ -35,15 +35,33 @@ private fun parentOptionalOverridesExcludeScenario(): SnapshotScenario {
                     .constructorBuilder()
                     .addParameter(
                         ParameterSpec
-                            .builder("amount", INT)
-                            .addAnnotation(PARENT_OPTIONAL)
+                            .builder(
+                                "amount",
+                                INT,
+                            ).addAnnotation(PARENT_OPTIONAL)
                             .addAnnotation(EXCLUDE)
                             .build(),
                     ).build(),
-            ).addProperty(PropertySpec.builder("amount", INT).initializer("amount").build())
-            .build()
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "amount",
+                        INT,
+                    ).initializer("amount")
+                    .build(),
+            ).build()
     return childOptionals(
-        sealedInterfaceParent("Source", children = listOf(paid, objectChild("Unpaid", classNameOf("Source")))),
+        sealedInterfaceParent(
+            name = "Source",
+            children =
+                listOf(
+                    paid,
+                    objectChild(
+                        name = "Unpaid",
+                        parent = classNameOf("Source"),
+                    ),
+                ),
+        ),
     )
 }
 
@@ -54,15 +72,25 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
         "singleExcludedPropertySkipped" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data"), Prop("trace", paramAnnotation = EXCLUDE)),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop("data"),
+                                        Prop(
+                                            name = "trace",
+                                            paramAnnotation = EXCLUDE,
+                                        ),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
@@ -71,15 +99,26 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
         "excludedContributorDroppedFromMerge" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("message", paramAnnotation = EXCLUDE), Prop("data")),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "message",
+                                            paramAnnotation = EXCLUDE,
+                                        ),
+                                        Prop("data"),
+                                    ),
                             ),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("message"))),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("message")),
+                            ),
                         ),
                 ),
             ),
@@ -88,18 +127,32 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
         "allContributorsExcludedNoAccessor" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("token", paramAnnotation = EXCLUDE), Prop("data")),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "token",
+                                            paramAnnotation = EXCLUDE,
+                                        ),
+                                        Prop("data"),
+                                    ),
                             ),
                             childClass(
-                                "Failure",
-                                classNameOf("Source"),
-                                props = listOf(Prop("token", paramAnnotation = EXCLUDE), Prop("error")),
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "token",
+                                            paramAnnotation = EXCLUDE,
+                                        ),
+                                        Prop("error"),
+                                    ),
                             ),
                         ),
                 ),
@@ -109,15 +162,29 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
         // sealed parent's own sweep still generates `data`.
         "excludeNoEffectWarns" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("data"))),
-                            objectChild("Loading", classNameOf("Source")),
-                        ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("data")),
+                                ),
+                                objectChild(
+                                    name = "Loading",
+                                    parent = classNameOf("Source"),
+                                ),
+                            ),
+                    ),
+                dataClass(
+                    name = "Unrelated",
+                    Prop(
+                        name = "ignored",
+                        paramAnnotation = EXCLUDE,
+                    ),
                 ),
-                dataClass("Unrelated", Prop("ignored", paramAnnotation = EXCLUDE)),
             ),
         "parentOptionalOverridesExclude" to parentOptionalOverridesExcludeScenario(),
     )

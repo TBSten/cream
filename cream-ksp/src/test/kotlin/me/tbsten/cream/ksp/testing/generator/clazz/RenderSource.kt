@@ -11,8 +11,10 @@ internal const val GENERATED_PACKAGE = "me.tbsten.cream.generated"
 /** Renders a single [TypeSpec] into a compilable Kotlin source file string. */
 internal fun TypeSpec.toKotlinSource(packageName: String = GENERATED_PACKAGE): String =
     FileSpec
-        .builder(packageName, name ?: "Generated")
-        .addType(this)
+        .builder(
+            packageName,
+            name ?: "Generated",
+        ).addType(this)
         .build()
         .toString()
 

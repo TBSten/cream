@@ -69,7 +69,11 @@ internal fun GenerateSourceAnnotation.validateFunName(
     if (!generatesMultipleFunctions) return FunNameValidity.Valid
     if (containsAnyCopyFunNameToken(funNameTemplate)) return FunNameValidity.Valid
     logger.error(
-        invalidFunNameException(funNameTemplate, annotationSimpleName, declarationFullName).message.orEmpty(),
+        invalidFunNameException(
+            funNameTemplate = funNameTemplate,
+            annotationSimpleName = annotationSimpleName,
+            declarationFullName = declarationFullName,
+        ).message.orEmpty(),
         ksNode,
     )
     return FunNameValidity.Invalid

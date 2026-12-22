@@ -29,19 +29,21 @@ internal fun Appendable.appendSealedCopyKDoc(
         },
         autoExamples = {
             appendExample(
-                "Example: Basic",
-                """
-                val state: $sealedSimple = /* one of the subtypes */
-                val updated: $resultType = state.$funName($basicCall)
-                """.trimIndent(),
+                title = "Example: Basic",
+                content =
+                    """
+                    val state: $sealedSimple = /* one of the subtypes */
+                    val updated: $resultType = state.$funName($basicCall)
+                    """.trimIndent(),
             )
 
             appendExample(
-                "Example: Override property values",
-                """
-                val state: $sealedSimple = /* one of the subtypes */
-                val updated: $resultType = state.$funName($overrideCall)
-                """.trimIndent(),
+                title = "Example: Override property values",
+                content =
+                    """
+                    val state: $sealedSimple = /* one of the subtypes */
+                    val updated: $resultType = state.$funName($overrideCall)
+                    """.trimIndent(),
             )
         },
     )

@@ -18,37 +18,112 @@ import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
     return Generator.snapshotScenarios(
-        "objectTarget" to combineTo(source, TypeSpec.objectBuilder("Target").build()),
-        "sealedInterfaceTarget" to combineTo(source, sealedInterface("Target", "name")),
+        "objectTarget" to
+            combineTo(
+                source = source,
+                target = TypeSpec.objectBuilder("Target").build(),
+            ),
+        "sealedInterfaceTarget" to
+            combineTo(
+                source = source,
+                target =
+                    sealedInterface(
+                        name = "Target",
+                        "name",
+                    ),
+            ),
         // TODO(#132): combine lacks copy's concreteClassRejection, so abstract/inner/privateConstructor
         // targets emit uncompilable generated code (error on the generated file) instead of a clean
         // cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to combineTo(source, clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(ABSTRACT))),
+        "abstractTarget" to
+            combineTo(
+                source = source,
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers = listOf(ABSTRACT),
+                    ),
+            ),
         "nonSealedInterfaceTarget" to
-            combineTo(source, TypeSpec.interfaceBuilder("Target").addProperty(PropertySpec.builder("name", STRING).build()).build()),
+            combineTo(
+                source = source,
+                target =
+                    TypeSpec
+                        .interfaceBuilder("Target")
+                        .addProperty(
+                            PropertySpec
+                                .builder(
+                                    "name",
+                                    STRING,
+                                ).build(),
+                        ).build(),
+            ),
         "enumTarget" to
             combineTo(
-                source,
-                TypeSpec
-                    .enumBuilder("Target")
-                    .addEnumConstant("A")
-                    .addEnumConstant("B")
-                    .build(),
+                source = source,
+                target =
+                    TypeSpec
+                        .enumBuilder("Target")
+                        .addEnumConstant("A")
+                        .addEnumConstant("B")
+                        .build(),
             ),
         "innerTarget" to
             SnapshotScenario(
-                source.withCombineTo(classNameOf("Outer", "Target")),
-                classWithNested("Outer", clazz("Target", Prop("name")).asInner()),
+                source.withCombineTo(
+                    classNameOf(
+                        "Outer",
+                        "Target",
+                    ),
+                ),
+                classWithNested(
+                    name = "Outer",
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                    ).asInner(),
+                ),
             ),
         "privateConstructorTarget" to
-            combineTo(source, clazz("Target", Prop("name"), Prop("extra", INT), constructorVisibility = PRIVATE)),
+            combineTo(
+                source = source,
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        constructorVisibility = PRIVATE,
+                    ),
+            ),
         "duplicateTargetRejected" to
             SnapshotScenario(
-                source.withCombineTo(classNameOf("Target"), classNameOf("Target")),
-                dataClass("Target", Prop("name")),
+                source.withCombineTo(
+                    classNameOf("Target"),
+                    classNameOf("Target"),
+                ),
+                dataClass(
+                    name = "Target",
+                    Prop("name"),
+                ),
             ),
-        "annotationClassTarget" to combineTo(source, TypeSpec.annotationBuilder("Target").build()),
+        "annotationClassTarget" to
+            combineTo(
+                source = source,
+                target = TypeSpec.annotationBuilder("Target").build(),
+            ),
     )
 }

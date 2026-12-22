@@ -2,12 +2,25 @@ package me.tbsten.cream.ksp.testing.kotlincodelikestring
 
 internal fun escapeString(value: String): String =
     value
-        .replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
-        .replace("$", "\\$")
+        .replace(
+            "\\",
+            "\\\\",
+        ).replace(
+            "\"",
+            "\\\"",
+        ).replace(
+            "\n",
+            "\\n",
+        ).replace(
+            "\r",
+            "\\r",
+        ).replace(
+            "\t",
+            "\\t",
+        ).replace(
+            "$",
+            "\\$",
+        )
 
 internal fun escapeChar(value: Char): String =
     when (value) {

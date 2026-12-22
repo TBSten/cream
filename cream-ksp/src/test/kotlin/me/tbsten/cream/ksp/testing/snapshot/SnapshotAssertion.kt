@@ -11,7 +11,11 @@ import java.io.File
  * Run with `-Dcream.snapshot.update=true` to (re-)generate snapshot files.
  */
 private val updateSnapshots: Boolean
-    get() = System.getProperty("cream.snapshot.update")?.equals("true", ignoreCase = true) == true
+    get() =
+        System.getProperty("cream.snapshot.update")?.equals(
+            "true",
+            ignoreCase = true,
+        ) == true
 
 private val snapshotRoot: File by lazy {
     val dir = File("src/test/resources/snapshots")
@@ -80,13 +84,20 @@ internal fun assertMatchesSnapshot(
         "assertMatchesSnapshot(\"$name\") requires at least one facet inside its block."
     }
 
-    val file = File(snapshotRoot, snapshotRelativePath(name))
+    val file =
+        File(
+            snapshotRoot,
+            snapshotRelativePath(name),
+        )
     val normalizedActual = renderFacets(facets)
 
     if (!file.exists()) {
         if (updateSnapshots) {
             file.parentFile.mkdirs()
-            file.writeText(normalizedActual, Charsets.UTF_8)
+            file.writeText(
+                normalizedActual,
+                Charsets.UTF_8,
+            )
             return
         }
         fail(
@@ -100,7 +111,10 @@ internal fun assertMatchesSnapshot(
     val expected = file.readText(Charsets.UTF_8)
     if (expected != normalizedActual) {
         if (updateSnapshots) {
-            file.writeText(normalizedActual, Charsets.UTF_8)
+            file.writeText(
+                normalizedActual,
+                Charsets.UTF_8,
+            )
             return
         }
         withClue(
@@ -157,7 +171,12 @@ private class SnapshotFacetBuilderImpl : SnapshotFacetBuilder {
     private val facets = mutableListOf<Facet>()
 
     override infix fun String.facetOf(content: String) {
-        facets += Facet(this, content, "kt")
+        facets +=
+            Facet(
+                name = this,
+                content = content,
+                lang = "kt",
+            )
     }
 
     override fun facet(
@@ -165,7 +184,12 @@ private class SnapshotFacetBuilderImpl : SnapshotFacetBuilder {
         content: String,
         lang: String,
     ) {
-        facets += Facet(name, content, lang)
+        facets +=
+            Facet(
+                name = name,
+                content = content,
+                lang = lang,
+            )
     }
 
     fun build(): List<Facet> = facets.toList()
@@ -182,7 +206,12 @@ private fun renderFacets(facets: List<Facet>): String =
         for ((index, facet) in facets.withIndex()) {
             if (index > 0) append('\n')
             append("## ").append(facet.name).append("\n\n")
-            append(renderFencedBlock(facet.content, facet.lang)).append('\n')
+            append(
+                renderFencedBlock(
+                    content = facet.content,
+                    lang = facet.lang,
+                ),
+            ).append('\n')
         }
     }
 
@@ -199,7 +228,13 @@ private fun renderFencedBlock(
     val trimmed = content.trimEnd()
     val longestInternalRun =
         Regex("`+").findAll(trimmed).maxOfOrNull { it.value.length } ?: 0
-    val fence = "`".repeat(maxOf(3, longestInternalRun + 1))
+    val fence =
+        "`".repeat(
+            maxOf(
+                3,
+                longestInternalRun + 1,
+            ),
+        )
     return buildString {
         append(fence)
         append(lang)

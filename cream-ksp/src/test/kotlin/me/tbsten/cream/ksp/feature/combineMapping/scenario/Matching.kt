@@ -12,8 +12,35 @@ internal fun matchingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "typeIncompatible" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("value", STRING)), dataClass("SourceB", Prop("extra", INT))),
-                dataClass("Target", Prop("value", INT), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop(
+                                name = "value",
+                                type = STRING,
+                            ),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop(
+                                name = "extra",
+                                type = INT,
+                            ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "value",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
     )

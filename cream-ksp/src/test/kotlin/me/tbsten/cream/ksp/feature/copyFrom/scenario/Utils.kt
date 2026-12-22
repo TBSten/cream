@@ -20,11 +20,31 @@ internal fun TypeSpec.withCopyFrom(
         .addAnnotation(
             AnnotationSpec
                 .builder(CopyFrom::class)
-                .addMember("%T::class", source)
-                .apply {
-                    if (visibility != null) addMember("${CopyFrom::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CopyFrom::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CopyFrom::funName.name, funName)
+                .addMember(
+                    "%T::class",
+                    source,
+                ).apply {
+                    if (visibility != null) {
+                        addMember(
+                            "${CopyFrom::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyFrom::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyFrom::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -39,4 +59,13 @@ internal fun copyFrom(
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
     funName: CodeBlock? = null,
-): SnapshotScenario = SnapshotScenario(target.withCopyFrom(classNameOf(source.name!!), visibility, kdoc, funName), source)
+): SnapshotScenario =
+    SnapshotScenario(
+        target.withCopyFrom(
+            source = classNameOf(source.name!!),
+            visibility = visibility,
+            kdoc = kdoc,
+            funName = funName,
+        ),
+        source,
+    )

@@ -11,30 +11,79 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "singleMapping" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
                 properties = listOf("sourceName" to "targetName"),
             ),
         "multipleMappings" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("firstSource"), Prop("secondSource", INT)),
-                dataClass("Target", Prop("firstTarget"), Prop("secondTarget", INT)),
-                properties = listOf("firstSource" to "firstTarget", "secondSource" to "secondTarget"),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("firstSource"),
+                        Prop(
+                            name = "secondSource",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("firstTarget"),
+                        Prop(
+                            name = "secondTarget",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        "firstSource" to "firstTarget",
+                        "secondSource" to "secondTarget",
+                    ),
             ),
         "mapToNonexistentProperty" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
                 properties = listOf("missing" to "targetName"),
             ),
         "mapOverridesNameMatch" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("alpha"), Prop("beta")),
-                dataClass("Target", Prop("alpha")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("alpha"),
+                        Prop("beta"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("alpha"),
+                    ),
                 properties = listOf("beta" to "alpha"),
             ),
     )

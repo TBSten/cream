@@ -8,15 +8,27 @@ import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 class BasicTest :
     FreeSpec({
         "copy_preservesSubtype_andUpdatesSharedProperty" {
-            val loading: BasicState = BasicState.Loading(sessionId = "abc", attempt = 1)
+            val loading: BasicState =
+                BasicState.Loading(
+                    sessionId = "abc",
+                    attempt = 1,
+                )
             val updated = loading.copy(attempt = 2)
 
-            updated shouldBe BasicState.Loading(sessionId = "abc", attempt = 2)
+            updated shouldBe
+                BasicState.Loading(
+                    sessionId = "abc",
+                    attempt = 2,
+                )
         }
 
         "copy_withNoArguments_returnsEquivalentInstance" {
             val success: BasicState =
-                BasicState.Success(sessionId = "abc", attempt = 1, payload = "hi")
+                BasicState.Success(
+                    sessionId = "abc",
+                    attempt = 1,
+                    payload = "hi",
+                )
 
             val updated = success.copy()
 
@@ -26,8 +38,15 @@ class BasicTest :
         "copy_dispatchesPerSubtype" {
             val states: List<BasicState> =
                 listOf(
-                    BasicState.Loading(sessionId = "a", attempt = 1),
-                    BasicState.Success(sessionId = "b", attempt = 2, payload = "x"),
+                    BasicState.Loading(
+                        sessionId = "a",
+                        attempt = 1,
+                    ),
+                    BasicState.Success(
+                        sessionId = "b",
+                        attempt = 2,
+                        payload = "x",
+                    ),
                 )
 
             val updated = states.map { it.copy(sessionId = "z") }
@@ -41,7 +60,11 @@ class BasicTest :
         }
 
         "copy_doesNotShareIdentityWithReceiver" {
-            val loading = BasicState.Loading(sessionId = "abc", attempt = 1)
+            val loading =
+                BasicState.Loading(
+                    sessionId = "abc",
+                    attempt = 1,
+                )
 
             val updated = loading.copy()
 

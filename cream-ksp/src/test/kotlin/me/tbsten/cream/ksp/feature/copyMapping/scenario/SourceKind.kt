@@ -12,26 +12,67 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+private val JVM_INLINE =
+    AnnotationSpec
+        .builder(
+            ClassName(
+                "kotlin.jvm",
+                "JvmInline",
+            ),
+        ).build()
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "valueClassSource" to
             copyMapping(
-                mappingHolder(),
-                clazz("Source", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE)),
-                dataClass("Target", Prop("value")),
+                holder = mappingHolder(),
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("value"),
+                        modifiers = listOf(VALUE),
+                        annotations = listOf(JVM_INLINE),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("value"),
+                    ),
             ),
         "plainClassSource" to
             copyMapping(
-                mappingHolder(),
-                clazz("Source", Prop("name")),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "sealedInterfaceSource" to
             copyMapping(
-                mappingHolder(),
-                sealedInterface("Source", "name"),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    sealedInterface(
+                        name = "Source",
+                        "name",
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
     )

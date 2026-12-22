@@ -1,18 +1,28 @@
 package me.tbsten.cream.ksp.options
 
-@Suppress("EnumEntryName", "RemoveRedundantBackticks")
+@Suppress(
+    "EnumEntryName",
+    "RemoveRedundantBackticks",
+)
 internal enum class CopyFunNamingStrategy(
     val funName: (source: ClassDeclarationInfo, target: ClassDeclarationInfo) -> String,
 ) {
     `under-package`({ _, target ->
-        target.fullName.replace(target.packageName + ".", "")
+        target.fullName.replace(
+            target.packageName + ".",
+            "",
+        )
     }),
     `diff`(
         { source, target ->
             val sourceName = source.fullName
             val targetName = target.fullName
             var i = 0
-            val minLength = minOf(sourceName.length, targetName.length)
+            val minLength =
+                minOf(
+                    sourceName.length,
+                    targetName.length,
+                )
 
             // 共通部分をスキップ
             while (i < minLength && sourceName[i] == targetName[i]) {
@@ -37,7 +47,13 @@ internal enum class CopyFunNamingStrategy(
                     if (it.size <= 1) {
                         it
                     } else {
-                        it.subList(minOf(it.size, 1), it.size)
+                        it.subList(
+                            minOf(
+                                it.size,
+                                1,
+                            ),
+                            it.size,
+                        )
                     }
                 }.joinToString(".")
         },

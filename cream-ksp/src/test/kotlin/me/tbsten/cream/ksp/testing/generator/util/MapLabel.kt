@@ -13,7 +13,13 @@ internal fun <T> Generator<T>.mapLabel(transform: (String?) -> String?): Generat
     val source = this
 
     return object : Generator<T> {
-        override fun representativeValues(): Sequence<GeneratorValue<T>> = source.representativeValues().map { GeneratorValue(label = transform(it.label), value = it.value) }
+        override fun representativeValues(): Sequence<GeneratorValue<T>> =
+            source.representativeValues().map {
+                GeneratorValue(
+                    label = transform(it.label),
+                    value = it.value,
+                )
+            }
 
         override fun arb(): Arb<T> = source.arb()
     }

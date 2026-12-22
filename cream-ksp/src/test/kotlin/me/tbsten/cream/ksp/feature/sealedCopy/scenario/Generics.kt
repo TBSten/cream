@@ -24,11 +24,19 @@ private fun genericHierarchy(t: TypeVariableName): TypeSpec {
             .addModifiers(DATA)
             .addTypeVariable(t)
             .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("item", t).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "item",
+                        t,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("item", t)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "item",
+                        t,
+                    ).addModifiers(OVERRIDE)
                     .initializer("item")
                     .build(),
             ).build()
@@ -36,8 +44,13 @@ private fun genericHierarchy(t: TypeVariableName): TypeSpec {
         .interfaceBuilder("Source")
         .addModifiers(SEALED)
         .addTypeVariable(t)
-        .addProperty(PropertySpec.builder("item", t).build())
-        .addType(child)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "item",
+                    t,
+                ).build(),
+        ).addType(child)
         .build()
 }
 
@@ -54,23 +67,40 @@ private fun extraTypeParamHierarchy(): TypeSpec {
             .primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter("item", t)
-                    .addParameter("meta", m)
+                    .addParameter(
+                        "item",
+                        t,
+                    ).addParameter(
+                        "meta",
+                        m,
+                    ).build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "item",
+                        t,
+                    ).addModifiers(OVERRIDE)
+                    .initializer("item")
                     .build(),
             ).addProperty(
                 PropertySpec
-                    .builder("item", t)
-                    .addModifiers(OVERRIDE)
-                    .initializer("item")
+                    .builder(
+                        "meta",
+                        m,
+                    ).initializer("meta")
                     .build(),
-            ).addProperty(PropertySpec.builder("meta", m).initializer("meta").build())
-            .build()
+            ).build()
     return TypeSpec
         .interfaceBuilder("Source")
         .addModifiers(SEALED)
         .addTypeVariable(t)
-        .addProperty(PropertySpec.builder("item", t).build())
-        .addType(tagged)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "item",
+                    t,
+                ).build(),
+        ).addType(tagged)
         .build()
 }
 
@@ -82,11 +112,19 @@ private fun concreteFixedHierarchy(): TypeSpec {
             .addModifiers(DATA)
             .addTypeVariable(t)
             .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("item", t).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "item",
+                        t,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("item", t)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "item",
+                        t,
+                    ).addModifiers(OVERRIDE)
                     .initializer("item")
                     .build(),
             ).build()
@@ -95,11 +133,19 @@ private fun concreteFixedHierarchy(): TypeSpec {
             .classBuilder("IntBox")
             .addModifiers(DATA)
             .addSuperinterface(classNameOf("Source").parameterizedBy(INT))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("item", INT).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "item",
+                        INT,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("item", INT)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "item",
+                        INT,
+                    ).addModifiers(OVERRIDE)
                     .initializer("item")
                     .build(),
             ).build()
@@ -107,8 +153,13 @@ private fun concreteFixedHierarchy(): TypeSpec {
         .interfaceBuilder("Source")
         .addModifiers(SEALED)
         .addTypeVariable(t)
-        .addProperty(PropertySpec.builder("item", t).build())
-        .addType(genericChild)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "item",
+                    t,
+                ).build(),
+        ).addType(genericChild)
         .addType(concreteChild)
         .build()
 }
@@ -122,23 +173,35 @@ private fun multiTypeParamHierarchy(): TypeSpec {
             .addModifiers(DATA)
             .addTypeVariable(k)
             .addTypeVariable(v)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(k, v))
-            .primaryConstructor(
+            .addSuperinterface(
+                classNameOf("Source").parameterizedBy(
+                    k,
+                    v,
+                ),
+            ).primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter("key", k)
-                    .addParameter("value", v)
-                    .build(),
+                    .addParameter(
+                        "key",
+                        k,
+                    ).addParameter(
+                        "value",
+                        v,
+                    ).build(),
             ).addProperty(
                 PropertySpec
-                    .builder("key", k)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "key",
+                        k,
+                    ).addModifiers(OVERRIDE)
                     .initializer("key")
                     .build(),
             ).addProperty(
                 PropertySpec
-                    .builder("value", v)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "value",
+                        v,
+                    ).addModifiers(OVERRIDE)
                     .initializer("value")
                     .build(),
             ).build()
@@ -147,20 +210,54 @@ private fun multiTypeParamHierarchy(): TypeSpec {
         .addModifiers(SEALED)
         .addTypeVariable(k)
         .addTypeVariable(v)
-        .addProperty(PropertySpec.builder("key", k).build())
-        .addProperty(PropertySpec.builder("value", v).build())
-        .addType(child)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "key",
+                    k,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    "value",
+                    v,
+                ).build(),
+        ).addType(child)
         .build()
 }
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "sharedTypeParam" to sealedCopy(genericHierarchy(TypeVariableName("T"))),
-        "boundedTypeParam" to sealedCopy(genericHierarchy(TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T"))))),
+        "boundedTypeParam" to
+            sealedCopy(
+                genericHierarchy(
+                    TypeVariableName(
+                        "T",
+                        COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                    ),
+                ),
+            ),
         "extraTypeParamStarProjected" to sealedCopy(extraTypeParamHierarchy()),
-        "varianceOutTypeParam" to sealedCopy(genericHierarchy(TypeVariableName("T", variance = OUT))),
+        "varianceOutTypeParam" to
+            sealedCopy(
+                genericHierarchy(
+                    TypeVariableName(
+                        "T",
+                        variance = OUT,
+                    ),
+                ),
+            ),
         "multipleBoundsWhere" to
-            sealedCopy(genericHierarchy(TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")), CHAR_SEQUENCE))),
+            sealedCopy(
+                genericHierarchy(
+                    TypeVariableName(
+                        "T",
+                        COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                        CHAR_SEQUENCE,
+                    ),
+                ),
+            ),
         "concreteFixedTypeParam" to sealedCopy(concreteFixedHierarchy()),
         "multiTypeParamParent" to sealedCopy(multiTypeParamHierarchy()),
     )

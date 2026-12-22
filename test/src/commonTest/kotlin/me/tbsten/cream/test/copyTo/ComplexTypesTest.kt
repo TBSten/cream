@@ -8,18 +8,46 @@ class ComplexTypesTest :
         "complexTypes" {
             val source =
                 ComplexTypeSource(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
-                    nullableSet = setOf(1.0, 2.0, 3.0),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
+                    nullableSet =
+                        setOf(
+                            1.0,
+                            2.0,
+                            3.0,
+                        ),
                 )
 
             val target: ComplexTypeTarget = source.copyToComplexTypeTarget(newProperty = "new")
 
             target shouldBe
                 ComplexTypeTarget(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
-                    nullableSet = setOf(1.0, 2.0, 3.0),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
+                    nullableSet =
+                        setOf(
+                            1.0,
+                            2.0,
+                            3.0,
+                        ),
                     newProperty = "new",
                 )
         }
@@ -27,8 +55,17 @@ class ComplexTypesTest :
         "complexTypesWithNull" {
             val source =
                 ComplexTypeSource(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
                     nullableSet = null,
                 )
 
@@ -36,8 +73,17 @@ class ComplexTypesTest :
 
             target shouldBe
                 ComplexTypeTarget(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
                     nullableSet = null,
                     newProperty = "new",
                 )

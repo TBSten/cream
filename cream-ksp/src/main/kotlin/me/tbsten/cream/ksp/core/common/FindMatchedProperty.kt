@@ -44,7 +44,10 @@ internal fun KSValueParameter.findMatchedProperty(
     source: KSClassDeclaration,
     findMappedSourceProperty: FindMappedSourceProperty,
 ): KSPropertyDeclaration? =
-    findPropertyByNameResolution(source, findMappedSourceProperty) {
+    findPropertyByNameResolution(
+        source = source,
+        findMappedSourceProperty = findMappedSourceProperty,
+    ) {
         matchesSourcePropertyType(it.type.resolve())
     }
 
@@ -65,8 +68,17 @@ internal fun KSValueParameter.findPropertyByNameResolution(
         this.name?.asString()
             ?: return null
 
-    return findMappedSourceProperty(this, source, parameterName, accepts)
-        ?: findSourcePropertyByName(source, parameterName, accepts)
+    return findMappedSourceProperty(
+        this,
+        source,
+        parameterName,
+        accepts,
+    )
+        ?: findSourcePropertyByName(
+            source = source,
+            parameterName = parameterName,
+            accepts = accepts,
+        )
 }
 
 /**
@@ -138,13 +150,23 @@ internal fun KSValueParameter.findSourcePropertyWithCopyToMapAnnotation(
     source: KSClassDeclaration,
     parameterName: String,
     accepts: (KSPropertyDeclaration) -> Boolean,
-): KSPropertyDeclaration? = findSourcePropertyWithMapAnnotationOnSource<CopyTo.Map>(source, parameterName, accepts) { it.propertyNames }
+): KSPropertyDeclaration? =
+    findSourcePropertyWithMapAnnotationOnSource<CopyTo.Map>(
+        source = source,
+        parameterName = parameterName,
+        accepts = accepts,
+    ) { it.propertyNames }
 
 internal fun KSValueParameter.findSourcePropertyWithCombineToMapAnnotation(
     source: KSClassDeclaration,
     parameterName: String,
     accepts: (KSPropertyDeclaration) -> Boolean,
-): KSPropertyDeclaration? = findSourcePropertyWithMapAnnotationOnSource<CombineTo.Map>(source, parameterName, accepts) { it.propertyNames }
+): KSPropertyDeclaration? =
+    findSourcePropertyWithMapAnnotationOnSource<CombineTo.Map>(
+        source = source,
+        parameterName = parameterName,
+        accepts = accepts,
+    ) { it.propertyNames }
 
 /**
  * Find source property using @CopyToChildren.Map annotation on a sealed parent's property.
@@ -213,7 +235,12 @@ internal fun KSValueParameter.findSourcePropertyWithCombineFromMapAnnotationOnSo
     source: KSClassDeclaration,
     parameterName: String,
     accepts: (KSPropertyDeclaration) -> Boolean,
-): KSPropertyDeclaration? = findSourcePropertyWithMapAnnotationOnSource<CombineFrom.Map>(source, parameterName, accepts) { it.propertyNames }
+): KSPropertyDeclaration? =
+    findSourcePropertyWithMapAnnotationOnSource<CombineFrom.Map>(
+        source = source,
+        parameterName = parameterName,
+        accepts = accepts,
+    ) { it.propertyNames }
 
 internal fun KSValueParameter.findSourcePropertyWithCopyFromMapAnnotation(
     source: KSClassDeclaration,
@@ -284,7 +311,12 @@ private val primitiveArrayByElement =
  */
 private fun KSValueParameter.matchesSourcePropertyType(sourceType: KSType): Boolean {
     val targetElementType = this.type.resolve()
-    if (!this.isVararg) return isTypeCompatible(targetElementType, sourceType)
+    if (!this.isVararg) {
+        return isTypeCompatible(
+            targetType = targetElementType,
+            sourceType = sourceType,
+        )
+    }
 
     // A vararg parameter is backed by a NON-NULL array (`Array<out E>` / `IntArray`), so a
     // nullable source array cannot supply its `= this.x` default without a type error. Reject it
@@ -306,7 +338,10 @@ private fun KSValueParameter.matchesSourcePropertyType(sourceType: KSType): Bool
                 ?.type
                 ?.resolve()
                 ?: return false
-        return isTypeCompatible(targetElementType, sourceElementType)
+        return isTypeCompatible(
+            targetType = targetElementType,
+            sourceType = sourceElementType,
+        )
     }
 
     return false

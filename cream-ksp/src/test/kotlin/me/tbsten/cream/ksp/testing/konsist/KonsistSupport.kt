@@ -75,7 +75,11 @@ internal val ROOT_ALLOWED_FILES =
  * lazily, and reused across the architecture specs.
  */
 internal val creamKspMain: List<KoFileDeclaration> by lazy {
-    Konsist.scopeFromProduction(moduleName = "cream-ksp", sourceSetName = "main").files
+    Konsist
+        .scopeFromProduction(
+            moduleName = "cream-ksp",
+            sourceSetName = "main",
+        ).files
 }
 
 /** True when this file's package is [layerPackage] or one of its sub-packages. */

@@ -14,6 +14,10 @@ class PropertyMappingTest :
 
             val domainModel: DomainModel = dataModel.copyToDomainModel()
 
-            domainModel shouldBe DomainModel(domainId = "test-id", name = "test-name")
+            domainModel shouldBe
+                DomainModel(
+                    domainId = "test-id",
+                    name = "test-name",
+                )
         }
     })

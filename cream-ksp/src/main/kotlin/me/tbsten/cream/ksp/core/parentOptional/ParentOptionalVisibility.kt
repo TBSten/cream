@@ -35,7 +35,10 @@ import me.tbsten.cream.ksp.options.CreamOptions
  * Internal *children* are fine either way: they only appear in the getter body (`is Child`),
  * which exposure rules do not constrain.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun ParentOptionalAccessorSpec.validatedVisibilityModifierOrNull(): String? {
     val annotationVisibilities = entries.map { it.sourceAnnotation.visibility }
     val fromAnnotation =
@@ -53,7 +56,10 @@ internal fun ParentOptionalAccessorSpec.validatedVisibilityModifierOrNull(): Str
             if (exposedInternal == null) {
                 "public"
             } else {
-                reportPublicAccessorExposesInternal(exposedInternal, forcedByAnnotation = fromAnnotation == CopyVisibility.PUBLIC)
+                reportPublicAccessorExposesInternal(
+                    exposedInternal = exposedInternal,
+                    forcedByAnnotation = fromAnnotation == CopyVisibility.PUBLIC,
+                )
                 null
             }
         }
@@ -124,17 +130,19 @@ private fun ParentOptionalAccessorSpec.reportPublicAccessorExposesInternal(
             "the cream.defaultVisibility=PUBLIC option"
         }
     logger.reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName accessor \"${parent.fullName}.$accessorName\" is forced public " +
-                    "(via $forcedBy) but its signature would expose the internal declaration " +
-                    "$exposedName, which Kotlin rejects " +
-                    "('public' member exposes its 'internal' type).",
-            solution =
-                "Use CopyVisibility.INTERNAL (or INHERIT) for this accessor, " +
-                    "or make $exposedName public.",
-        ),
-        entries.firstOrNull { it.sourceAnnotation.visibility == CopyVisibility.PUBLIC }?.property
-            ?: entries.first().property,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName accessor \"${parent.fullName}.$accessorName\" is forced public " +
+                        "(via $forcedBy) but its signature would expose the internal declaration " +
+                        "$exposedName, which Kotlin rejects " +
+                        "('public' member exposes its 'internal' type).",
+                solution =
+                    "Use CopyVisibility.INTERNAL (or INHERIT) for this accessor, " +
+                        "or make $exposedName public.",
+            ),
+        ksNode =
+            entries.firstOrNull { it.sourceAnnotation.visibility == CopyVisibility.PUBLIC }?.property
+                ?: entries.first().property,
     )
 }

@@ -19,9 +19,28 @@ private fun parentOptional(
     AnnotationSpec
         .builder(ParentOptional::class)
         .apply {
-            if (propertyName != null) addMember("%L = %S", ParentOptional::propertyName.name, propertyName)
-            if (visibility != null) addMember("%L = %T.%L", ParentOptional::visibility.name, CopyVisibility::class, visibility.name)
-            if (kdoc != null) addMember("%L = %L", ParentOptional::kdoc.name, kdoc)
+            if (propertyName != null) {
+                addMember(
+                    "%L = %S",
+                    ParentOptional::propertyName.name,
+                    propertyName,
+                )
+            }
+            if (visibility != null) {
+                addMember(
+                    "%L = %T.%L",
+                    ParentOptional::visibility.name,
+                    CopyVisibility::class,
+                    visibility.name,
+                )
+            }
+            if (kdoc != null) {
+                addMember(
+                    "%L = %L",
+                    ParentOptional::kdoc.name,
+                    kdoc,
+                )
+            }
         }.build()
 
 /**
@@ -34,58 +53,91 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
         // because they resolve to the same name.
         "sweepWideTemplate" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data"), Prop("count", INT)),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props =
+                                        listOf(
+                                            Prop("data"),
+                                            Prop(
+                                                name = "count",
+                                                type = INT,
+                                            ),
+                                        ),
+                                ),
+                                childClass(
+                                    name = "Failure",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("data")),
+                                ),
+                                objectChild(
+                                    name = "Loading",
+                                    parent = classNameOf("Source"),
+                                ),
                             ),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("data"))),
-                            objectChild("Loading", classNameOf("Source")),
-                        ),
-                ),
+                    ),
                 propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // A property's own propertyName wins over the sweep-wide template.
         "propertyOverridesSweepTemplate" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props =
-                                    listOf(
-                                        Prop("data"),
-                                        Prop("code", INT, paramAnnotation = parentOptional(propertyName = "resultCode")),
-                                    ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props =
+                                        listOf(
+                                            Prop("data"),
+                                            Prop(
+                                                name = "code",
+                                                type = INT,
+                                                paramAnnotation = parentOptional(propertyName = "resultCode"),
+                                            ),
+                                        ),
+                                ),
+                                objectChild(
+                                    name = "Loading",
+                                    parent = classNameOf("Source"),
+                                ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
-                        ),
-                ),
+                    ),
                 propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // A bare @ParentOptional inside a sweep leaves every argument unset, so the sweep's
         // template AND its visibility both still apply to that property's accessor.
         "bareParentOptionalInheritsSweepArguments" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data", paramAnnotation = parentOptional())),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props =
+                                        listOf(
+                                            Prop(
+                                                name = "data",
+                                                paramAnnotation = parentOptional(),
+                                            ),
+                                        ),
+                                ),
+                                objectChild(
+                                    name = "Loading",
+                                    parent = classNameOf("Source"),
+                                ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
-                        ),
-                ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
                 propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
             ),
@@ -93,15 +145,24 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
         // accessor (the member wins), but the template renames it away from the member, so it does.
         "templateRenamesAwayFromParentMember" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("data")),
-                    children =
-                        listOf(
-                            childClass("Success", classNameOf("Source"), overrides = listOf(Prop("data"))),
-                            childClass("Failure", classNameOf("Source"), overrides = listOf(Prop("data"))),
-                        ),
-                ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        abstractProps = listOf(Prop("data")),
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    overrides = listOf(Prop("data")),
+                                ),
+                                childClass(
+                                    name = "Failure",
+                                    parent = classNameOf("Source"),
+                                    overrides = listOf(Prop("data")),
+                                ),
+                            ),
+                    ),
                 propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
             ),
     )

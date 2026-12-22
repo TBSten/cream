@@ -37,9 +37,9 @@ internal fun Generator.Companion.validCreamOptions(
     namingOptionsApply: Boolean = true,
 ): Generator<CreamOptions> =
     combine(
-        copyFunNamePrefix.mapLabel { "copyFunNamePrefix=$it" },
-        copyFunNamingStrategy.mapLabel { "copyFunNamingStrategy=$it" },
-        escapeDot.mapLabel { "escapeDot=$it" },
+        a = copyFunNamePrefix.mapLabel { "copyFunNamePrefix=$it" },
+        b = copyFunNamingStrategy.mapLabel { "copyFunNamingStrategy=$it" },
+        c = escapeDot.mapLabel { "escapeDot=$it" },
         notCopyToObject.mapLabel { "notCopyToObject=$it" },
         defaultVisibility.mapLabel { "defaultVisibility=$it" },
     ) { prefix, strategy, escape, notCopyObject, visibility ->
@@ -122,7 +122,13 @@ internal fun Generator.Companion.copyFunNamePrefix(
 
     val identifierStart = ('a'..'z') + ('A'..'Z') + '_'
     val identifierPart = identifierStart + ('0'..'9')
-    Arb.bind(Arb.of(identifierStart), Arb.list(Arb.of(identifierPart), 0..11)) { first, rest ->
+    Arb.bind(
+        Arb.of(identifierStart),
+        Arb.list(
+            gen = Arb.of(identifierPart),
+            range = 0..11,
+        ),
+    ) { first, rest ->
         (listOf(first) + rest).joinToString(separator = "")
     }
 }
@@ -187,7 +193,15 @@ private fun creamOptionsLabel(options: CreamOptions): String {
             if (options.defaultVisibility != default.defaultVisibility) add("defaultVisibility=${options.defaultVisibility.name}")
             if (options.autoValueClassMapping != default.autoValueClassMapping) add("autoValueClassMapping=${options.autoValueClassMapping}")
         }
-    return if (parts.isEmpty()) "Default" else parts.joinToString(separator = ", ", prefix = "(", postfix = ")")
+    return if (parts.isEmpty()) {
+        "Default"
+    } else {
+        parts.joinToString(
+            separator = ", ",
+            prefix = "(",
+            postfix = ")",
+        )
+    }
 }
 
 private fun <T> GeneratorBuilder<T>.cases(representativeValues: List<Pair<String?, T>>) {

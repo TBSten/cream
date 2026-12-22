@@ -14,6 +14,10 @@ class PropertyMappingTest :
 
             val dataTarget: DataTargetModel = domainSource.copyToDataTargetModel()
 
-            dataTarget shouldBe DataTargetModel(dataId = "test-id", name = "test-name")
+            dataTarget shouldBe
+                DataTargetModel(
+                    dataId = "test-id",
+                    name = "test-name",
+                )
         }
     })

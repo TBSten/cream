@@ -3,7 +3,10 @@ package me.tbsten.cream.test.combineTo
 import me.tbsten.cream.CombineTo
 import me.tbsten.cream.CopyTargetSimpleName
 
-@CombineTo(FunNameDst::class, funName = "to" + CopyTargetSimpleName)
+@CombineTo(
+    FunNameDst::class,
+    funName = "to" + CopyTargetSimpleName,
+)
 data class FunNameSrc(
     val a: String,
 )

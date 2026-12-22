@@ -12,6 +12,10 @@ class VisibilityTest :
             val target: InternalVisibilityCombineTarget =
                 source.copyToInternalVisibilityCombineTarget(extra = 42)
 
-            target shouldBe InternalVisibilityCombineTarget("value", 42)
+            target shouldBe
+                InternalVisibilityCombineTarget(
+                    shared = "value",
+                    extra = 42,
+                )
         }
     })

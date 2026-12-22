@@ -28,14 +28,18 @@ private fun feedLoadingObject(parent: ClassName): TypeSpec =
         .addSuperinterface(parent)
         .addProperty(
             PropertySpec
-                .builder("isRefreshing", BOOLEAN)
-                .addModifiers(OVERRIDE)
+                .builder(
+                    "isRefreshing",
+                    BOOLEAN,
+                ).addModifiers(OVERRIDE)
                 .getter(FunSpec.getterBuilder().addStatement("return false").build())
                 .build(),
         ).addProperty(
             PropertySpec
-                .builder("bannerMessage", NULLABLE_STRING)
-                .addModifiers(OVERRIDE)
+                .builder(
+                    "bannerMessage",
+                    NULLABLE_STRING,
+                ).addModifiers(OVERRIDE)
                 .getter(FunSpec.getterBuilder().addStatement("return null").build())
                 .build(),
         ).build()
@@ -44,26 +48,53 @@ internal fun feedRefreshUseCase(): SnapshotScenario {
     val parent = classNameOf("FeedUiState")
     val shared =
         listOf(
-            Prop("isRefreshing", BOOLEAN),
-            Prop("bannerMessage", NULLABLE_STRING),
+            Prop(
+                name = "isRefreshing",
+                type = BOOLEAN,
+            ),
+            Prop(
+                name = "bannerMessage",
+                type = NULLABLE_STRING,
+            ),
         )
     return sealedCopy(
-        sealedInterfaceParent(
-            "FeedUiState",
-            abstractProps = shared,
-            children =
-                listOf(
-                    feedLoadingObject(parent),
-                    childClass(
-                        "Content",
-                        parent,
-                        overrides = shared,
-                        extras = listOf(Prop("posts", LIST.parameterizedBy(classNameOf("Post")))),
+        sealedParent =
+            sealedInterfaceParent(
+                name = "FeedUiState",
+                abstractProps = shared,
+                children =
+                    listOf(
+                        feedLoadingObject(parent),
+                        childClass(
+                            name = "Content",
+                            parent = parent,
+                            overrides = shared,
+                            extras =
+                                listOf(
+                                    Prop(
+                                        name = "posts",
+                                        type = LIST.parameterizedBy(classNameOf("Post")),
+                                    ),
+                                ),
+                        ),
+                        childClass(
+                            name = "Error",
+                            parent = parent,
+                            overrides = shared,
+                            extras =
+                                listOf(
+                                    Prop(
+                                        name = "throwable",
+                                        type = THROWABLE,
+                                    ),
+                                ),
+                        ),
                     ),
-                    childClass("Error", parent, overrides = shared, extras = listOf(Prop("throwable", THROWABLE))),
-                ),
+            ),
+        dataClass(
+            name = "Post",
+            Prop("id"),
         ),
-        dataClass("Post", Prop("id")),
         nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
     )
 }
@@ -73,17 +104,46 @@ internal fun counterSharedContextUseCase(): SnapshotScenario {
     val shared =
         listOf(
             Prop("userId"),
-            Prop("sessionStartedAt", LONG),
+            Prop(
+                name = "sessionStartedAt",
+                type = LONG,
+            ),
         )
     return sealedCopy(
         sealedInterfaceParent(
-            "CounterUiState",
+            name = "CounterUiState",
             abstractProps = shared,
             children =
                 listOf(
-                    childClass("Idle", parent, overrides = shared),
-                    childClass("Counting", parent, overrides = shared, extras = listOf(Prop("count", INT))),
-                    childClass("Finished", parent, overrides = shared, extras = listOf(Prop("total", INT))),
+                    childClass(
+                        name = "Idle",
+                        parent = parent,
+                        overrides = shared,
+                    ),
+                    childClass(
+                        name = "Counting",
+                        parent = parent,
+                        overrides = shared,
+                        extras =
+                            listOf(
+                                Prop(
+                                    name = "count",
+                                    type = INT,
+                                ),
+                            ),
+                    ),
+                    childClass(
+                        name = "Finished",
+                        parent = parent,
+                        overrides = shared,
+                        extras =
+                            listOf(
+                                Prop(
+                                    name = "total",
+                                    type = INT,
+                                ),
+                            ),
+                    ),
                 ),
         ),
     )

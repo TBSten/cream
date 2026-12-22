@@ -28,12 +28,36 @@ internal fun TypeSpec.withSealedCopy(
             AnnotationSpec
                 .builder(SealedCopy::class)
                 .apply {
-                    if (funName != null) addMember("%L = %L", SealedCopy::funName.name, funName)
-                    if (nonCopyableStrategy != null) {
-                        addMember("%L = %T.%L", SealedCopy::nonCopyableStrategy.name, NonCopyableStrategy::class, nonCopyableStrategy.name)
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            SealedCopy::funName.name,
+                            funName,
+                        )
                     }
-                    if (kdoc != null) addMember("%L = %L", SealedCopy::kdoc.name, kdoc)
-                    if (visibility != null) addMember("%L = %T.%L", SealedCopy::visibility.name, CopyVisibility::class, visibility.name)
+                    if (nonCopyableStrategy != null) {
+                        addMember(
+                            "%L = %T.%L",
+                            SealedCopy::nonCopyableStrategy.name,
+                            NonCopyableStrategy::class,
+                            nonCopyableStrategy.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            SealedCopy::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            "%L = %T.%L",
+                            SealedCopy::visibility.name,
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -46,7 +70,14 @@ internal fun sealedCopy(
     kdoc: CodeBlock? = null,
 ): SnapshotScenario =
     SnapshotScenario(
-        listOf(sealedParent.withSealedCopy(nonCopyableStrategy, funName, visibility, kdoc)) + additionalTopLevel,
+        listOf(
+            sealedParent.withSealedCopy(
+                nonCopyableStrategy = nonCopyableStrategy,
+                funName = funName,
+                visibility = visibility,
+                kdoc = kdoc,
+            ),
+        ) + additionalTopLevel,
     )
 
 internal fun sealedInterfaceParent(
@@ -61,8 +92,10 @@ internal fun sealedInterfaceParent(
             abstractProps.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply {
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply {
                             p.visibility?.let { addModifiers(it) }
                             p.paramAnnotation?.let { addAnnotation(it) }
                         }.build(),
@@ -79,7 +112,15 @@ internal fun childClass(
     modifiers: List<KModifier> = listOf(DATA),
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
-    (overrides + extras).forEach { constructor.addParameter(ParameterSpec.builder(it.name, it.type).build()) }
+    (overrides + extras).forEach {
+        constructor.addParameter(
+            ParameterSpec
+                .builder(
+                    it.name,
+                    it.type,
+                ).build(),
+        )
+    }
     return TypeSpec
         .classBuilder(name)
         .addModifiers(modifiers)
@@ -89,13 +130,24 @@ internal fun childClass(
             overrides.forEach {
                 addProperty(
                     PropertySpec
-                        .builder(it.name, it.type)
-                        .addModifiers(OVERRIDE)
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).addModifiers(OVERRIDE)
                         .initializer(it.name)
                         .build(),
                 )
             }
-            extras.forEach { addProperty(PropertySpec.builder(it.name, it.type).initializer(it.name).build()) }
+            extras.forEach {
+                addProperty(
+                    PropertySpec
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).initializer(it.name)
+                        .build(),
+                )
+            }
         }.build()
 }
 

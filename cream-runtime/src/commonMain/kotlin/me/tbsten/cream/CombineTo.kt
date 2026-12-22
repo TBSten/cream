@@ -55,14 +55,20 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 public annotation class CombineTo(
     vararg val targets: KClass<*>,
     val kdoc: KDoc = KDoc(),
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
-    @Target(AnnotationTarget.PROPERTY, AnnotationTarget.TYPE_PARAMETER)
+    @Target(
+        AnnotationTarget.PROPERTY,
+        AnnotationTarget.TYPE_PARAMETER,
+    )
     public annotation class Map(
         vararg val propertyNames: String,
     )

@@ -6,7 +6,11 @@ import io.kotest.matchers.shouldBe
 class FunNameTest :
     FreeSpec({
         "token override renames the copyMapping function" {
-            FunNameMapA("x").toFunNameMapB(extra = 1) shouldBe FunNameMapB("x", 1)
+            FunNameMapA("x").toFunNameMapB(extra = 1) shouldBe
+                FunNameMapB(
+                    shared = "x",
+                    extra = 1,
+                )
         }
 
         "canReverse with a token names both directions from their own targets" {

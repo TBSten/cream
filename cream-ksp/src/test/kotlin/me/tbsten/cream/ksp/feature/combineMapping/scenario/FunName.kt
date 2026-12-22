@@ -9,17 +9,63 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val copyTargetSimpleName = MemberName("me.tbsten.cream", "CopyTargetSimpleName")
+private val copyTargetSimpleName =
+    MemberName(
+        "me.tbsten.cream",
+        "CopyTargetSimpleName",
+    )
 
-private fun literal(name: String): CodeBlock = CodeBlock.of("%S", name)
+private fun literal(name: String): CodeBlock =
+    CodeBlock.of(
+        "%S",
+        name,
+    )
 
-private fun prefixedToken(prefix: String): CodeBlock = CodeBlock.of("%S + %M", prefix, copyTargetSimpleName)
+private fun prefixedToken(prefix: String): CodeBlock =
+    CodeBlock.of(
+        "%S + %M",
+        prefix,
+        copyTargetSimpleName,
+    )
 
-private val sources = listOf(dataClass("SourceA", Prop("name")), dataClass("SourceB", Prop("extra", INT)))
-private val target = dataClass("Target", Prop("name"), Prop("extra", INT))
+private val sources =
+    listOf(
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
+    )
+private val target =
+    dataClass(
+        name = "Target",
+        Prop("name"),
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "literalFunName" to combineMapping(mappingHolder(), sources, target, funName = literal("toCombinedModel")),
-        "tokenFunName" to combineMapping(mappingHolder(), sources, target, funName = prefixedToken("to")),
+        "literalFunName" to
+            combineMapping(
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                funName = literal("toCombinedModel"),
+            ),
+        "tokenFunName" to
+            combineMapping(
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                funName = prefixedToken("to"),
+            ),
     )

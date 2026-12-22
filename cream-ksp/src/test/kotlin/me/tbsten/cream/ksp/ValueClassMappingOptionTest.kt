@@ -52,7 +52,11 @@ internal class ValueClassMappingOptionTest :
         }
 
         "cream.autoValueClassMapping=true enables the conversion and a value-class name match produces a wrap default" {
-            val result = compileWithCream(wrapSource, options = mapOf("cream.autoValueClassMapping" to "true"))
+            val result =
+                compileWithCream(
+                    wrapSource,
+                    options = mapOf("cream.autoValueClassMapping" to "true"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {

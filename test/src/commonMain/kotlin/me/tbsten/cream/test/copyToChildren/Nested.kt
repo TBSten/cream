@@ -5,7 +5,11 @@ import me.tbsten.cream.CopyToChildren
 // Nested classes
 @CopyToChildren
 sealed class NestedParent {
-    open val parent: ParentClass = ParentClass("parent", 0)
+    open val parent: ParentClass =
+        ParentClass(
+            name = "parent",
+            value = 0,
+        )
 }
 
 data class NestedChild1(

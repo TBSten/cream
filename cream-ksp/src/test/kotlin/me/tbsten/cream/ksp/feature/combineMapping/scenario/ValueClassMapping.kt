@@ -19,36 +19,78 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         // Primary SourceA `id: String` -> Target `id: DomainId`: id gets `= DomainId(this.id)`.
         "wrapIntoValueClass" to
             combineMapping(
-                mappingHolder(),
+                holder = mappingHolder(),
                 sources =
                     listOf(
-                        dataClass("SourceA", Prop("id")),
-                        dataClass("SourceB", Prop("name")),
+                        dataClass(
+                            name = "SourceA",
+                            Prop("id"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop("name"),
+                        ),
                     ),
-                target = dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
             ).plusDeclarations(valueClass("DomainId")),
         // Secondary SourceB `id: DomainId` -> Target `id: String`: id gets `= sourceB.id.value`.
         "unwrapFromSecondarySource" to
             combineMapping(
-                mappingHolder(),
+                holder = mappingHolder(),
                 sources =
                     listOf(
-                        dataClass("SourceA", Prop("name")),
-                        dataClass("SourceB", Prop("id", classNameOf("DomainId"))),
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop(
+                                name = "id",
+                                type = classNameOf("DomainId"),
+                            ),
+                        ),
                     ),
-                target = dataClass("Target", Prop("id"), Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("id"),
+                        Prop("name"),
+                    ),
             ).plusDeclarations(valueClass("DomainId")),
         // properties = [Map("rawId", "id")] renames AND the types differ by the value class: the
         // remapped resolution converts too, `id: DomainId = DomainId(this.rawId)`.
         "propertiesRenamedWrap" to
             combineMapping(
-                mappingHolder(),
+                holder = mappingHolder(),
                 sources =
                     listOf(
-                        dataClass("SourceA", Prop("rawId")),
-                        dataClass("SourceB", Prop("name")),
+                        dataClass(
+                            name = "SourceA",
+                            Prop("rawId"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop("name"),
+                        ),
                     ),
-                target = dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
                 properties = listOf("rawId" to "id"),
             ).plusDeclarations(valueClass("DomainId")),
     )

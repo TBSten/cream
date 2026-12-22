@@ -26,14 +26,50 @@ internal fun TypeSpec.withCombineMapping(
         .addAnnotation(
             AnnotationSpec
                 .builder(CombineMapping::class)
-                .addMember("%L = %L", CombineMapping::sources.name, sourcesBlock(sources))
-                .addMember("%L = %T::class", CombineMapping::target.name, target)
-                .apply {
-                    if (properties.isNotEmpty()) addMember("%L = %L", CombineMapping::properties.name, propertiesBlock(properties))
-                    if (excludes.isNotEmpty()) addMember("%L = %L", CombineMapping::excludes.name, excludesBlock(excludes))
-                    if (visibility != null) addMember("${CombineMapping::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CombineMapping::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CombineMapping::funName.name, funName)
+                .addMember(
+                    "%L = %L",
+                    CombineMapping::sources.name,
+                    sourcesBlock(sources),
+                ).addMember(
+                    "%L = %T::class",
+                    CombineMapping::target.name,
+                    target,
+                ).apply {
+                    if (properties.isNotEmpty()) {
+                        addMember(
+                            "%L = %L",
+                            CombineMapping::properties.name,
+                            propertiesBlock(properties),
+                        )
+                    }
+                    if (excludes.isNotEmpty()) {
+                        addMember(
+                            "%L = %L",
+                            CombineMapping::excludes.name,
+                            excludesBlock(excludes),
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            "${CombineMapping::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineMapping::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineMapping::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -54,13 +90,13 @@ internal fun combineMapping(
     SnapshotScenario(
         listOf(
             holder.withCombineMapping(
-                sources.map { classNameOf(it.name!!) },
-                classNameOf(target.name!!),
-                properties,
-                excludes,
-                visibility,
-                kdoc,
-                funName,
+                sources = sources.map { classNameOf(it.name!!) },
+                target = classNameOf(target.name!!),
+                properties = properties,
+                excludes = excludes,
+                visibility = visibility,
+                kdoc = kdoc,
+                funName = funName,
             ),
         ) + sources + target,
     )
@@ -72,7 +108,10 @@ private fun sourcesBlock(sources: List<ClassName>): CodeBlock =
         .apply {
             sources.forEachIndexed { index, source ->
                 if (index > 0) add(", ")
-                add("%T::class", source)
+                add(
+                    "%T::class",
+                    source,
+                )
             }
         }.add("]")
         .build()
@@ -84,7 +123,12 @@ private fun propertiesBlock(properties: List<Pair<String, String>>): CodeBlock =
         .apply {
             properties.forEachIndexed { index, (source, target) ->
                 if (index > 0) add(", ")
-                add("%T(source = %S, target = %S)", CombineMapping.Map::class, source, target)
+                add(
+                    "%T(source = %S, target = %S)",
+                    CombineMapping.Map::class,
+                    source,
+                    target,
+                )
             }
         }.add("]")
         .build()
@@ -96,7 +140,10 @@ private fun excludesBlock(excludes: List<String>): CodeBlock =
         .apply {
             excludes.forEachIndexed { index, name ->
                 if (index > 0) add(", ")
-                add("%S", name)
+                add(
+                    "%S",
+                    name,
+                )
             }
         }.add("]")
         .build()

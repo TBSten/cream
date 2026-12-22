@@ -39,7 +39,10 @@ internal class DefaultVisibilityOptionTest :
 
         "cream.defaultVisibility=internal makes an unspecified @CopyTo generate an internal function" {
             val result =
-                compileWithCream(inheritingSource, options = mapOf("cream.defaultVisibility" to "internal"))
+                compileWithCream(
+                    inheritingSource,
+                    options = mapOf("cream.defaultVisibility" to "internal"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {
@@ -66,7 +69,10 @@ internal class DefaultVisibilityOptionTest :
                 """.trimIndent()
 
             val result =
-                compileWithCream(explicitSource, options = mapOf("cream.defaultVisibility" to "internal"))
+                compileWithCream(
+                    explicitSource,
+                    options = mapOf("cream.defaultVisibility" to "internal"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {
@@ -110,7 +116,10 @@ internal class DefaultVisibilityOptionTest :
                 """.trimIndent()
 
             val result =
-                compileWithCream(sealedSource, options = mapOf("cream.defaultVisibility" to "INTERNAL"))
+                compileWithCream(
+                    sealedSource,
+                    options = mapOf("cream.defaultVisibility" to "INTERNAL"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {

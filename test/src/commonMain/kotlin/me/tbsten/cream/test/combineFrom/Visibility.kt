@@ -8,7 +8,10 @@ data class InternalVisibilityCombineSource(
 )
 
 // Generated combine function is forced to `internal` via the visibility argument.
-@CombineFrom(InternalVisibilityCombineSource::class, visibility = CopyVisibility.INTERNAL)
+@CombineFrom(
+    InternalVisibilityCombineSource::class,
+    visibility = CopyVisibility.INTERNAL,
+)
 data class InternalVisibilityCombineTarget(
     val shared: String,
     val extra: Int,

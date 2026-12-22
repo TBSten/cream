@@ -46,24 +46,25 @@ internal class CombineMappingSnapshotTest :
     FreeSpec({
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sourceKind" case sourceKindScenarios()
-                        "targetKind" case targetKindScenarios()
-                        "multiSource" case multiSourceScenarios()
-                        "generics" case genericsScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "matching" case matchingScenarios()
-                        "map" case mapScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "funName" case funNameScenarios()
-                        "repeatable" case repeatableScenarios()
-                        "sourceKindValidation" case sourceKindValidationScenarios()
-                        "excludes" case excludesScenarios()
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sourceKind" case sourceKindScenarios()
+                            "targetKind" case targetKindScenarios()
+                            "multiSource" case multiSourceScenarios()
+                            "generics" case genericsScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "matching" case matchingScenarios()
+                            "map" case mapScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "funName" case funNameScenarios()
+                            "repeatable" case repeatableScenarios()
+                            "sourceKindValidation" case sourceKindValidationScenarios()
+                            "excludes" case excludesScenarios()
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .plus(
@@ -73,15 +74,18 @@ internal class CombineMappingSnapshotTest :
                     // echoed options, the generated name and its visibility modifier — each already
                     // pinned by this suite's own funName / visibility family.
                     cartesian(
-                        union { "13--valueClassMapping" case valueClassMappingScenarios() },
-                        Generator.valueClassMappingEnabledOnly(),
+                        a = union { "13--valueClassMapping" case valueClassMappingScenarios() },
+                        b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
                 ).forEach { (testCaseName, value) ->
                     val (scenario, creamOptions) = value
 
                     testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

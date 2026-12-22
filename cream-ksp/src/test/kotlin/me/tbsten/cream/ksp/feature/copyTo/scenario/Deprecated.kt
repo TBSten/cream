@@ -16,25 +16,78 @@ private fun deprecated(
 ): AnnotationSpec =
     AnnotationSpec
         .builder(Deprecated::class)
-        .addMember("%S", message)
-        .apply { if (level != null) addMember("level = %T.%L", DeprecationLevel::class, level.name) }
-        .build()
+        .addMember(
+            "%S",
+            message,
+        ).apply {
+            if (level != null) {
+                addMember(
+                    "level = %T.%L",
+                    DeprecationLevel::class,
+                    level.name,
+                )
+            }
+        }.build()
 
 internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "deprecatedSourceClass" to
             copyTo(
-                clazz("Source", Prop("name"), modifiers = listOf(DATA), annotations = listOf(deprecated("use Target instead"))),
-                dataClass("Target", Prop("name")),
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("name"),
+                        modifiers = listOf(DATA),
+                        annotations = listOf(deprecated("use Target instead")),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
             ),
         "deprecationLevelError" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("legacy", INT, paramAnnotation = deprecated("removed", level = DeprecationLevel.ERROR))),
-                dataClass("Target", Prop("name")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "legacy",
+                            type = INT,
+                            paramAnnotation =
+                                deprecated(
+                                    message = "removed",
+                                    level = DeprecationLevel.ERROR,
+                                ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
             ),
         "deprecatedSourceProperty" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("legacy", INT, paramAnnotation = deprecated("gone"))),
-                dataClass("Target", Prop("name"), Prop("legacy", INT)),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "legacy",
+                            type = INT,
+                            paramAnnotation = deprecated("gone"),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "legacy",
+                            type = INT,
+                        ),
+                    ),
             ),
     )

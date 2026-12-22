@@ -11,7 +11,12 @@ class NullableTest :
                     str = "test string",
                     num = 42,
                     bool = true,
-                    list = listOf("item1", "item2", "item3"),
+                    list =
+                        listOf(
+                            "item1",
+                            "item2",
+                            "item3",
+                        ),
                 )
 
             val target: NullableTarget = source.copyToNullableTarget(newProperty = "new")
@@ -21,7 +26,12 @@ class NullableTest :
                     str = "test string",
                     num = 42,
                     bool = true,
-                    list = listOf("item1", "item2", "item3"),
+                    list =
+                        listOf(
+                            "item1",
+                            "item2",
+                            "item3",
+                        ),
                     newProperty = "new",
                 )
         }

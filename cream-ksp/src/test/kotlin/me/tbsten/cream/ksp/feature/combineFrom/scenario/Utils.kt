@@ -20,11 +20,35 @@ internal fun TypeSpec.withCombineFrom(
         .addAnnotation(
             AnnotationSpec
                 .builder(CombineFrom::class)
-                .apply { sources.forEach { addMember("%T::class", it) } }
                 .apply {
-                    if (visibility != null) addMember("${CombineFrom::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CombineFrom::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CombineFrom::funName.name, funName)
+                    sources.forEach {
+                        addMember(
+                            "%T::class",
+                            it,
+                        )
+                    }
+                }.apply {
+                    if (visibility != null) {
+                        addMember(
+                            "${CombineFrom::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineFrom::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineFrom::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 

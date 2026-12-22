@@ -18,31 +18,91 @@ import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
     return Generator.snapshotScenarios(
-        "objectTarget" to combineFrom(TypeSpec.objectBuilder("Target").build(), source),
-        "sealedInterfaceTarget" to combineFrom(sealedInterface("Target", "name"), source),
+        "objectTarget" to
+            combineFrom(
+                target = TypeSpec.objectBuilder("Target").build(),
+                source,
+            ),
+        "sealedInterfaceTarget" to
+            combineFrom(
+                target =
+                    sealedInterface(
+                        name = "Target",
+                        "name",
+                    ),
+                source,
+            ),
         // TODO(#132): combine lacks copy's concreteClassRejection, so abstract/inner/privateConstructor
         // targets emit uncompilable generated code (error on the generated file) instead of a clean
         // cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to combineFrom(clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(ABSTRACT)), source),
+        "abstractTarget" to
+            combineFrom(
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers = listOf(ABSTRACT),
+                    ),
+                source,
+            ),
         "nonSealedInterfaceTarget" to
-            combineFrom(TypeSpec.interfaceBuilder("Target").addProperty(PropertySpec.builder("name", STRING).build()).build(), source),
+            combineFrom(
+                target =
+                    TypeSpec
+                        .interfaceBuilder("Target")
+                        .addProperty(
+                            PropertySpec
+                                .builder(
+                                    "name",
+                                    STRING,
+                                ).build(),
+                        ).build(),
+                source,
+            ),
         "enumTarget" to
             combineFrom(
-                TypeSpec
-                    .enumBuilder("Target")
-                    .addEnumConstant("A")
-                    .addEnumConstant("B")
-                    .build(),
+                target =
+                    TypeSpec
+                        .enumBuilder("Target")
+                        .addEnumConstant("A")
+                        .addEnumConstant("B")
+                        .build(),
                 source,
             ),
         "innerTarget" to
             SnapshotScenario(
-                classWithNested("Outer", clazz("Target", Prop("name")).asInner().withCombineFrom(classNameOf("Source"))),
+                classWithNested(
+                    name = "Outer",
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                    ).asInner().withCombineFrom(classNameOf("Source")),
+                ),
                 source,
             ),
         "privateConstructorTarget" to
-            combineFrom(clazz("Target", Prop("name"), Prop("extra", INT), constructorVisibility = PRIVATE), source),
+            combineFrom(
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        constructorVisibility = PRIVATE,
+                    ),
+                source,
+            ),
     )
 }

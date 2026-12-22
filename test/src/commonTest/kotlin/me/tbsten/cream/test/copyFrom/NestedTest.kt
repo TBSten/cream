@@ -6,10 +6,18 @@ import io.kotest.matchers.shouldBe
 class NestedTest :
     FreeSpec({
         "nestedClasses" {
-            val parent = ParentClass("parent", 100)
+            val parent =
+                ParentClass(
+                    name = "parent",
+                    value = 100,
+                )
             val source = NestedSource(parent)
             val target: NestedTarget = source.copyToNestedTarget(newProperty = "new")
 
-            target shouldBe NestedTarget(parent, "new")
+            target shouldBe
+                NestedTarget(
+                    parent = parent,
+                    newProperty = "new",
+                )
         }
     })

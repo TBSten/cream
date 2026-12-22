@@ -11,5 +11,23 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 internal fun matchingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "typeIncompatible" to
-            copyMapping(mappingHolder(), dataClass("Source", Prop("value", STRING)), dataClass("Target", Prop("value", INT))),
+            copyMapping(
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "value",
+                            type = STRING,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "value",
+                            type = INT,
+                        ),
+                    ),
+            ),
     )

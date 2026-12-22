@@ -12,39 +12,103 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "excludeSharedProp" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared"), Prop("sourceOnly", INT)),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 excludes = listOf("shared"),
             ),
         "excludeMappedProperty" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
                 properties = listOf("sourceName" to "targetName"),
                 excludes = listOf("targetName"),
             ),
         "excludeUnmatchedName" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared")),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 excludes = listOf("missing"),
             ),
         "excludeSharedPropWithCanReverse" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared"), Prop("sourceOnly", INT)),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 canReverse = true,
                 excludes = listOf("shared"),
             ),
         "excludeMappedPropertyWithCanReverse" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
                 canReverse = true,
                 properties = listOf("sourceName" to "targetName"),
                 excludes = listOf("targetName"),
@@ -53,9 +117,21 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
         // the user wrote it, even though the reverse pass evaluates a Map-translated spelling.
         "excludeUnmatchedNameWithCanReverse" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared")),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 canReverse = true,
                 excludes = listOf("missing"),
             ),

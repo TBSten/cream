@@ -22,21 +22,56 @@ private fun noEffectParent(): TypeSpec =
         .addModifiers(SEALED)
         .addProperty(
             PropertySpec
-                .builder("tag", STRING)
-                .addAnnotation(EXCLUDE)
-                .getter(FunSpec.getterBuilder().addStatement("return %S", "tag").build())
-                .build(),
-        ).addType(childClass("Child", classNameOf("Source"), extras = listOf(Prop("name"))))
-        .build()
+                .builder(
+                    "tag",
+                    STRING,
+                ).addAnnotation(EXCLUDE)
+                .getter(
+                    FunSpec
+                        .getterBuilder()
+                        .addStatement(
+                            "return %S",
+                            "tag",
+                        ).build(),
+                ).build(),
+        ).addType(
+            childClass(
+                name = "Child",
+                parent = classNameOf("Source"),
+                extras = listOf(Prop("name")),
+            ),
+        ).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "excludedAbstractProperty" to
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
-                    children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name"), Prop("count", INT)))),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop("name"),
+                            Prop(
+                                name = "count",
+                                type = INT,
+                                paramAnnotation = EXCLUDE,
+                            ),
+                        ),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                overrides =
+                                    listOf(
+                                        Prop("name"),
+                                        Prop(
+                                            name = "count",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                        ),
                 ),
             ),
         "excludeNoEffect" to copyToChildren(noEffectParent()),

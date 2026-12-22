@@ -19,7 +19,13 @@ private fun parentOptionalAnnotation(propertyName: String? = null): AnnotationSp
     AnnotationSpec
         .builder(ParentOptional::class)
         .apply {
-            if (propertyName != null) addMember("%L = %S", ParentOptional::propertyName.name, propertyName)
+            if (propertyName != null) {
+                addMember(
+                    "%L = %S",
+                    ParentOptional::propertyName.name,
+                    propertyName,
+                )
+            }
         }.build()
 
 /**
@@ -39,12 +45,20 @@ private fun intermediateOwnPropertyScenario(): SnapshotScenario {
                     .constructorBuilder()
                     .addParameter(
                         ParameterSpec
-                            .builder("session", STRING)
-                            .addAnnotation(parentOptionalAnnotation())
+                            .builder(
+                                "session",
+                                STRING,
+                            ).addAnnotation(parentOptionalAnnotation())
                             .build(),
                     ).build(),
-            ).addProperty(PropertySpec.builder("session", STRING).initializer("session").build())
-            .build()
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "session",
+                        STRING,
+                    ).initializer("session")
+                    .build(),
+            ).build()
     val leaf =
         TypeSpec
             .classBuilder("Leaf")
@@ -53,13 +67,33 @@ private fun intermediateOwnPropertyScenario(): SnapshotScenario {
             .primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter("session", STRING)
-                    .addParameter("extra", INT)
+                    .addParameter(
+                        "session",
+                        STRING,
+                    ).addParameter(
+                        "extra",
+                        INT,
+                    ).build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "extra",
+                        INT,
+                    ).initializer("extra")
                     .build(),
-            ).addProperty(PropertySpec.builder("extra", INT).initializer("extra").build())
-            .build()
+            ).build()
     return childOptionals(
-        sealedInterfaceParent("Source", children = listOf(objectChild("Other", classNameOf("Source")))),
+        sealedParent =
+            sealedInterfaceParent(
+                name = "Source",
+                children =
+                    listOf(
+                        objectChild(
+                            name = "Other",
+                            parent = classNameOf("Source"),
+                        ),
+                    ),
+            ),
         middle,
         leaf,
     )
@@ -70,34 +104,56 @@ internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
         "parentOptionalRenameRespected" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data", paramAnnotation = parentOptionalAnnotation(propertyName = "dataOrNull"))),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "data",
+                                            paramAnnotation = parentOptionalAnnotation(propertyName = "dataOrNull"),
+                                        ),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "ownershipSplitAcrossAncestors" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Root",
+                    name = "Root",
                     children =
                         listOf(
                             nestedSealed(
-                                "Middle",
-                                classNameOf("Root"),
+                                name = "Middle",
+                                parent = classNameOf("Root"),
                                 childClass(
-                                    "Leaf",
-                                    classNameOf("Root", "Middle"),
-                                    props = listOf(Prop("data", paramAnnotation = parentOptionalAnnotation())),
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Root",
+                                            "Middle",
+                                        ),
+                                    props =
+                                        listOf(
+                                            Prop(
+                                                name = "data",
+                                                paramAnnotation = parentOptionalAnnotation(),
+                                            ),
+                                        ),
                                 ),
                             ),
-                            objectChild("Other", classNameOf("Root")),
+                            objectChild(
+                                name = "Other",
+                                parent = classNameOf("Root"),
+                            ),
                         ),
                 ),
             ),
@@ -106,19 +162,26 @@ internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
         "overrideRenameOnParentVisibleProperty" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("data")),
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 overrides =
                                     listOf(
-                                        Prop("data", paramAnnotation = parentOptionalAnnotation(propertyName = "dataOrNull")),
+                                        Prop(
+                                            name = "data",
+                                            paramAnnotation = parentOptionalAnnotation(propertyName = "dataOrNull"),
+                                        ),
                                     ),
                             ),
-                            childClass("Failure", classNameOf("Source"), overrides = listOf(Prop("data"))),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("data")),
+                            ),
                         ),
                 ),
             ),

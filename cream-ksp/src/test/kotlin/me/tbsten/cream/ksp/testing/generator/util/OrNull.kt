@@ -15,9 +15,19 @@ internal fun <Value> Generator<Value>.orNull(nullProbability: Double = 0.1): Gen
     return object : Generator<Value?> {
         override fun representativeValues(): Sequence<GeneratorValue<Value?>> =
             sequence {
-                yield(GeneratorValue<Value?>(label = "null", value = null))
+                yield(
+                    GeneratorValue<Value?>(
+                        label = "null",
+                        value = null,
+                    ),
+                )
                 source.representativeValues().forEach {
-                    yield(GeneratorValue<Value?>(it.label, it.value))
+                    yield(
+                        GeneratorValue<Value?>(
+                            label = it.label,
+                            value = it.value,
+                        ),
+                    )
                 }
             }
 

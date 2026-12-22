@@ -30,7 +30,10 @@ import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
  * skips the accessor while sibling accessors of the same parent still generate). A property whose
  * type is already nullable keeps its type as-is — the `?` is never doubled.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendParentOptionalAccessor(
     spec: ParentOptionalAccessorSpec,
     omitPackages: List<String>,
@@ -42,7 +45,10 @@ internal fun Appendable.appendParentOptionalAccessor(
     val visibilityModifier = orderedSpec.validatedVisibilityModifierOrNull() ?: return
     val accessorTypeText = if (orderedSpec.isPropertyTypeNullable) propertyTypeText else "$propertyTypeText?"
 
-    appendParentOptionalKDoc(orderedSpec, accessorTypeText)
+    appendParentOptionalKDoc(
+        spec = orderedSpec,
+        accessorTypeText = accessorTypeText,
+    )
 
     // The generated getter references each merged child class and property; when any of them is
     // @Deprecated, the annotation is propagated so accessor *callers* keep seeing the deprecation
@@ -62,18 +68,37 @@ internal fun Appendable.appendParentOptionalAccessor(
     }
     append(visibilityModifier)
     append(" val ")
-    append(renderTypeParameterList(orderedSpec.parent.typeParameters, omitPackages))
+    append(
+        renderTypeParameterList(
+            typeParameters = orderedSpec.parent.typeParameters,
+            omitPackages = omitPackages,
+        ),
+    )
     if (orderedSpec.parent.typeParameters.isNotEmpty()) append(" ")
-    append(renderSealedReceiverType(orderedSpec.parent, omitPackages))
+    append(
+        renderSealedReceiverType(
+            sealedClass = orderedSpec.parent,
+            omitPackages = omitPackages,
+        ),
+    )
     append(".")
     append(orderedSpec.accessorName.escapeKotlinIdentifier())
     append(": ")
     append(accessorTypeText)
-    append(renderWhereClause(orderedSpec.parent.typeParameters, omitPackages))
+    append(
+        renderWhereClause(
+            typeParameters = orderedSpec.parent.typeParameters,
+            omitPackages = omitPackages,
+        ),
+    )
     appendLine()
     appendLine("    get() = when (this) {")
     orderedSpec.entries.forEach { entry ->
-        val branchType = renderWhenBranchType(entry.child, orderedSpec.parent)
+        val branchType =
+            renderWhenBranchType(
+                leaf = entry.child,
+                sealedClass = orderedSpec.parent,
+            )
         val propertyName =
             entry.property.simpleName
                 .asString()
@@ -115,11 +140,12 @@ private fun Appendable.appendParentOptionalKDoc(
         },
         autoExamples = {
             appendExample(
-                "Example",
-                """
-                val state: $parentName = /* one of the subtypes */
-                val $escapedAccessorName: $accessorTypeText = state.$escapedAccessorName
-                """.trimIndent(),
+                title = "Example",
+                content =
+                    """
+                    val state: $parentName = /* one of the subtypes */
+                    val $escapedAccessorName: $accessorTypeText = state.$escapedAccessorName
+                    """.trimIndent(),
             )
         },
     )

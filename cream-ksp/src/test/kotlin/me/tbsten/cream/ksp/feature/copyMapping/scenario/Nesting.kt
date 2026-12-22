@@ -10,25 +10,72 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun nestingScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
-    val target = dataClass("Target", Prop("name"), Prop("extra", INT))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
+    val target =
+        dataClass(
+            name = "Target",
+            Prop("name"),
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        )
     return Generator.snapshotScenarios(
         "sourceNestedInOuter" to
             SnapshotScenario(
-                mappingHolder().withCopyMapping(classNameOf("Outer", "Source"), classNameOf("Target")),
-                classWithNested("Outer", source),
+                mappingHolder().withCopyMapping(
+                    source =
+                        classNameOf(
+                            "Outer",
+                            "Source",
+                        ),
+                    target = classNameOf("Target"),
+                ),
+                classWithNested(
+                    name = "Outer",
+                    source,
+                ),
                 target,
             ),
         "targetNestedInOuter" to
             SnapshotScenario(
-                mappingHolder().withCopyMapping(classNameOf("Source"), classNameOf("Outer", "Target")),
+                mappingHolder().withCopyMapping(
+                    source = classNameOf("Source"),
+                    target =
+                        classNameOf(
+                            "Outer",
+                            "Target",
+                        ),
+                ),
                 source,
-                classWithNested("Outer", target),
+                classWithNested(
+                    name = "Outer",
+                    target,
+                ),
             ),
         "bothNestedInSameOuter" to
             SnapshotScenario(
-                mappingHolder().withCopyMapping(classNameOf("Outer", "Source"), classNameOf("Outer", "Target")),
-                classWithNested("Outer", source, target),
+                mappingHolder().withCopyMapping(
+                    source =
+                        classNameOf(
+                            "Outer",
+                            "Source",
+                        ),
+                    target =
+                        classNameOf(
+                            "Outer",
+                            "Target",
+                        ),
+                ),
+                classWithNested(
+                    name = "Outer",
+                    source,
+                    target,
+                ),
             ),
     )
 }

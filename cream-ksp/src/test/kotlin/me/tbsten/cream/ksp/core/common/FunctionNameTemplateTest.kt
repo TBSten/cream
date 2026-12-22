@@ -28,13 +28,26 @@ private fun classInfo(
     }
 
 // target = com.example.UiState.Success (a nested class), matching the design's worked example.
-private val source = classInfo("com.example", "Source")
-private val target = classInfo("com.example", "UiState.Success")
+private val source =
+    classInfo(
+        packageName = "com.example",
+        underPackageName = "Source",
+    )
+private val target =
+    classInfo(
+        packageName = "com.example",
+        underPackageName = "UiState.Success",
+    )
 
 private fun resolve(
     template: String,
     options: CreamOptions = CreamOptions.default,
-) = resolveFunNameTemplate(template, source, target, options)
+) = resolveFunNameTemplate(
+    template = template,
+    source = source,
+    target = target,
+    options = options,
+)
 
 internal class FunctionNameTemplateTest :
     FreeSpec({
@@ -84,10 +97,19 @@ internal class FunctionNameTemplateTest :
                     autoValueClassMapping = CreamOptions.default.autoValueClassMapping,
                 )
             // fixed rendering, unaffected by options
-            resolve(CopyTargetUnderPackage, nonDefault) shouldBe "UiStateSuccess"
-            resolve(copy_target_under_package, nonDefault) shouldBe "uistate_success"
+            resolve(
+                template = CopyTargetUnderPackage,
+                options = nonDefault,
+            ) shouldBe "UiStateSuccess"
+            resolve(
+                template = copy_target_under_package,
+                options = nonDefault,
+            ) shouldBe "uistate_success"
             // the derived default does follow the options
-            resolve(DefaultCopyFunctionName, nonDefault) shouldBe "copyTo_Success"
+            resolve(
+                template = DefaultCopyFunctionName,
+                options = nonDefault,
+            ) shouldBe "copyTo_Success"
         }
 
         "containsAnyCopyFunNameToken detects tokens" {

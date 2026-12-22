@@ -29,7 +29,10 @@ internal fun KSPLogger.reportCreamError(
 ) {
     // CreamException always builds a non-null message; orEmpty() keeps the call non-null without
     // an unsafe assertion.
-    error(exception.message.orEmpty(), ksNode)
+    error(
+        exception.message.orEmpty(),
+        ksNode,
+    )
 }
 
 /**
@@ -44,11 +47,12 @@ internal fun KSAnnotated.asDeclarationOrReport(annotationSimpleName: String): KS
     this as? KSDeclaration
         ?: run {
             logger.reportCreamError(
-                InvalidCreamUsageException(
-                    message = "@$annotationSimpleName must be applied to a class, interface, or typealias.",
-                    solution = "Please apply @$annotationSimpleName to `class`, `interface`, or `typealias`",
-                ),
-                this,
+                exception =
+                    InvalidCreamUsageException(
+                        message = "@$annotationSimpleName must be applied to a class, interface, or typealias.",
+                        solution = "Please apply @$annotationSimpleName to `class`, `interface`, or `typealias`",
+                    ),
+                ksNode = this,
             )
             null
         }
@@ -65,11 +69,12 @@ internal fun KSAnnotated.asClassDeclarationOrReport(annotationSimpleName: String
     this as? KSClassDeclaration
         ?: run {
             logger.reportCreamError(
-                InvalidCreamUsageException(
-                    message = "@$annotationSimpleName must be applied to a class.",
-                    solution = "Please apply @$annotationSimpleName to a `class` or `object`",
-                ),
-                this,
+                exception =
+                    InvalidCreamUsageException(
+                        message = "@$annotationSimpleName must be applied to a class.",
+                        solution = "Please apply @$annotationSimpleName to a `class` or `object`",
+                    ),
+                ksNode = this,
             )
             null
         }

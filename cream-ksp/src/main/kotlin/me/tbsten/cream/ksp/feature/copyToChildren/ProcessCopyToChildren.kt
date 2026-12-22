@@ -29,7 +29,10 @@ private val annotationName = CopyToChildren::class.simpleName!!
 
 context(processContext: ProcessContext)
 internal fun processCopyToChildren(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (copyToChildrenTargets, invalidCopyToChildrenTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -125,17 +128,18 @@ internal fun processCopyToChildren(): List<KSAnnotated> =
 
 private fun KSPLogger.reportCopyToChildrenNotADeclaration(annotated: KSAnnotated) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName annotation must be applied to a sealed class/interface." +
-                    if (annotated is KSDeclaration) {
-                        annotated.simpleName.asString() + " is not sealed class/interface"
-                    } else {
-                        ""
-                    },
-            solution = (annotated as? KSDeclaration)?.let { "Make ${it.fullName} a sealed class/interface." },
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName annotation must be applied to a sealed class/interface." +
+                        if (annotated is KSDeclaration) {
+                            annotated.simpleName.asString() + " is not sealed class/interface"
+                        } else {
+                            ""
+                        },
+                solution = (annotated as? KSDeclaration)?.let { "Make ${it.fullName} a sealed class/interface." },
+            ),
+        ksNode = annotated,
     )
 }
 
@@ -144,12 +148,13 @@ private fun KSPLogger.reportCopyToChildrenNotSealed(annotated: KSClassDeclaratio
     // (e.g. local/anonymous declarations) and would mask this InvalidCreamUsageException.
     val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName annotation must be applied to a sealed class/interface, " +
-                    "but $displayName is not sealed (classKind: ${annotated.classKind}).",
-            solution = "Make $displayName a sealed class/interface.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName annotation must be applied to a sealed class/interface, " +
+                        "but $displayName is not sealed (classKind: ${annotated.classKind}).",
+                solution = "Make $displayName a sealed class/interface.",
+            ),
+        ksNode = annotated,
     )
 }

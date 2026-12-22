@@ -13,42 +13,116 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val partnerSource = dataClass("SourceB", Prop("extra", INT))
+private val partnerSource =
+    dataClass(
+        name = "SourceB",
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalTargetClass" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("name")), partnerSource),
-                clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(INTERNAL, DATA)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers =
+                            listOf(
+                                INTERNAL,
+                                DATA,
+                            ),
+                    ),
             ),
         "propertyVisibilities" to
             combineMapping(
-                mappingHolder(),
-                listOf(
-                    dataClass(
-                        "SourceA",
-                        Prop("publicProp"),
-                        Prop("internalProp", INT, visibility = INTERNAL),
-                        Prop("privateProp", BOOLEAN, visibility = PRIVATE),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("publicProp"),
+                            Prop(
+                                name = "internalProp",
+                                type = INT,
+                                visibility = INTERNAL,
+                            ),
+                            Prop(
+                                name = "privateProp",
+                                type = BOOLEAN,
+                                visibility = PRIVATE,
+                            ),
+                        ),
+                        partnerSource,
                     ),
-                    partnerSource,
-                ),
-                dataClass("Target", Prop("publicProp"), Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("publicProp"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "visibilityOverridePublic" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("name")), partnerSource),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.PUBLIC,
             ),
         "visibilityOverrideInternal" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("name")), partnerSource),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
             ),
     )

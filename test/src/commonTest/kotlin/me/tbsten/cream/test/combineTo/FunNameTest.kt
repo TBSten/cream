@@ -6,6 +6,10 @@ import io.kotest.matchers.shouldBe
 class FunNameTest :
     FreeSpec({
         "token override renames the combineTo function" {
-            FunNameSrc("x").toFunNameDst(extra = 1) shouldBe FunNameDst("x", 1)
+            FunNameSrc("x").toFunNameDst(extra = 1) shouldBe
+                FunNameDst(
+                    "x",
+                    1,
+                )
         }
     })

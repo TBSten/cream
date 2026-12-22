@@ -27,57 +27,153 @@ private fun varargTarget(
         .primaryConstructor(
             FunSpec
                 .constructorBuilder()
-                .addParameter("name", STRING)
-                .addParameter(ParameterSpec.builder(varargName, elementType, VARARG).build())
-                .apply { extra?.let { addParameter(it) } }
+                .addParameter(
+                    "name",
+                    STRING,
+                ).addParameter(
+                    ParameterSpec
+                        .builder(
+                            varargName,
+                            elementType,
+                            VARARG,
+                        ).build(),
+                ).apply { extra?.let { addParameter(it) } }
                 .build(),
-        ).addProperty(PropertySpec.builder("name", STRING).initializer("name").build())
-        .build()
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    "name",
+                    STRING,
+                ).initializer("name")
+                .build(),
+        ).build()
 
 internal fun constructorScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "multipleConstructors" to
             copyTo(
-                dataClass("Source", Prop("name")),
-                dataClass(
-                    "Target",
-                    Prop("name"),
-                    Prop("extra", INT),
-                    secondaryConstructors =
-                        listOf(
-                            FunSpec
-                                .constructorBuilder()
-                                .addParameter("name", STRING)
-                                .callThisConstructor("name", "0")
-                                .build(),
-                            FunSpec.constructorBuilder().callThisConstructor("\"\"", "0").build(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
                         ),
-                ),
+                        secondaryConstructors =
+                            listOf(
+                                FunSpec
+                                    .constructorBuilder()
+                                    .addParameter(
+                                        "name",
+                                        STRING,
+                                    ).callThisConstructor(
+                                        "name",
+                                        "0",
+                                    ).build(),
+                                FunSpec
+                                    .constructorBuilder()
+                                    .callThisConstructor(
+                                        "\"\"",
+                                        "0",
+                                    ).build(),
+                            ),
+                    ),
             ),
-        "varargParameter" to copyTo(dataClass("Source", Prop("name")), varargTarget()),
+        "varargParameter" to
+            copyTo(
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target = varargTarget(),
+            ),
         "varargMatchedPrimitiveArray" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("values", ClassName("kotlin", "IntArray"))),
-                varargTarget(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "values",
+                            type =
+                                ClassName(
+                                    "kotlin",
+                                    "IntArray",
+                                ),
+                        ),
+                    ),
+                target = varargTarget(),
             ),
         "varargMatchedObjectArray" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("tags", ARRAY.parameterizedBy(STRING))),
-                varargTarget("tags", STRING),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "tags",
+                            type = ARRAY.parameterizedBy(STRING),
+                        ),
+                    ),
+                target =
+                    varargTarget(
+                        varargName = "tags",
+                        elementType = STRING,
+                    ),
             ),
         "varargNullableArrayRequired" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("values", ClassName("kotlin", "IntArray").copy(nullable = true))),
-                varargTarget(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "values",
+                            type =
+                                ClassName(
+                                    "kotlin",
+                                    "IntArray",
+                                ).copy(nullable = true),
+                        ),
+                    ),
+                target = varargTarget(),
             ),
         "varargInMiddle" to
             copyTo(
-                dataClass(
-                    "Source",
-                    Prop("name"),
-                    Prop("values", ClassName("kotlin", "IntArray")),
-                    Prop("extra", INT),
-                ),
-                varargTarget("values", INT, ParameterSpec.builder("extra", INT).build()),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "values",
+                            type =
+                                ClassName(
+                                    "kotlin",
+                                    "IntArray",
+                                ),
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    varargTarget(
+                        varargName = "values",
+                        elementType = INT,
+                        extra =
+                            ParameterSpec
+                                .builder(
+                                    "extra",
+                                    INT,
+                                ).build(),
+                    ),
             ),
     )

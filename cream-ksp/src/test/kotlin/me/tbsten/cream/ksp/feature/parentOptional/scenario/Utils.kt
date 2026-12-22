@@ -36,10 +36,35 @@ internal fun parentOptional(
             require(propertyName == null || propertyNameCode == null) {
                 "Pass either propertyName or propertyNameCode, not both."
             }
-            if (propertyName != null) addMember("%L = %S", ParentOptional::propertyName.name, propertyName)
-            if (propertyNameCode != null) addMember("%L = %L", ParentOptional::propertyName.name, propertyNameCode)
-            if (visibility != null) addMember("%L = %T.%L", ParentOptional::visibility.name, CopyVisibility::class, visibility.name)
-            if (kdoc != null) addMember("%L = %L", ParentOptional::kdoc.name, kdoc)
+            if (propertyName != null) {
+                addMember(
+                    "%L = %S",
+                    ParentOptional::propertyName.name,
+                    propertyName,
+                )
+            }
+            if (propertyNameCode != null) {
+                addMember(
+                    "%L = %L",
+                    ParentOptional::propertyName.name,
+                    propertyNameCode,
+                )
+            }
+            if (visibility != null) {
+                addMember(
+                    "%L = %T.%L",
+                    ParentOptional::visibility.name,
+                    CopyVisibility::class,
+                    visibility.name,
+                )
+            }
+            if (kdoc != null) {
+                addMember(
+                    "%L = %L",
+                    ParentOptional::kdoc.name,
+                    kdoc,
+                )
+            }
         }.build()
 
 /** `@ParentOptional` 付き primary-constructor `val` の [Prop]。 */
@@ -50,13 +75,27 @@ internal fun parentOptionalProp(
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
     propertyNameCode: CodeBlock? = null,
-): Prop = Prop(name, type, paramAnnotation = parentOptional(propertyName, visibility, kdoc, propertyNameCode))
+): Prop =
+    Prop(
+        name = name,
+        type = type,
+        paramAnnotation =
+            parentOptional(
+                propertyName = propertyName,
+                visibility = visibility,
+                kdoc = kdoc,
+                propertyNameCode = propertyNameCode,
+            ),
+    )
 
 /** `propertyName = DefaultAccessorPropertyName + "<[suffix]>"` を描画する式。 */
 internal fun defaultAccessorPropertyNamePlus(suffix: String): CodeBlock =
     CodeBlock.of(
         "%M + %S",
-        MemberName("me.tbsten.cream", "DefaultAccessorPropertyName"),
+        MemberName(
+            "me.tbsten.cream",
+            "DefaultAccessorPropertyName",
+        ),
         suffix,
     )
 
@@ -84,7 +123,12 @@ internal fun childClass(
     val constructor = FunSpec.constructorBuilder()
     props.forEach { p ->
         constructor.addParameter(
-            ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+            ParameterSpec
+                .builder(
+                    p.name,
+                    p.type,
+                ).apply { p.paramAnnotation?.let { addAnnotation(it) } }
+                .build(),
         )
     }
     return TypeSpec
@@ -97,8 +141,10 @@ internal fun childClass(
             props.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply { p.visibility?.let { addModifiers(it) } }
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply { p.visibility?.let { addModifiers(it) } }
                         .initializer(p.name)
                         .build(),
                 )

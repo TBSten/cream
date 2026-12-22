@@ -6,9 +6,18 @@ import io.kotest.matchers.shouldBe
 class VisibilityTest :
     FreeSpec({
         "visibilityProperties" {
-            val source = VisibilitySource("public", 42, true)
+            val source =
+                VisibilitySource(
+                    publicProp = "public",
+                    internalProp = 42,
+                    privateProp = true,
+                )
             val target: VisibilityTarget = source.copyToVisibilityTarget(newProperty = "new")
 
-            target shouldBe VisibilityTarget("public", "new")
+            target shouldBe
+                VisibilityTarget(
+                    publicProp = "public",
+                    newProperty = "new",
+                )
         }
     })

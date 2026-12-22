@@ -43,7 +43,10 @@ private class ParentAccessorGroup(
 
 context(processContext: ProcessContext)
 internal fun processParentOptional(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (annotatedSymbols, invalidSymbols) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -72,7 +75,11 @@ internal fun processParentOptional(): List<KSAnnotated> =
             // Read the raw KSAnnotation (not a getAnnotationsByType proxy): see the
             // GenerateSourceAnnotation docs for why KSP2's typed proxy is avoided.
             val annotation = property.parentOptionalAnnotationOrNull() ?: return@forEach
-            val generateSourceAnnotation = ParentOptionalSourceAnnotation(annotation, property)
+            val generateSourceAnnotation =
+                ParentOptionalSourceAnnotation(
+                    annotation = annotation,
+                    annotatedDeclaration = property,
+                )
 
             if (property.isExtensionProperty()) {
                 reportParentOptionalExtensionProperty(property)
@@ -93,7 +100,10 @@ internal fun processParentOptional(): List<KSAnnotated> =
 
             val inaccessibleClass = child.firstInaccessibleClassOrNull()
             if (inaccessibleClass != null) {
-                processContext.logger.reportParentOptionalInaccessibleChild(property, inaccessibleClass)
+                processContext.logger.reportParentOptionalInaccessibleChild(
+                    property = property,
+                    inaccessibleClass = inaccessibleClass,
+                )
                 return@forEach
             }
 
@@ -128,7 +138,11 @@ internal fun processParentOptional(): List<KSAnnotated> =
                 ).mapNotNull { it.containingFile }
                     .distinct()
             processContext.codeGenerator.createNewKotlinFile(
-                dependencies = Dependencies(aggregating = true, *sourceFiles.toTypedArray()),
+                dependencies =
+                    Dependencies(
+                        aggregating = true,
+                        *sourceFiles.toTypedArray(),
+                    ),
                 packageName = parent.packageName,
                 fileName = "ParentOptional__${parent.underPackageName}",
             ) { appender ->
@@ -174,24 +188,26 @@ private fun KSAnnotated.asAnnotatedPropertyOrNull(): KSPropertyDeclaration? =
 
 private fun KSPLogger.reportParentOptionalNotAProperty(annotated: KSAnnotated) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName must be applied to a property of a class in a sealed hierarchy.",
-            solution = "Apply @$annotationName to a `val` / `var` declared by a sealed type's subclass.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName must be applied to a property of a class in a sealed hierarchy.",
+                solution = "Apply @$annotationName to a `val` / `var` declared by a sealed type's subclass.",
+            ),
+        ksNode = annotated,
     )
 }
 
 private fun KSPLogger.reportParentOptionalInaccessibleProperty(property: KSPropertyDeclaration) {
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName property $displayName must be public or internal: the generated " +
-                    "top-level accessor cannot read a ${property.getVisibility().name.lowercase()} property.",
-            solution = "Make $displayName public or internal, or remove @$annotationName from it.",
-        ),
-        property,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName property $displayName must be public or internal: the generated " +
+                        "top-level accessor cannot read a ${property.getVisibility().name.lowercase()} property.",
+                solution = "Make $displayName public or internal, or remove @$annotationName from it.",
+            ),
+        ksNode = property,
     )
 }
 
@@ -202,28 +218,30 @@ private fun KSPLogger.reportParentOptionalInaccessibleChild(
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     val className = inaccessibleClass.qualifiedName?.asString() ?: inaccessibleClass.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName property $displayName is declared by a class the generated " +
-                    "accessor cannot reference: $className is " +
-                    "${inaccessibleClass.getVisibility().name.lowercase()}, so the generated " +
-                    "`is` check would not compile.",
-            solution = "Make $className public or internal, or remove @$annotationName from $displayName.",
-        ),
-        property,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName property $displayName is declared by a class the generated " +
+                        "accessor cannot reference: $className is " +
+                        "${inaccessibleClass.getVisibility().name.lowercase()}, so the generated " +
+                        "`is` check would not compile.",
+                solution = "Make $className public or internal, or remove @$annotationName from $displayName.",
+            ),
+        ksNode = property,
     )
 }
 
 private fun KSPLogger.reportParentOptionalNoSealedParent(property: KSPropertyDeclaration) {
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName property $displayName has no sealed parent type: its enclosing class " +
-                    "does not (transitively) implement any sealed class/interface, so there is no " +
-                    "receiver to generate the accessor on.",
-            solution = "Make the enclosing class part of a sealed hierarchy, or remove @$annotationName.",
-        ),
-        property,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName property $displayName has no sealed parent type: its enclosing class " +
+                        "does not (transitively) implement any sealed class/interface, so there is no " +
+                        "receiver to generate the accessor on.",
+                solution = "Make the enclosing class part of a sealed hierarchy, or remove @$annotationName.",
+            ),
+        ksNode = property,
     )
 }

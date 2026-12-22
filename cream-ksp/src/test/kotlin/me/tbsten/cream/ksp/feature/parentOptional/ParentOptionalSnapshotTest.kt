@@ -40,29 +40,33 @@ internal class ParentOptionalSnapshotTest :
     FreeSpec({
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sealedParentKind" case sealedParentKindScenarios()
-                        "hierarchyShape" case hierarchyShapeScenarios()
-                        "merge" case mergeScenarios()
-                        "propertyName" case propertyNameScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "generics" case genericsScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "deprecated" case deprecatedScenarios()
-                    }
-                },
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sealedParentKind" case sealedParentKindScenarios()
+                            "hierarchyShape" case hierarchyShapeScenarios()
+                            "merge" case mergeScenarios()
+                            "propertyName" case propertyNameScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "generics" case genericsScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "deprecated" case deprecatedScenarios()
+                        }
+                    },
                 // The accessors are properties, not functions, so the project naming options —
                 // which compose function names — never reach them.
-                Generator.validCreamOptions(namingOptionsApply = false),
+                b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .forEach { (testCaseName, value) ->
                     val (scenario, creamOptions) = value
 
                     testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

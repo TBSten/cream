@@ -24,7 +24,10 @@ private val annotationName = CopyFrom::class.simpleName!!
 
 context(processContext: ProcessContext)
 internal fun processCopyFrom(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (copyFromTargets, invalidCopyFromTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -45,7 +48,11 @@ internal fun processCopyFrom(): List<KSAnnotated> =
             // CopyFrom.sources: List<KClass<*>>. If any source cannot be resolved to a class, an error
             // has been reported and we skip this target so no partial file is emitted.
             val sourceClasses =
-                copyFromAnnotations.resolveClassListOrReport("sources", annotationName, targetDeclaration) ?: return@forEach
+                copyFromAnnotations.resolveClassListOrReport(
+                    argumentName = "sources",
+                    annotationSimpleName = annotationName,
+                    anchorDeclaration = targetDeclaration,
+                ) ?: return@forEach
 
             val generateSourceAnnotation =
                 run {
@@ -64,7 +71,11 @@ internal fun processCopyFrom(): List<KSAnnotated> =
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, targetDeclaration.containingFile!!),
+                    dependencies =
+                        Dependencies(
+                            aggregating = true,
+                            targetDeclaration.containingFile!!,
+                        ),
                     packageName = targetClass.packageName,
                     fileName = "CopyFrom__${targetClass.underPackageName}",
                 ) {

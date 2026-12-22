@@ -28,6 +28,10 @@ sealed interface ViaState {
         fun cloneWith(
             sessionId: String,
             @SealedCopy.Map("attempt") newAttempt: Int,
-        ): Error = Error(sessionId = sessionId, attempt = newAttempt)
+        ): Error =
+            Error(
+                sessionId = sessionId,
+                attempt = newAttempt,
+            )
     }
 }

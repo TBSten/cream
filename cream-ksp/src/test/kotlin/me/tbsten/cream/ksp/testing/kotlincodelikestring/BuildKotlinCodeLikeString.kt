@@ -8,5 +8,11 @@ fun buildKotlinCodeLikeString(
     transform: Transform = Transform { null },
 ): String =
     transform(value)
-        ?: transformBuiltIns(value, indent, className, fallback, transform)
+        ?: transformBuiltIns(
+            value = value,
+            indent = indent,
+            className = className,
+            fallback = fallback,
+            transform = transform,
+        )
         ?: fallback(value)

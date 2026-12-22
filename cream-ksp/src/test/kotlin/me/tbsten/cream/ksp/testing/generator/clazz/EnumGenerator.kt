@@ -9,7 +9,11 @@ import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
 
-private val ENUM_CONSTANTS = listOf("A", "B")
+private val ENUM_CONSTANTS =
+    listOf(
+        "A",
+        "B",
+    )
 
 /**
  * A generator of enum declarations as a built [TypeSpec] (mirrors [TypeSpec.enumBuilder]) with a
@@ -22,17 +26,29 @@ internal fun Generator.Companion.enumSpec(
     properties: Generator<List<PropertySpec>> = Generator.constant(emptyList()),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> =
-    combine(name, constructors, properties, functions.combineToList()) { enumName, ctors, props, funs ->
+    combine(
+        a = name,
+        b = constructors,
+        properties,
+        functions.combineToList(),
+    ) { enumName, ctors, props, funs ->
         TypeSpec
             .enumBuilder(enumName)
-            .withMembers(ctors, props, funs, secondaryConstructorModifiers = listOf(KModifier.PRIVATE))
-            .also { builder ->
+            .withMembers(
+                constructors = ctors,
+                bodyProperties = props,
+                functions = funs,
+                secondaryConstructorModifiers = listOf(KModifier.PRIVATE),
+            ).also { builder ->
                 val primaryParamCount = ctors.firstOrNull()?.parameters?.size ?: 0
                 ENUM_CONSTANTS.forEach { constant ->
                     if (primaryParamCount == 0) {
                         builder.addEnumConstant(constant)
                     } else {
-                        builder.addEnumConstant(constant, enumConstant(primaryParamCount))
+                        builder.addEnumConstant(
+                            constant,
+                            enumConstant(primaryParamCount),
+                        )
                     }
                 }
             }.build()

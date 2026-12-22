@@ -9,7 +9,11 @@ class GenericClassTest :
             val source =
                 GenericSourceWithTwoTypeArg(
                     a = "test",
-                    b = listOf("a", "b"),
+                    b =
+                        listOf(
+                            "a",
+                            "b",
+                        ),
                     d = 123,
                 )
 
@@ -27,13 +31,23 @@ class GenericClassTest :
 //            ),
                 source.copyToGenericTargetWithThreeTypeArg(
                     a = "aaa",
-                    b = listOf("bbb", "bbb", "bbb"),
+                    b =
+                        listOf(
+                            "bbb",
+                            "bbb",
+                            "bbb",
+                        ),
                     c = "c",
                     d = 456,
                 ) to
                     GenericTargetWithThreeTypeArg(
                         a = "aaa",
-                        b = listOf("bbb", "bbb", "bbb"),
+                        b =
+                            listOf(
+                                "bbb",
+                                "bbb",
+                                "bbb",
+                            ),
                         c = "c",
                         d = 456,
                     ),
@@ -46,7 +60,11 @@ class GenericClassTest :
             val source =
                 GenericSourceWithThreeTypeArg(
                     a = "test",
-                    b = listOf("a", "b"),
+                    b =
+                        listOf(
+                            "a",
+                            "b",
+                        ),
                     c = "c",
                 )
 
@@ -64,11 +82,21 @@ class GenericClassTest :
 //            ),
                 source.copyToGenericTargetWithTwoTypeArg(
                     a = "aaa",
-                    b = listOf("bbb", "bbb", "bbb"),
+                    b =
+                        listOf(
+                            "bbb",
+                            "bbb",
+                            "bbb",
+                        ),
                 ) to
                     GenericTargetWithTwoTypeArg(
                         a = "aaa",
-                        b = listOf("bbb", "bbb", "bbb"),
+                        b =
+                            listOf(
+                                "bbb",
+                                "bbb",
+                                "bbb",
+                            ),
                     ),
             ).forEach { (actual, expected) ->
                 actual shouldBe expected
@@ -79,7 +107,11 @@ class GenericClassTest :
             val source =
                 GenericSourceWithThreeTypeArg(
                     a = "test",
-                    b = listOf("a", "b"),
+                    b =
+                        listOf(
+                            "a",
+                            "b",
+                        ),
                     c = "c",
                 )
 

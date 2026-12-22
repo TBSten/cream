@@ -36,7 +36,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "no sealed parent type"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.noSealedParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -63,7 +67,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "must be public or internal"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.privateProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -90,7 +98,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "cannot reference"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.privateChildClass.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -115,7 +127,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedTypeMismatch.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -147,7 +163,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "already visible"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.parentAlreadyHasMember.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -174,7 +194,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "multiple properties of the same child"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.sameChildMergedIntoOneAccessor.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -198,7 +222,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "not pinned"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.typeParameterNotPinnedByParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -228,7 +256,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "extension property"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.extensionProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -254,7 +286,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedNullableVsNonNullable.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -283,7 +319,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedTypealiasVsExpandedType.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -312,7 +352,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "forced public"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.forcedPublicOnInternalParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -344,7 +388,11 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "expose the internal declaration"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.forcedPublicExposesInternalPropertyType.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -363,14 +411,22 @@ internal class ParentOptionalInvalidUsageTest :
                     data object Loading : MyState
                 }
                 """.trimIndent()
-            val result = compileWithCream(source, options = mapOf("cream.defaultVisibility" to "PUBLIC"))
+            val result =
+                compileWithCream(
+                    source,
+                    options = mapOf("cream.defaultVisibility" to "PUBLIC"),
+                )
 
             withClue(result.messages) {
                 result.exitCode shouldNotBe KotlinCompilation.ExitCode.OK
                 result.normalizedCompilerOutput() shouldContain "cream.defaultVisibility=PUBLIC"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.optionDefaultVisibilityPublicOnInternalParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

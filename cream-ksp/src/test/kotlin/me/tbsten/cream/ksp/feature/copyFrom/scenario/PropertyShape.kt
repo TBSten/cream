@@ -14,19 +14,77 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun samePropsScenario(vararg props: Prop): SnapshotScenario = copyFrom(dataClass("Target", *props), dataClass("Source", *props))
+private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
+    copyFrom(
+        target =
+            dataClass(
+                name = "Target",
+                *props,
+            ),
+        source =
+            dataClass(
+                name = "Source",
+                *props,
+            ),
+    )
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to copyFrom(clazz("Target"), clazz("Source")),
+        "zeroProps" to
+            copyFrom(
+                target = clazz("Target"),
+                source = clazz("Source"),
+            ),
         "stringProp" to samePropsScenario(Prop("name")),
-        "mixedPrimitives" to samePropsScenario(Prop("name"), Prop("age", INT), Prop("active", BOOLEAN), Prop("score", DOUBLE)),
-        "nullableProp" to samePropsScenario(Prop("name", STRING.copy(nullable = true))),
-        "collectionProp" to samePropsScenario(Prop("tags", LIST.parameterizedBy(STRING))),
+        "mixedPrimitives" to
+            samePropsScenario(
+                Prop("name"),
+                Prop(
+                    name = "age",
+                    type = INT,
+                ),
+                Prop(
+                    name = "active",
+                    type = BOOLEAN,
+                ),
+                Prop(
+                    name = "score",
+                    type = DOUBLE,
+                ),
+            ),
+        "nullableProp" to
+            samePropsScenario(
+                Prop(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" to
+            samePropsScenario(
+                Prop(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
         "customTypeProp" to
             SnapshotScenario(
-                dataClass("Target", Prop("data", classNameOf("Data"))).withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("data", classNameOf("Data"))),
-                dataClass("Data", Prop("value")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ).withCopyFrom(classNameOf("Source")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ),
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
+                ),
             ),
     )

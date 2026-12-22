@@ -65,91 +65,303 @@ internal fun Generator.Companion.properties(builder: GeneratorBuilder<List<Prope
         builder()
         "Primitive and basic types" case
             listOf(
-                propertyOf("int", INT),
-                propertyOf("long", LONG),
-                propertyOf("float", FLOAT),
-                propertyOf("double", DOUBLE),
-                propertyOf("boolean", BOOLEAN),
-                propertyOf("str", STRING),
-                propertyOf("byte", BYTE),
-                propertyOf("short", SHORT),
-                propertyOf("char", CHAR),
+                propertyOf(
+                    name = "int",
+                    type = INT,
+                ),
+                propertyOf(
+                    name = "long",
+                    type = LONG,
+                ),
+                propertyOf(
+                    name = "float",
+                    type = FLOAT,
+                ),
+                propertyOf(
+                    name = "double",
+                    type = DOUBLE,
+                ),
+                propertyOf(
+                    name = "boolean",
+                    type = BOOLEAN,
+                ),
+                propertyOf(
+                    name = "str",
+                    type = STRING,
+                ),
+                propertyOf(
+                    name = "byte",
+                    type = BYTE,
+                ),
+                propertyOf(
+                    name = "short",
+                    type = SHORT,
+                ),
+                propertyOf(
+                    name = "char",
+                    type = CHAR,
+                ),
             )
         "Unsigned and special types" case
             listOf(
-                propertyOf("uint", U_INT),
-                propertyOf("ulong", U_LONG),
-                propertyOf("ubyte", U_BYTE),
-                propertyOf("ushort", U_SHORT),
-                propertyOf("any", ANY),
-                propertyOf("anyNullable", ANY.copy(nullable = true)),
-                propertyOf("unit", UNIT),
-                propertyOf("number", NUMBER),
-                propertyOf("charSeq", CHAR_SEQUENCE),
+                propertyOf(
+                    name = "uint",
+                    type = U_INT,
+                ),
+                propertyOf(
+                    name = "ulong",
+                    type = U_LONG,
+                ),
+                propertyOf(
+                    name = "ubyte",
+                    type = U_BYTE,
+                ),
+                propertyOf(
+                    name = "ushort",
+                    type = U_SHORT,
+                ),
+                propertyOf(
+                    name = "any",
+                    type = ANY,
+                ),
+                propertyOf(
+                    name = "anyNullable",
+                    type = ANY.copy(nullable = true),
+                ),
+                propertyOf(
+                    name = "unit",
+                    type = UNIT,
+                ),
+                propertyOf(
+                    name = "number",
+                    type = NUMBER,
+                ),
+                propertyOf(
+                    name = "charSeq",
+                    type = CHAR_SEQUENCE,
+                ),
             )
         "Collection types" case
             listOf(
-                propertyOf("list", LIST.parameterizedBy(STRING)),
-                propertyOf("ids", SET.parameterizedBy(INT)),
-                propertyOf("map", MAP.parameterizedBy(STRING, INT)),
-                propertyOf("collection", COLLECTION.parameterizedBy(STRING)),
-                propertyOf("iterable", ITERABLE.parameterizedBy(INT)),
-                propertyOf("mutableList", MUTABLE_LIST.parameterizedBy(STRING)),
-                propertyOf("mutableMap", MUTABLE_MAP.parameterizedBy(STRING, INT)),
-                propertyOf("stringArray", ARRAY.parameterizedBy(STRING)),
-                propertyOf("intArray", INT_ARRAY),
-                propertyOf("longArray", LONG_ARRAY),
-                propertyOf("byteArray", BYTE_ARRAY),
-                propertyOf("shortArray", SHORT_ARRAY),
-                propertyOf("charArray", CHAR_ARRAY),
-                propertyOf("booleanArray", BOOLEAN_ARRAY),
-                propertyOf("doubleArray", DOUBLE_ARRAY),
+                propertyOf(
+                    name = "list",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+                propertyOf(
+                    name = "ids",
+                    type = SET.parameterizedBy(INT),
+                ),
+                propertyOf(
+                    name = "map",
+                    type =
+                        MAP.parameterizedBy(
+                            STRING,
+                            INT,
+                        ),
+                ),
+                propertyOf(
+                    name = "collection",
+                    type = COLLECTION.parameterizedBy(STRING),
+                ),
+                propertyOf(
+                    name = "iterable",
+                    type = ITERABLE.parameterizedBy(INT),
+                ),
+                propertyOf(
+                    name = "mutableList",
+                    type = MUTABLE_LIST.parameterizedBy(STRING),
+                ),
+                propertyOf(
+                    name = "mutableMap",
+                    type =
+                        MUTABLE_MAP.parameterizedBy(
+                            STRING,
+                            INT,
+                        ),
+                ),
+                propertyOf(
+                    name = "stringArray",
+                    type = ARRAY.parameterizedBy(STRING),
+                ),
+                propertyOf(
+                    name = "intArray",
+                    type = INT_ARRAY,
+                ),
+                propertyOf(
+                    name = "longArray",
+                    type = LONG_ARRAY,
+                ),
+                propertyOf(
+                    name = "byteArray",
+                    type = BYTE_ARRAY,
+                ),
+                propertyOf(
+                    name = "shortArray",
+                    type = SHORT_ARRAY,
+                ),
+                propertyOf(
+                    name = "charArray",
+                    type = CHAR_ARRAY,
+                ),
+                propertyOf(
+                    name = "booleanArray",
+                    type = BOOLEAN_ARRAY,
+                ),
+                propertyOf(
+                    name = "doubleArray",
+                    type = DOUBLE_ARRAY,
+                ),
             )
         "Generic types" case
             listOf(
-                propertyOf("pair", ClassName("kotlin", "Pair").parameterizedBy(STRING, INT)),
-                propertyOf("outList", LIST.parameterizedBy(WildcardTypeName.producerOf(CHAR_SEQUENCE))),
-                propertyOf("outArray", ARRAY.parameterizedBy(WildcardTypeName.producerOf(ANY))),
-                propertyOf("inArray", ARRAY.parameterizedBy(WildcardTypeName.consumerOf(STRING))),
-                propertyOf("inComparable", COMPARABLE.parameterizedBy(WildcardTypeName.consumerOf(INT))),
-                propertyOf("starList", LIST.parameterizedBy(STAR)),
-                propertyOf("starMap", MAP.parameterizedBy(STAR, STAR)),
-                propertyOf("nestedList", LIST.parameterizedBy(LIST.parameterizedBy(STRING))),
-                propertyOf("mapToList", MAP.parameterizedBy(STRING, LIST.parameterizedBy(INT))),
+                propertyOf(
+                    name = "pair",
+                    type =
+                        ClassName(
+                            "kotlin",
+                            "Pair",
+                        ).parameterizedBy(
+                            STRING,
+                            INT,
+                        ),
+                ),
+                propertyOf(
+                    name = "outList",
+                    type = LIST.parameterizedBy(WildcardTypeName.producerOf(CHAR_SEQUENCE)),
+                ),
+                propertyOf(
+                    name = "outArray",
+                    type = ARRAY.parameterizedBy(WildcardTypeName.producerOf(ANY)),
+                ),
+                propertyOf(
+                    name = "inArray",
+                    type = ARRAY.parameterizedBy(WildcardTypeName.consumerOf(STRING)),
+                ),
+                propertyOf(
+                    name = "inComparable",
+                    type = COMPARABLE.parameterizedBy(WildcardTypeName.consumerOf(INT)),
+                ),
+                propertyOf(
+                    name = "starList",
+                    type = LIST.parameterizedBy(STAR),
+                ),
+                propertyOf(
+                    name = "starMap",
+                    type =
+                        MAP.parameterizedBy(
+                            STAR,
+                            STAR,
+                        ),
+                ),
+                propertyOf(
+                    name = "nestedList",
+                    type = LIST.parameterizedBy(LIST.parameterizedBy(STRING)),
+                ),
+                propertyOf(
+                    name = "mapToList",
+                    type =
+                        MAP.parameterizedBy(
+                            STRING,
+                            LIST.parameterizedBy(INT),
+                        ),
+                ),
             )
         "Nullable types" case
             listOf(
-                propertyOf("nullableInt", INT.copy(nullable = true)),
-                propertyOf("nullableStr", STRING.copy(nullable = true)),
-                propertyOf("nullableStringList", LIST.parameterizedBy(STRING).copy(nullable = true)),
-                propertyOf("nullableElemList", LIST.parameterizedBy(STRING.copy(nullable = true))),
-                propertyOf("nullableValueMap", MAP.parameterizedBy(STRING, INT.copy(nullable = true))),
+                propertyOf(
+                    name = "nullableInt",
+                    type = INT.copy(nullable = true),
+                ),
+                propertyOf(
+                    name = "nullableStr",
+                    type = STRING.copy(nullable = true),
+                ),
+                propertyOf(
+                    name = "nullableStringList",
+                    type = LIST.parameterizedBy(STRING).copy(nullable = true),
+                ),
+                propertyOf(
+                    name = "nullableElemList",
+                    type = LIST.parameterizedBy(STRING.copy(nullable = true)),
+                ),
+                propertyOf(
+                    name = "nullableValueMap",
+                    type =
+                        MAP.parameterizedBy(
+                            STRING,
+                            INT.copy(nullable = true),
+                        ),
+                ),
             )
         "Function types" case
             listOf(
-                propertyOf("action", LambdaTypeName.get(returnType = UNIT)),
-                propertyOf("mapper", LambdaTypeName.get(parameters = listOf(ParameterSpec.unnamed(INT)), returnType = STRING)),
                 propertyOf(
-                    "biPredicate",
-                    LambdaTypeName.get(
-                        parameters = listOf(ParameterSpec.unnamed(INT), ParameterSpec.unnamed(STRING)),
-                        returnType = BOOLEAN,
-                    ),
+                    name = "action",
+                    type = LambdaTypeName.get(returnType = UNIT),
                 ),
-                propertyOf("receiverFn", LambdaTypeName.get(receiver = STRING, returnType = INT)),
-                propertyOf("suspendFn", LambdaTypeName.get(returnType = UNIT).copy(suspending = true)),
                 propertyOf(
-                    "nullableFn",
-                    LambdaTypeName.get(parameters = listOf(ParameterSpec.unnamed(INT)), returnType = STRING).copy(nullable = true),
+                    name = "mapper",
+                    type =
+                        LambdaTypeName.get(
+                            parameters = listOf(ParameterSpec.unnamed(INT)),
+                            returnType = STRING,
+                        ),
+                ),
+                propertyOf(
+                    name = "biPredicate",
+                    type =
+                        LambdaTypeName.get(
+                            parameters =
+                                listOf(
+                                    ParameterSpec.unnamed(INT),
+                                    ParameterSpec.unnamed(STRING),
+                                ),
+                            returnType = BOOLEAN,
+                        ),
+                ),
+                propertyOf(
+                    name = "receiverFn",
+                    type =
+                        LambdaTypeName.get(
+                            receiver = STRING,
+                            returnType = INT,
+                        ),
+                ),
+                propertyOf(
+                    name = "suspendFn",
+                    type = LambdaTypeName.get(returnType = UNIT).copy(suspending = true),
+                ),
+                propertyOf(
+                    name = "nullableFn",
+                    type =
+                        LambdaTypeName
+                            .get(
+                                parameters = listOf(ParameterSpec.unnamed(INT)),
+                                returnType = STRING,
+                            ).copy(nullable = true),
                 ),
             )
 
-        Arb.list(basicType().arb(), 0..3).map { types ->
-            types.mapIndexed { index, type -> propertyOf("prop$index", type) }
-        }
+        Arb
+            .list(
+                gen = basicType().arb(),
+                range = 0..3,
+            ).map { types ->
+                types.mapIndexed { index, type ->
+                    propertyOf(
+                        name = "prop$index",
+                        type = type,
+                    )
+                }
+            }
     }
 
 private fun propertyOf(
     name: String,
     type: TypeName,
-): PropertySpec = PropertySpec.builder(name, type).build()
+): PropertySpec =
+    PropertySpec
+        .builder(
+            name,
+            type,
+        ).build()

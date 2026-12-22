@@ -21,19 +21,33 @@ private fun sealedClassParent(): TypeSpec {
             .classBuilder("Child")
             .addModifiers(DATA)
             .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("name", STRING).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "name",
+                        STRING,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("name", STRING)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "name",
+                        STRING,
+                    ).addModifiers(OVERRIDE)
                     .initializer("name")
                     .build(),
             ).build()
     return TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
-        .addProperty(PropertySpec.builder("name", STRING).addModifiers(ABSTRACT).build())
-        .addType(child)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "name",
+                    STRING,
+                ).addModifiers(ABSTRACT)
+                .build(),
+        ).addType(child)
         .build()
 }
 
@@ -42,11 +56,24 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
         "sealedInterfaceParent" to
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
-                    children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name")))),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                        ),
                 ),
             ),
         "sealedClassParent" to sealedCopy(sealedClassParent()),
-        "nonSealedParentRejected" to sealedCopy(dataClass("Source", Prop("name"))),
+        "nonSealedParentRejected" to
+            sealedCopy(
+                dataClass(
+                    name = "Source",
+                    Prop("name"),
+                ),
+            ),
     )

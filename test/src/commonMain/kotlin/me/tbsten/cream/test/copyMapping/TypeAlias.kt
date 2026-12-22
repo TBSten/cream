@@ -34,5 +34,8 @@ typealias LibAliasBTarget = LibAliasBModel
  * The generated function name is based on the resolved class (LibAliasBModel),
  * not the alias (LibAliasBTarget): LibAliasAModel.copyToLibAliasBModel(...).
  */
-@CopyMapping(LibAliasASource::class, LibAliasBTarget::class)
+@CopyMapping(
+    LibAliasASource::class,
+    LibAliasBTarget::class,
+)
 private object AliasMapping

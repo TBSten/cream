@@ -93,7 +93,13 @@ context(options: CreamOptions)
 internal fun KSValueParameter.findValueClassConversion(
     source: KSClassDeclaration,
     findMappedSourceProperty: FindMappedSourceProperty,
-): ValueClassConversion? = (findValueClassConversionOutcome(source, findMappedSourceProperty) as? ValueClassConversionOutcome.Applied)?.conversion
+): ValueClassConversion? =
+    (
+        findValueClassConversionOutcome(
+            source = source,
+            findMappedSourceProperty = findMappedSourceProperty,
+        ) as? ValueClassConversionOutcome.Applied
+    )?.conversion
 
 /**
  * Probes this target constructor parameter for a value-class conversion against [source]'s
@@ -123,8 +129,18 @@ internal fun KSValueParameter.findValueClassConversionOutcome(
     val targetType = type.resolve()
     var applied: ValueClassConversionOutcome.Applied? = null
     var nearMiss: ValueClassConversionOutcome.NearMiss? = null
-    findPropertyByNameResolution(source, findMappedSourceProperty) { candidate ->
-        when (val outcome = conversionOutcomeFor(parameterName, targetType, candidate)) {
+    findPropertyByNameResolution(
+        source = source,
+        findMappedSourceProperty = findMappedSourceProperty,
+    ) { candidate ->
+        when (
+            val outcome =
+                conversionOutcomeFor(
+                    parameterName = parameterName,
+                    targetType = targetType,
+                    sourceProperty = candidate,
+                )
+        ) {
             is ValueClassConversionOutcome.Applied -> {
                 applied = outcome
                 true

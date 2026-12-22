@@ -12,14 +12,43 @@ internal fun sourceKindValidationScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "insufficientSources" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("name"))),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "nonClassSource" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("name")), sealedInterface("SourceB", "extra")),
-                dataClass("Target", Prop("name"), Prop("extra")),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        sealedInterface(
+                            name = "SourceB",
+                            "extra",
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop("extra"),
+                    ),
             ),
     )

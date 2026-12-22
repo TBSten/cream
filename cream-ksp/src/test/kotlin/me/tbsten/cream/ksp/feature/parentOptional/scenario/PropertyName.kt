@@ -11,25 +11,48 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
         "renamedAccessor" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("data", propertyName = "dataOrNull"))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "data",
+                                            propertyName = "dataOrNull",
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "renameAvoidsMerge" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("message"))),
                             childClass(
-                                "Failure",
-                                classNameOf("Source"),
-                                props = listOf(parentOptionalProp("message", propertyName = "failureMessage")),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("message")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "message",
+                                            propertyName = "failureMessage",
+                                        ),
+                                    ),
                             ),
                         ),
                 ),
@@ -39,26 +62,29 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
         "derivedFromDefaultToken" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props =
                                     listOf(
                                         parentOptionalProp(
-                                            "data",
+                                            name = "data",
                                             propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                         parentOptionalProp(
-                                            "count",
+                                            name = "count",
                                             type = INT,
                                             propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                     ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

@@ -11,16 +11,32 @@ class CopyVisibilityTest :
         // bidirectional generation and runtime behaviour of a `canReverse = true` mapping: both the
         // forward and reverse functions are generated and produce the expected values.
         "internalForwardCopyFunctionIsCallable" {
-            val source = InternalVisibilityLibA(shared = "value", aProp = 1)
+            val source =
+                InternalVisibilityLibA(
+                    shared = "value",
+                    aProp = 1,
+                )
             val target: InternalVisibilityLibB = source.copyToInternalVisibilityLibB(bProp = true)
 
-            target shouldBe InternalVisibilityLibB("value", true)
+            target shouldBe
+                InternalVisibilityLibB(
+                    shared = "value",
+                    bProp = true,
+                )
         }
 
         "internalReverseCopyFunctionIsCallable" {
-            val source = InternalVisibilityLibB(shared = "value", bProp = false)
+            val source =
+                InternalVisibilityLibB(
+                    shared = "value",
+                    bProp = false,
+                )
             val target: InternalVisibilityLibA = source.copyToInternalVisibilityLibA(aProp = 7)
 
-            target shouldBe InternalVisibilityLibA("value", 7)
+            target shouldBe
+                InternalVisibilityLibA(
+                    shared = "value",
+                    aProp = 7,
+                )
         }
     })

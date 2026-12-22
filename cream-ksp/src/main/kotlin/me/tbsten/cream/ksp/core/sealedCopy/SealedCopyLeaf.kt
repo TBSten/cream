@@ -106,7 +106,14 @@ private fun KSFunctionDeclaration.toArgumentBindings(abstractProperties: List<KS
     return parameters.mapNotNull { param ->
         val paramName = param.name?.asString() ?: return@mapNotNull null
         val abstractName = param.mappedAbstractPropertyName() ?: return@mapNotNull null
-        if (abstractName in abstractNames) ArgumentBinding(paramName, abstractName) else null
+        if (abstractName in abstractNames) {
+            ArgumentBinding(
+                parameterName = paramName,
+                abstractPropertyName = abstractName,
+            )
+        } else {
+            null
+        }
     }
 }
 
@@ -114,7 +121,10 @@ private fun KSFunctionDeclaration.toArgumentBindings(abstractProperties: List<KS
 private fun List<KSPropertyDeclaration>.identityBindings(): List<ArgumentBinding> =
     map { prop ->
         val name = prop.simpleName.asString()
-        ArgumentBinding(parameterName = name, abstractPropertyName = name)
+        ArgumentBinding(
+            parameterName = name,
+            abstractPropertyName = name,
+        )
     }
 
 /**
@@ -129,7 +139,10 @@ private fun List<KSPropertyDeclaration>.identityBindings(): List<ArgumentBinding
 private fun KSClassDeclaration.hasDelegatableCopy(abstractProperties: List<KSPropertyDeclaration>): Boolean {
     if (classKind == ClassKind.OBJECT) return false
     if (modifiers.contains(Modifier.DATA) && classKind == ClassKind.CLASS) return true
-    return findCompatibleCopyFunction("copy", abstractProperties) != null
+    return findCompatibleCopyFunction(
+        funName = "copy",
+        abstractProperties = abstractProperties,
+    ) != null
 }
 
 private fun KSClassDeclaration.findCompatibleCopyFunction(
@@ -144,7 +157,10 @@ private fun KSClassDeclaration.findCompatibleCopyFunction(
                 val propType = absProp.type.resolve()
                 func.parameters.any { param ->
                     param.name?.asString() == propName &&
-                        isParameterAssignableFromProperty(propType, param.type.resolve())
+                        isParameterAssignableFromProperty(
+                            propertyType = propType,
+                            parameterType = param.type.resolve(),
+                        )
                 }
             }
         }

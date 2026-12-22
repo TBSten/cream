@@ -35,26 +35,72 @@ private fun sealedInterfaceTarget(): TypeSpec {
             .primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter("name", STRING)
-                    .apply { extra.forEach { addParameter(it.name, it.type) } }
-                    .build(),
+                    .addParameter(
+                        "name",
+                        STRING,
+                    ).apply {
+                        extra.forEach {
+                            addParameter(
+                                it.name,
+                                it.type,
+                            )
+                        }
+                    }.build(),
             ).addProperty(
                 PropertySpec
-                    .builder("name", STRING)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "name",
+                        STRING,
+                    ).addModifiers(OVERRIDE)
                     .initializer("name")
                     .build(),
-            ).apply { extra.forEach { addProperty(PropertySpec.builder(it.name, it.type).initializer(it.name).build()) } }
-            .build()
+            ).apply {
+                extra.forEach {
+                    addProperty(
+                        PropertySpec
+                            .builder(
+                                it.name,
+                                it.type,
+                            ).initializer(it.name)
+                            .build(),
+                    )
+                }
+            }.build()
 
     val second =
         TypeSpec
             .interfaceBuilder("Second")
             .addModifiers(SEALED)
-            .addSuperinterface(classNameOf("Target", "First"))
-            .addType(leaf("Done", classNameOf("Target", "First", "Second")))
-            .addType(leaf("Refreshing", classNameOf("Target", "First", "Second"), Prop("extra", INT)))
-            .build()
+            .addSuperinterface(
+                classNameOf(
+                    "Target",
+                    "First",
+                ),
+            ).addType(
+                leaf(
+                    name = "Done",
+                    superInterface =
+                        classNameOf(
+                            "Target",
+                            "First",
+                            "Second",
+                        ),
+                ),
+            ).addType(
+                leaf(
+                    name = "Refreshing",
+                    superInterface =
+                        classNameOf(
+                            "Target",
+                            "First",
+                            "Second",
+                        ),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
+            ).build()
     val first =
         TypeSpec
             .interfaceBuilder("First")
@@ -65,35 +111,119 @@ private fun sealedInterfaceTarget(): TypeSpec {
     return TypeSpec
         .interfaceBuilder("Target")
         .addModifiers(SEALED)
-        .addProperty(PropertySpec.builder("name", STRING).build())
-        .addType(first)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "name",
+                    STRING,
+                ).build(),
+        ).addType(first)
         .build()
 }
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
     return Generator.snapshotScenarios(
-        "objectTarget" to copyTo(source, TypeSpec.objectBuilder("Target").build()),
-        "sealedInterfaceTarget" to copyTo(source, sealedInterfaceTarget()),
-        "abstractTarget" to copyTo(source, clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(ABSTRACT))),
+        "objectTarget" to
+            copyTo(
+                source = source,
+                target = TypeSpec.objectBuilder("Target").build(),
+            ),
+        "sealedInterfaceTarget" to
+            copyTo(
+                source = source,
+                target = sealedInterfaceTarget(),
+            ),
+        "abstractTarget" to
+            copyTo(
+                source = source,
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers = listOf(ABSTRACT),
+                    ),
+            ),
         "nonSealedInterfaceTarget" to
-            copyTo(source, TypeSpec.interfaceBuilder("Target").addProperty(PropertySpec.builder("name", STRING).build()).build()),
+            copyTo(
+                source = source,
+                target =
+                    TypeSpec
+                        .interfaceBuilder("Target")
+                        .addProperty(
+                            PropertySpec
+                                .builder(
+                                    "name",
+                                    STRING,
+                                ).build(),
+                        ).build(),
+            ),
         "enumTarget" to
             copyTo(
-                source,
-                TypeSpec
-                    .enumBuilder("Target")
-                    .addEnumConstant("A")
-                    .addEnumConstant("B")
-                    .build(),
+                source = source,
+                target =
+                    TypeSpec
+                        .enumBuilder("Target")
+                        .addEnumConstant("A")
+                        .addEnumConstant("B")
+                        .build(),
             ),
         "innerTarget" to
             SnapshotScenario(
-                source.withCopyTo(classNameOf("Outer", "Target")),
-                classWithNested("Outer", clazz("Target", Prop("name")).asInner()),
+                source.withCopyTo(
+                    classNameOf(
+                        "Outer",
+                        "Target",
+                    ),
+                ),
+                classWithNested(
+                    name = "Outer",
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                    ).asInner(),
+                ),
             ),
-        "privateConstructorTarget" to copyTo(source, clazz("Target", Prop("name"), Prop("extra", INT), constructorVisibility = PRIVATE)),
-        "protectedConstructorTarget" to copyTo(source, clazz("Target", Prop("name"), Prop("extra", INT), constructorVisibility = PROTECTED)),
-        "annotationClassTarget" to copyTo(source, TypeSpec.annotationBuilder("Target").build()),
+        "privateConstructorTarget" to
+            copyTo(
+                source = source,
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        constructorVisibility = PRIVATE,
+                    ),
+            ),
+        "protectedConstructorTarget" to
+            copyTo(
+                source = source,
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        constructorVisibility = PROTECTED,
+                    ),
+            ),
+        "annotationClassTarget" to
+            copyTo(
+                source = source,
+                target = TypeSpec.annotationBuilder("Target").build(),
+            ),
     )
 }

@@ -45,7 +45,10 @@ internal class ArchTest :
                 creamKspMain
                     .filter { it.inLayer(CORE_PACKAGE) }
                     .assertFalse { file ->
-                        file.importsFrom(PROCESS_CONTEXT_TYPE, *COMPOSITION_ROOT_TYPES)
+                        file.importsFrom(
+                            PROCESS_CONTEXT_TYPE,
+                            *COMPOSITION_ROOT_TYPES,
+                        )
                     }
             }
 
@@ -60,7 +63,12 @@ internal class ArchTest :
             "core / feature レイヤに依存しない" {
                 creamKspMain
                     .filter { it.inLayer(UTIL_PACKAGE) }
-                    .assertFalse { file -> file.importsFrom("$CORE_PACKAGE.", "$FEATURE_PACKAGE.") }
+                    .assertFalse { file ->
+                        file.importsFrom(
+                            "$CORE_PACKAGE.",
+                            "$FEATURE_PACKAGE.",
+                        )
+                    }
             }
 
             "cream 固有の型を参照しない（自分自身の util パッケージのみ許可）" {

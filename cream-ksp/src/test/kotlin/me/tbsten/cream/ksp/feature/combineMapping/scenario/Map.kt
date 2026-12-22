@@ -7,36 +7,120 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val partnerSource = dataClass("SourceB", Prop("extra", INT))
+private val partnerSource =
+    dataClass(
+        name = "SourceB",
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "singleMapping" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("sourceName"), Prop("shared")), partnerSource),
-                dataClass("Target", Prop("targetName"), Prop("shared"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("sourceName"),
+                            Prop("shared"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 properties = listOf("sourceName" to "targetName"),
             ),
         "multipleMappings" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("firstSource"), Prop("secondSource", INT)), partnerSource),
-                dataClass("Target", Prop("firstTarget"), Prop("secondTarget", INT), Prop("extra", INT)),
-                properties = listOf("firstSource" to "firstTarget", "secondSource" to "secondTarget"),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("firstSource"),
+                            Prop(
+                                name = "secondSource",
+                                type = INT,
+                            ),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("firstTarget"),
+                        Prop(
+                            name = "secondTarget",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        "firstSource" to "firstTarget",
+                        "secondSource" to "secondTarget",
+                    ),
             ),
         "mapToNonexistentProperty" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("sourceName"), Prop("shared")), partnerSource),
-                dataClass("Target", Prop("targetName"), Prop("shared"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("sourceName"),
+                            Prop("shared"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 properties = listOf("missing" to "targetName"),
             ),
         "mapOverridesNameMatch" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("alpha"), Prop("beta")), partnerSource),
-                dataClass("Target", Prop("alpha"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("alpha"),
+                            Prop("beta"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("alpha"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 properties = listOf("beta" to "alpha"),
             ),
     )

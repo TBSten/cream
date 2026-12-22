@@ -32,7 +32,10 @@ import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
 import me.tbsten.cream.ksp.util.ksp.asString
 
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendCopyToClassFunction(
     source: KSClassDeclaration,
     targetClass: KSClassDeclaration,
@@ -65,24 +68,53 @@ internal fun Appendable.appendCopyToClassFunction(
         val requiredParamNames =
             constructor.parameters
                 .filter { parameter ->
-                    val matched = parameter.findMatchedProperty(source, findMappedSourceProperty)
+                    val matched =
+                        parameter.findMatchedProperty(
+                            source = source,
+                            findMappedSourceProperty = findMappedSourceProperty,
+                        )
                     if (matched != null) {
-                        parameter.isExcludedFromCopy(matched, source, isExcluded)
+                        parameter.isExcludedFromCopy(
+                            matchedProperty = matched,
+                            matchedSource = source,
+                            isExcluded = isExcluded,
+                        )
                     } else {
-                        val conversion = parameter.findValueClassConversion(source, findMappedSourceProperty)
+                        val conversion =
+                            parameter.findValueClassConversion(
+                                source = source,
+                                findMappedSourceProperty = findMappedSourceProperty,
+                            )
                         conversion == null ||
-                            parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)
+                            parameter.isExcludedFromCopy(
+                                matchedProperty = conversion.sourceProperty,
+                                matchedSource = source,
+                                isExcluded = isExcluded,
+                            )
                     }
                 }.map { it.name!!.asString() }
 
-        appendCopyToClassKDoc(source, targetClass, generateSourceAnnotation, funName, requiredParamNames)
+        appendCopyToClassKDoc(
+            source = source,
+            target = targetClass,
+            generateSourceAnnotation = generateSourceAnnotation,
+            funName = funName,
+            requiredParamNames = requiredParamNames,
+        )
 
         deprecatedAnnotationLine(listOf(source))?.let { appendLine(it) }
 
         append("${generateSourceAnnotation.visibility.toModifierString(targetClass)} fun ")
-        appendTypeParameterList(typeParameters, omitPackages)
+        appendTypeParameterList(
+            typeParameters = typeParameters,
+            omitPackages = omitPackages,
+        )
         append(" ")
-        appendSourceClassWithTypeArgs(source, targetClass, typeParameters)
+        appendSourceClassWithTypeArgs(
+            sourceClass = source,
+            targetClass = targetClass,
+            typeParameters = typeParameters,
+        )
         append(".")
         append("$funName(")
         appendLine()
@@ -94,10 +126,10 @@ internal fun Appendable.appendCopyToClassFunction(
                 omitPackages = omitPackages,
                 typeParameterToString = {
                     resolveConstructorParamTypeParameter(
-                        it.declaration as KSTypeParameter,
-                        source,
-                        targetClass,
-                        typeParameters,
+                        typeParameter = it.declaration as KSTypeParameter,
+                        sourceClass = source,
+                        targetClass = targetClass,
+                        typeParameters = typeParameters,
                     )
                 },
             )
@@ -109,12 +141,19 @@ internal fun Appendable.appendCopyToClassFunction(
             val modifiers = if (parameter.isVararg) "vararg " else ""
             append("    $modifiers${paramName.escapeKotlinIdentifier()}: $paramType")
 
-            val matchedProperty = parameter.findMatchedProperty(source, findMappedSourceProperty)
+            val matchedProperty =
+                parameter.findMatchedProperty(
+                    source = source,
+                    findMappedSourceProperty = findMappedSourceProperty,
+                )
             // No type-compatible match: a value-class wrap/unwrap may still supply a default
             // (issue #21). Kept parallel to the matched-property branch below.
             val conversionOutcome =
                 if (matchedProperty == null) {
-                    parameter.findValueClassConversionOutcome(source, findMappedSourceProperty)
+                    parameter.findValueClassConversionOutcome(
+                        source = source,
+                        findMappedSourceProperty = findMappedSourceProperty,
+                    )
                 } else {
                     ValueClassConversionOutcome.None
                 }
@@ -124,7 +163,12 @@ internal fun Appendable.appendCopyToClassFunction(
                 logger = logger,
             )
             if (matchedProperty != null) {
-                if (!parameter.isExcludedFromCopy(matchedProperty, source, isExcluded)) {
+                if (!parameter.isExcludedFromCopy(
+                        matchedProperty = matchedProperty,
+                        matchedSource = source,
+                        isExcluded = isExcluded,
+                    )
+                ) {
                     append(" = this.${matchedProperty.simpleName.asString().escapeKotlinIdentifier()}")
                 }
             } else {
@@ -132,18 +176,31 @@ internal fun Appendable.appendCopyToClassFunction(
                     is ValueClassConversionOutcome.Applied -> {
                         val conversion = conversionOutcome.conversion
                         // `.Exclude` wins over the conversion: the parameter stays required.
-                        if (!parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)) {
+                        if (!parameter.isExcludedFromCopy(
+                                matchedProperty = conversion.sourceProperty,
+                                matchedSource = source,
+                                isExcluded = isExcluded,
+                            )
+                        ) {
                             val sourceAccess =
                                 "this.${conversion.sourceProperty.simpleName.asString().escapeKotlinIdentifier()}"
-                            append(" = ${conversion.defaultValueExpression(sourceAccess, renderType)}")
+                            append(" = ${conversion.defaultValueExpression(sourceAccess = sourceAccess, renderType = renderType)}")
                         }
                     }
 
                     // An almost-conversion (nullability / visibility) is plausibly a user error;
                     // warn unless the candidate is `@Exclude`-marked (an explicit opt-out).
                     is ValueClassConversionOutcome.NearMiss ->
-                        if (!parameter.isExcludedFromCopy(conversionOutcome.candidate, source, isExcluded)) {
-                            logger.warn(conversionOutcome.message, parameter)
+                        if (!parameter.isExcludedFromCopy(
+                                matchedProperty = conversionOutcome.candidate,
+                                matchedSource = source,
+                                isExcluded = isExcluded,
+                            )
+                        ) {
+                            logger.warn(
+                                conversionOutcome.message,
+                                parameter,
+                            )
                         }
 
                     is ValueClassConversionOutcome.None -> Unit
@@ -152,9 +209,19 @@ internal fun Appendable.appendCopyToClassFunction(
             append(",\n")
         }
         append(") : ")
-        appendTargetClassWithTypeArgs(source, targetClass, typeParameters)
-        appendWhereClause(typeParameters, omitPackages)
-        appendConstructorCallBody(targetClass, constructor)
+        appendTargetClassWithTypeArgs(
+            sourceClass = source,
+            targetClass = targetClass,
+            typeParameters = typeParameters,
+        )
+        appendWhereClause(
+            typeParameters = typeParameters,
+            omitPackages = omitPackages,
+        )
+        appendConstructorCallBody(
+            targetClass = targetClass,
+            constructor = constructor,
+        )
     }
 }
 
@@ -171,25 +238,31 @@ private fun Appendable.appendCopyToClassKDoc(
         if (requiredArgs.isEmpty()) "property = value" else "$requiredArgs, property = value"
     appendAutoGeneratedFunctionKDoc(
         generateSourceAnnotation = generateSourceAnnotation,
-        seeClasses = listOf(source, target),
+        seeClasses =
+            listOf(
+                source,
+                target,
+            ),
         autoDescription = {
             appendLine("${source.underPackageName} -> ${target.underPackageName} copy function.")
         },
         autoExamples = {
             appendExample(
-                "Example: Basic",
-                """
-                val source = ${source.simpleName.asString()}(...)
-                val target = source.$funName($basicCall)
-                """.trimIndent(),
+                title = "Example: Basic",
+                content =
+                    """
+                    val source = ${source.simpleName.asString()}(...)
+                    val target = source.$funName($basicCall)
+                    """.trimIndent(),
             )
 
             appendExample(
-                "Example: Override property values",
-                """
-                val source = ${source.simpleName.asString()}(...)
-                val target = source.$funName($overrideCall)
-                """.trimIndent(),
+                title = "Example: Override property values",
+                content =
+                    """
+                    val source = ${source.simpleName.asString()}(...)
+                    val target = source.$funName($overrideCall)
+                    """.trimIndent(),
             )
         },
     )

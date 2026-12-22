@@ -45,7 +45,10 @@ private class TargetSourcesMapForCombineTo : MutableMap<KSClassDeclaration, Muta
 
 context(processContext: ProcessContext)
 internal fun processCombineTo(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (combineToTargets, invalidCombineToTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -69,7 +72,11 @@ internal fun processCombineTo(): List<KSAnnotated> =
             // CombineTo.targets: List<KClass<*>>. If any target cannot be resolved to a class, an error
             // has been reported and we skip this source so no partial file is emitted.
             val targetClasses =
-                combineToAnnotations.resolveClassListOrReport("targets", annotationName, sourceDeclaration) ?: return@forEach
+                combineToAnnotations.resolveClassListOrReport(
+                    argumentName = "targets",
+                    annotationSimpleName = annotationName,
+                    anchorDeclaration = sourceDeclaration,
+                ) ?: return@forEach
 
             // @CombineTo is NOT @Repeatable: it lists its targets in a single `vararg targets`. Listing
             // the same target twice (`@CombineTo(Foo::class, Foo::class)`) is an unambiguous user
@@ -115,22 +122,23 @@ internal fun processCombineTo(): List<KSAnnotated> =
             val allTargetParams = targetClasses.flatMap { it.primaryConstructor?.parameters.orEmpty() }
             sourceClass.getAllProperties().forEach { prop ->
                 prop.warnIfSourceExcludeHasNoEffect(
-                    allTargetParams,
-                    sourceClass,
-                    generateSourceAnnotation,
-                    generateSourceAnnotation.findMappedSourceProperty,
-                    processContext.logger,
+                    targetParameters = allTargetParams,
+                    source = sourceClass,
+                    generateSourceAnnotation = generateSourceAnnotation,
+                    findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
+                    logger = processContext.logger,
                 )
             }
 
             // Group source classes by target class
             targetClasses.forEach { targetClass ->
                 targetToSourcesMap.put(
-                    targetClass,
-                    CombineToSourceEntry(
-                        sourceDeclaration = sourceDeclaration,
-                        annotation = combineToAnnotation,
-                    ),
+                    targetClass = targetClass,
+                    entry =
+                        CombineToSourceEntry(
+                            sourceDeclaration = sourceDeclaration,
+                            annotation = combineToAnnotation,
+                        ),
                 )
             }
         }
@@ -149,7 +157,11 @@ internal fun processCombineTo(): List<KSAnnotated> =
 
                 processContext.codeGenerator
                     .createNewKotlinFile(
-                        dependencies = Dependencies(aggregating = true, sourceDeclaration.containingFile!!),
+                        dependencies =
+                            Dependencies(
+                                aggregating = true,
+                                sourceDeclaration.containingFile!!,
+                            ),
                         packageName = sourceClass.packageName,
                         fileName = "CombineTo__${sourceClass.underPackageName}__${targetClass.underPackageName}",
                     ) {

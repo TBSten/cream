@@ -12,15 +12,64 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+private val JVM_INLINE =
+    AnnotationSpec
+        .builder(
+            ClassName(
+                "kotlin.jvm",
+                "JvmInline",
+            ),
+        ).build()
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "valueClassSource" to
             copyTo(
-                clazz("Source", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE)),
-                dataClass("Target", Prop("value")),
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("value"),
+                        modifiers = listOf(VALUE),
+                        annotations = listOf(JVM_INLINE),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("value"),
+                    ),
             ),
-        "plainClassSource" to copyTo(clazz("Source", Prop("name")), dataClass("Target", Prop("name"), Prop("extra", INT))),
-        "sealedInterfaceSource" to copyTo(sealedInterface("Source", "name"), dataClass("Target", Prop("name"), Prop("extra", INT))),
+        "plainClassSource" to
+            copyTo(
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+            ),
+        "sealedInterfaceSource" to
+            copyTo(
+                source =
+                    sealedInterface(
+                        name = "Source",
+                        "name",
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+            ),
     )

@@ -154,14 +154,22 @@ internal fun Appendable.appendWhereClause(
 ) {
     val whereTypeParameters =
         typeParameters
-            .filter { (_, typeParam) -> typeParam.bounds.isCountMoreThan(2, include = true) }
+            .filter { (_, typeParam) ->
+                typeParam.bounds.isCountMoreThan(
+                    count = 2,
+                    include = true,
+                )
+            }
     if (whereTypeParameters.isEmpty()) return
     append(" where ")
     append(
         whereTypeParameters
             .flatMap { (name, typeParam) ->
                 typeParam.bounds.map {
-                    Pair(name, it)
+                    Pair(
+                        name,
+                        it,
+                    )
                 }
             }.joinToString(", ") { (name, bound) ->
                 "$name : ${bound.resolve().asString(omitPackages = omitPackages)}"

@@ -22,7 +22,16 @@ private val DOMAIN_ID = classNameOf("DomainId")
 private val NULLABLE_DOMAIN_ID = DOMAIN_ID.copy(nullable = true)
 
 private fun copyToMapAnno(vararg targetPropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CopyTo.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
+    AnnotationSpec
+        .builder(CopyTo.Map::class)
+        .apply {
+            targetPropertyNames.forEach {
+                addMember(
+                    "%S",
+                    it,
+                )
+            }
+        }.build()
 
 private val COPY_TO_EXCLUDE = AnnotationSpec.builder(CopyTo.Exclude::class).build()
 
@@ -47,112 +56,322 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         // String -> DomainId(value: String): id gets `= DomainId(this.id)`.
         "wrapIntoValueClass" to
             SnapshotScenario(
-                dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop("id"),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // DomainId(value: String) -> String: id gets `= this.id.value`.
         "unwrapFromValueClass" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id"), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop("id"),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // Source `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
         "underlyingTypeMismatch" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", INT), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = INT,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // String -> DomainId?: the non-null wrap upcasts into the nullable parameter.
         "wrapIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", NULLABLE_DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop("id"),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // String? -> DomainId?: id gets `= this.id?.let { DomainId(it) }`.
         "wrapFromNullableSourceIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_STRING), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", NULLABLE_DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // String? -> DomainId (non-null): unsound (null cannot wrap), id stays required + warning.
         "wrapFromNullableSourceIntoNonNullTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_STRING), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // DomainId -> String?: the non-null unwrap upcasts into the nullable parameter.
         "unwrapIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", NULLABLE_STRING), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // DomainId? -> String?: id gets `= this.id?.value`.
         "unwrapFromNullableSourceIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", NULLABLE_STRING), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // DomainId? -> String (non-null): `this.id?.value` is nullable, id stays required + warning.
         "unwrapFromNullableSourceIntoNonNullTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id"), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop("id"),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // DomainId(value: String?): a nullable source feeds the nullable underlying directly,
         // `= DomainId(this.id)` even into a non-null parameter.
         "wrapNullableUnderlyingFromNullableSource" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_STRING), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
-                valueClass("DomainId", underlyingType = NULLABLE_STRING),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    underlyingType = NULLABLE_STRING,
+                ),
             ),
         // DomainId(value: String?) -> String?: unwrapping yields the nullable underlying, `= this.id.value`.
         "unwrapNullableUnderlyingIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", NULLABLE_STRING), Prop("name")),
-                valueClass("DomainId", underlyingType = NULLABLE_STRING),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    underlyingType = NULLABLE_STRING,
+                ),
             ),
         // DomainId(value: String?) -> String (non-null): the unwrapped value is nullable, id stays
         // required + warning.
         "unwrapNullableUnderlyingIntoNonNullTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id"), Prop("name")),
-                valueClass("DomainId", underlyingType = NULLABLE_STRING),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop("id"),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    underlyingType = NULLABLE_STRING,
+                ),
             ),
         // String -> UserId(rawId: RawId(value: String)): id gets `= UserId(RawId(this.id))`.
         "chainedWrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", classNameOf("UserId")), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop("id"),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = classNameOf("UserId"),
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("RawId"),
-                valueClass("UserId", underlyingType = classNameOf("RawId"), underlyingName = "rawId"),
+                valueClass(
+                    name = "UserId",
+                    underlyingType = classNameOf("RawId"),
+                    underlyingName = "rawId",
+                ),
             ),
         // UserId(rawId: RawId(value: String)) -> String: id gets `= this.id.rawId.value`.
         "chainedUnwrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", classNameOf("UserId")), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id"), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = classNameOf("UserId"),
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop("id"),
+                    Prop("name"),
+                ),
                 valueClass("RawId"),
-                valueClass("UserId", underlyingType = classNameOf("RawId"), underlyingName = "rawId"),
+                valueClass(
+                    name = "UserId",
+                    underlyingType = classNameOf("RawId"),
+                    underlyingName = "rawId",
+                ),
             ),
         // String? -> UserId?: the chain wraps inside the safe call, `= this.id?.let { UserId(RawId(it)) }`.
         "chainedWrapFromNullableSourceIntoNullableTarget" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", NULLABLE_STRING), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", classNameOf("UserId").copy(nullable = true)), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = NULLABLE_STRING,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = classNameOf("UserId").copy(nullable = true),
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("RawId"),
-                valueClass("UserId", underlyingType = classNameOf("RawId"), underlyingName = "rawId"),
+                valueClass(
+                    name = "UserId",
+                    underlyingType = classNameOf("RawId"),
+                    underlyingName = "rawId",
+                ),
             ),
         // typealias DomainIdAlias = DomainId as the parameter type: the wrap constructor call
         // renders the RESOLVED class (`DomainId(this.id)`), not the alias.
@@ -160,31 +379,73 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             SnapshotScenario(
                 listOf(
                     inputFileSpec(
-                        GENERATED_PACKAGE,
-                        dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                        dataClass("Target", Prop("id", classNameOf("DomainIdAlias")), Prop("name")),
+                        packageName = GENERATED_PACKAGE,
+                        dataClass(
+                            name = "Source",
+                            Prop("id"),
+                            Prop("name"),
+                        ).withCopyTo(classNameOf("Target")),
+                        dataClass(
+                            name = "Target",
+                            Prop(
+                                name = "id",
+                                type = classNameOf("DomainIdAlias"),
+                            ),
+                            Prop("name"),
+                        ),
                         valueClass("DomainId"),
                     ).toBuilder()
-                        .addTypeAlias(TypeAliasSpec.builder("DomainIdAlias", DOMAIN_ID).build())
-                        .build(),
+                        .addTypeAlias(
+                            TypeAliasSpec
+                                .builder(
+                                    "DomainIdAlias",
+                                    DOMAIN_ID,
+                                ).build(),
+                        ).build(),
                 ),
             ),
         // @CopyTo.Map renames rawId -> id AND the types differ by the value class: the `.Map`
         // resolution converts too, `id: DomainId = DomainId(this.rawId)`.
         "mapRenamedWrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("rawId", paramAnnotation = copyToMapAnno("id")), Prop("name"))
-                    .withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "rawId",
+                        paramAnnotation = copyToMapAnno("id"),
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // @CopyTo.Exclude wins over the conversion: id stays required, no default, and NO
         // "@Exclude ... has no effect" warning (suppressing a conversion default IS effective).
         "excludeSuppressesConversion" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", paramAnnotation = COPY_TO_EXCLUDE), Prop("name"))
-                    .withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        paramAnnotation = COPY_TO_EXCLUDE,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("DomainId"),
             ),
         // Holder(wrapper: Wrapper) -> Wrapper(raw: Any): BOTH directions apply (unwrap extracts
@@ -192,39 +453,117 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         // `= this.item.wrapper`.
         "unwrapWinsOverWrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("item", classNameOf("Holder")), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("item", classNameOf("Wrapper")), Prop("name")),
-                valueClass("Wrapper", underlyingType = ANY, underlyingName = "raw"),
-                valueClass("Holder", underlyingType = classNameOf("Wrapper"), underlyingName = "wrapper"),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "item",
+                        type = classNameOf("Holder"),
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "item",
+                        type = classNameOf("Wrapper"),
+                    ),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "Wrapper",
+                    underlyingType = ANY,
+                    underlyingName = "raw",
+                ),
+                valueClass(
+                    name = "Holder",
+                    underlyingType = classNameOf("Wrapper"),
+                    underlyingName = "wrapper",
+                ),
             ),
         // A private value class constructor cannot be called from generated code: id stays
         // required + warning.
         "privateConstructorSkipsWrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
-                valueClass("DomainId", constructorVisibility = KModifier.PRIVATE),
+                dataClass(
+                    name = "Source",
+                    Prop("id"),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    constructorVisibility = KModifier.PRIVATE,
+                ),
             ),
         // An internal constructor in the SAME compilation is callable: id wraps normally.
         "internalConstructorWraps" to
             SnapshotScenario(
-                dataClass("Source", Prop("id"), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", DOMAIN_ID), Prop("name")),
-                valueClass("DomainId", constructorVisibility = KModifier.INTERNAL),
+                dataClass(
+                    name = "Source",
+                    Prop("id"),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    constructorVisibility = KModifier.INTERNAL,
+                ),
             ),
         // A private underlying property cannot be read from generated code: id stays required + warning.
         "privateUnderlyingSkipsUnwrap" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", DOMAIN_ID), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id"), Prop("name")),
-                valueClass("DomainId", propertyVisibility = KModifier.PRIVATE),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = DOMAIN_ID,
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop("id"),
+                    Prop("name"),
+                ),
+                valueClass(
+                    name = "DomainId",
+                    propertyVisibility = KModifier.PRIVATE,
+                ),
             ),
         // Two DIFFERENT value classes over the same underlying: unwrap + re-wrap is never mixed,
         // id stays required.
         "differentValueClassesMismatch" to
             SnapshotScenario(
-                dataClass("Source", Prop("id", classNameOf("SourceId")), Prop("name")).withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("id", classNameOf("TargetId")), Prop("name")),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "id",
+                        type = classNameOf("SourceId"),
+                    ),
+                    Prop("name"),
+                ).withCopyTo(classNameOf("Target")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "id",
+                        type = classNameOf("TargetId"),
+                    ),
+                    Prop("name"),
+                ),
                 valueClass("SourceId"),
                 valueClass("TargetId"),
             ),

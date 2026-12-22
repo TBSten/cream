@@ -17,7 +17,16 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CopyToChildren.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
+    AnnotationSpec
+        .builder(CopyToChildren.Map::class)
+        .apply {
+            targetPropertyNames.forEach {
+                addMember(
+                    "%S",
+                    it,
+                )
+            }
+        }.build()
 
 private val EXCLUDE = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
 
@@ -33,19 +42,35 @@ private fun mappedChild(
     getterOverrides: List<Pair<String, String>> = emptyList(),
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
-    (ownProps + overrideProps).forEach { constructor.addParameter(it.name, it.type) }
+    (ownProps + overrideProps).forEach {
+        constructor.addParameter(
+            it.name,
+            it.type,
+        )
+    }
     return TypeSpec
         .classBuilder(name)
         .addModifiers(DATA)
         .addSuperinterface(parent)
         .primaryConstructor(constructor.build())
         .apply {
-            ownProps.forEach { addProperty(PropertySpec.builder(it.name, it.type).initializer(it.name).build()) }
+            ownProps.forEach {
+                addProperty(
+                    PropertySpec
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).initializer(it.name)
+                        .build(),
+                )
+            }
             overrideProps.forEach {
                 addProperty(
                     PropertySpec
-                        .builder(it.name, it.type)
-                        .addModifiers(OVERRIDE)
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).addModifiers(OVERRIDE)
                         .initializer(it.name)
                         .build(),
                 )
@@ -53,10 +78,18 @@ private fun mappedChild(
             getterOverrides.forEach { (parentProp, ctorProp) ->
                 addProperty(
                     PropertySpec
-                        .builder(parentProp, STRING)
-                        .addModifiers(OVERRIDE)
-                        .getter(FunSpec.getterBuilder().addStatement("return %N", ctorProp).build())
-                        .build(),
+                        .builder(
+                            parentProp,
+                            STRING,
+                        ).addModifiers(OVERRIDE)
+                        .getter(
+                            FunSpec
+                                .getterBuilder()
+                                .addStatement(
+                                    "return %N",
+                                    ctorProp,
+                                ).build(),
+                        ).build(),
                 )
             }
         }.build()
@@ -68,15 +101,22 @@ private fun mapAndExcludeParent(): TypeSpec =
         .addModifiers(SEALED)
         .addProperty(
             PropertySpec
-                .builder("sourceName", STRING)
-                .addAnnotation(mapAnno("targetName"))
+                .builder(
+                    "sourceName",
+                    STRING,
+                ).addAnnotation(mapAnno("targetName"))
                 .addAnnotation(EXCLUDE)
                 .build(),
-        ).addProperty(PropertySpec.builder("shared", STRING).build())
-        .addType(
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    "shared",
+                    STRING,
+                ).build(),
+        ).addType(
             mappedChild(
-                "Child",
-                classNameOf("Source"),
+                name = "Child",
+                parent = classNameOf("Source"),
                 ownProps = listOf(Prop("targetName")),
                 overrideProps = listOf(Prop("shared")),
                 getterOverrides = listOf("sourceName" to "targetName"),
@@ -88,13 +128,20 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
         "propertyMapping" to
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("sourceName", paramAnnotation = mapAnno("targetName")), Prop("shared")),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop(
+                                name = "sourceName",
+                                paramAnnotation = mapAnno("targetName"),
+                            ),
+                            Prop("shared"),
+                        ),
                     children =
                         listOf(
                             mappedChild(
-                                "Child",
-                                classNameOf("Source"),
+                                name = "Child",
+                                parent = classNameOf("Source"),
                                 ownProps = listOf(Prop("targetName")),
                                 overrideProps = listOf(Prop("shared")),
                                 getterOverrides = listOf("sourceName" to "targetName"),
@@ -105,13 +152,20 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
         "mapToNonexistentProperty" to
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("sourceName", paramAnnotation = mapAnno("missingTarget")), Prop("shared")),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop(
+                                name = "sourceName",
+                                paramAnnotation = mapAnno("missingTarget"),
+                            ),
+                            Prop("shared"),
+                        ),
                     children =
                         listOf(
                             mappedChild(
-                                "Child",
-                                classNameOf("Source"),
+                                name = "Child",
+                                parent = classNameOf("Source"),
                                 ownProps = listOf(Prop("targetName")),
                                 overrideProps = listOf(Prop("shared")),
                                 getterOverrides = listOf("sourceName" to "targetName"),
@@ -122,13 +176,20 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
         "mapOverridesNameMatch" to
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("alpha"), Prop("beta", paramAnnotation = mapAnno("alpha"))),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop("alpha"),
+                            Prop(
+                                name = "beta",
+                                paramAnnotation = mapAnno("alpha"),
+                            ),
+                        ),
                     children =
                         listOf(
                             mappedChild(
-                                "Child",
-                                classNameOf("Source"),
+                                name = "Child",
+                                parent = classNameOf("Source"),
                                 overrideProps = listOf(Prop("alpha")),
                                 getterOverrides = listOf("beta" to "alpha"),
                             ),
@@ -138,19 +199,29 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
         "mapToDifferentNamePerChild" to
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("sourceId", paramAnnotation = mapAnno("idA", "idB"))),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop(
+                                name = "sourceId",
+                                paramAnnotation =
+                                    mapAnno(
+                                        "idA",
+                                        "idB",
+                                    ),
+                            ),
+                        ),
                     children =
                         listOf(
                             mappedChild(
-                                "ChildA",
-                                classNameOf("Source"),
+                                name = "ChildA",
+                                parent = classNameOf("Source"),
                                 ownProps = listOf(Prop("idA")),
                                 getterOverrides = listOf("sourceId" to "idA"),
                             ),
                             mappedChild(
-                                "ChildB",
-                                classNameOf("Source"),
+                                name = "ChildB",
+                                parent = classNameOf("Source"),
                                 ownProps = listOf(Prop("idB")),
                                 getterOverrides = listOf("sourceId" to "idB"),
                             ),

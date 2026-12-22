@@ -3,9 +3,15 @@ package me.tbsten.cream.test.copyFrom
 import me.tbsten.cream.CopyFrom
 
 // Property mapping with @CopyFrom.Map
-@CopyFrom(DataModel::class, UiModel::class)
+@CopyFrom(
+    DataModel::class,
+    UiModel::class,
+)
 data class DomainModel(
-    @CopyFrom.Map("dataId", "uiId")
+    @CopyFrom.Map(
+        "dataId",
+        "uiId",
+    )
     val domainId: String,
     val name: String,
 )

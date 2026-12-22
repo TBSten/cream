@@ -39,24 +39,77 @@ internal fun transformBuiltIns(
         is Byte -> formatByte(value)
         is Float -> formatFloat(value)
         is Double -> formatDouble(value)
-        is BigDecimal -> "BigDecimal(${buildKotlinCodeLikeString(value.toString(), indent, className, fallback, transform)})"
-        is BigInteger -> "BigInteger(${buildKotlinCodeLikeString(value.toString(), indent, className, fallback, transform)})"
-        is UInt -> "${buildKotlinCodeLikeString(value, indent, className, fallback, transform)}u"
-        is ULong -> "${buildKotlinCodeLikeString(value.toLong(), indent, className, fallback, transform)}uL"
-        is UShort -> "${buildKotlinCodeLikeString(value.toShort(), indent, className, fallback, transform)}.toUShort()"
-        is UByte -> "${buildKotlinCodeLikeString(value.toByte(), indent, className, fallback, transform)}.toUByte()"
+        is BigDecimal -> "BigDecimal(${buildKotlinCodeLikeString(value = value.toString(), indent = indent, className = className, fallback = fallback, transform = transform)})"
+        is BigInteger -> "BigInteger(${buildKotlinCodeLikeString(value = value.toString(), indent = indent, className = className, fallback = fallback, transform = transform)})"
+        is UInt -> "${buildKotlinCodeLikeString(value = value, indent = indent, className = className, fallback = fallback, transform = transform)}u"
+        is ULong -> "${buildKotlinCodeLikeString(value = value.toLong(), indent = indent, className = className, fallback = fallback, transform = transform)}uL"
+        is UShort -> "${buildKotlinCodeLikeString(value = value.toShort(), indent = indent, className = className, fallback = fallback, transform = transform)}.toUShort()"
+        is UByte -> "${buildKotlinCodeLikeString(value = value.toByte(), indent = indent, className = className, fallback = fallback, transform = transform)}.toUByte()"
         is Number -> value.toString()
         is Enum<*> -> "${className(value)}.${value.name.escapeKotlinIdentifierIfNeeded()}"
-        is LocalDateTime -> "LocalDateTime.parse(${buildKotlinCodeLikeString(value.toString(), indent, className, fallback, transform)})"
-        is LocalDate -> "LocalDate.parse(${buildKotlinCodeLikeString(value.toString(), indent, className, fallback, transform)})"
-        is LocalTime -> "LocalTime.parse(${buildKotlinCodeLikeString(value.toString(), indent, className, fallback, transform)})"
-        is Duration -> "Duration.parseIsoString(${buildKotlinCodeLikeString(value.toIsoString(), indent, className, fallback, transform)})"
-        is Throwable -> formatThrowable(value, indent, className, fallback, transform)
+        is LocalDateTime -> "LocalDateTime.parse(${buildKotlinCodeLikeString(
+            value = value.toString(),
+            indent = indent,
+            className = className,
+            fallback = fallback,
+            transform = transform,
+        )})"
+        is LocalDate -> "LocalDate.parse(${buildKotlinCodeLikeString(
+            value = value.toString(),
+            indent = indent,
+            className = className,
+            fallback = fallback,
+            transform = transform,
+        )})"
+        is LocalTime -> "LocalTime.parse(${buildKotlinCodeLikeString(
+            value = value.toString(),
+            indent = indent,
+            className = className,
+            fallback = fallback,
+            transform = transform,
+        )})"
+        is Duration -> "Duration.parseIsoString(${buildKotlinCodeLikeString(
+            value = value.toIsoString(),
+            indent = indent,
+            className = className,
+            fallback = fallback,
+            transform = transform,
+        )})"
+        is Throwable ->
+            formatThrowable(
+                value = value,
+                indent = indent,
+                className = className,
+                fallback = fallback,
+                transform = transform,
+            )
         is Pair<*, *> -> {
-            val first = buildKotlinCodeLikeString(value.first, indent, className, fallback, transform)
-            val second = buildKotlinCodeLikeString(value.second, indent, className, fallback, transform)
+            val first =
+                buildKotlinCodeLikeString(
+                    value = value.first,
+                    indent = indent,
+                    className = className,
+                    fallback = fallback,
+                    transform = transform,
+                )
+            val second =
+                buildKotlinCodeLikeString(
+                    value = value.second,
+                    indent = indent,
+                    className = className,
+                    fallback = fallback,
+                    transform = transform,
+                )
             if ('\n' in first || '\n' in second) {
-                buildMultiLineCall("Pair", listOf(first, second), indent)
+                buildMultiLineCall(
+                    funcName = "Pair",
+                    items =
+                        listOf(
+                            first,
+                            second,
+                        ),
+                    indent = indent,
+                )
             } else {
                 "$first to $second"
             }
@@ -67,9 +120,27 @@ internal fun transformBuiltIns(
                 funcName = "Triple",
                 items =
                     listOf(
-                        buildKotlinCodeLikeString(value.first, indent, className, fallback, transform),
-                        buildKotlinCodeLikeString(value.second, indent, className, fallback, transform),
-                        buildKotlinCodeLikeString(value.third, indent, className, fallback, transform),
+                        buildKotlinCodeLikeString(
+                            value = value.first,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        ),
+                        buildKotlinCodeLikeString(
+                            value = value.second,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        ),
+                        buildKotlinCodeLikeString(
+                            value = value.third,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        ),
                     ),
                 indent = indent,
             )
@@ -79,9 +150,21 @@ internal fun transformBuiltIns(
                 funcName = "mapOf",
                 items =
                     value.entries.map { (k, v) ->
-                        buildKotlinCodeLikeString(k, indent, className, fallback, transform) +
+                        buildKotlinCodeLikeString(
+                            value = k,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        ) +
                             " to " +
-                            buildKotlinCodeLikeString(v, indent, className, fallback, transform)
+                            buildKotlinCodeLikeString(
+                                value = v,
+                                indent = indent,
+                                className = className,
+                                fallback = fallback,
+                                transform = transform,
+                            )
                     },
                 indent = indent,
             )
@@ -89,109 +172,227 @@ internal fun transformBuiltIns(
         is Set<*> ->
             buildMultiLineCall(
                 funcName = "setOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is List<*> ->
             buildMultiLineCall(
                 funcName = "listOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is Array<*> ->
             buildMultiLineCall(
                 funcName = "arrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is IntArray ->
             buildMultiLineCall(
                 funcName = "intArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is LongArray ->
             buildMultiLineCall(
                 funcName = "longArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is ShortArray ->
             buildMultiLineCall(
                 funcName = "shortArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is ByteArray ->
             buildMultiLineCall(
                 funcName = "byteArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is FloatArray ->
             buildMultiLineCall(
                 funcName = "floatArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is DoubleArray ->
             buildMultiLineCall(
                 funcName = "doubleArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is CharArray ->
             buildMultiLineCall(
                 funcName = "charArrayOf",
-                items = value.map { buildKotlinCodeLikeString(it, indent, className, fallback, transform) },
+                items =
+                    value.map {
+                        buildKotlinCodeLikeString(
+                            value = it,
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )
+                    },
                 indent = indent,
             )
 
         is UIntArray ->
             buildMultiLineCall(
                 funcName = "uIntArrayOf",
-                items = value.map { "${buildKotlinCodeLikeString(it, indent, className, fallback, transform)}u" },
+                items = value.map { "${buildKotlinCodeLikeString(value = it, indent = indent, className = className, fallback = fallback, transform = transform)}u" },
                 indent = indent,
             )
 
         is ULongArray ->
             buildMultiLineCall(
                 funcName = "uLongArrayOf",
-                items = value.map { "${buildKotlinCodeLikeString(it.toLong(), indent, className, fallback, transform)}uL" },
+                items = value.map { "${buildKotlinCodeLikeString(value = it.toLong(), indent = indent, className = className, fallback = fallback, transform = transform)}uL" },
                 indent = indent,
             )
 
         is UShortArray ->
             buildMultiLineCall(
                 funcName = "uShortArrayOf",
-                items = value.map { "${buildKotlinCodeLikeString(it.toShort(), indent, className, fallback, transform)}.toUShort()" },
+                items =
+                    value.map {
+                        "${buildKotlinCodeLikeString(
+                            value = it.toShort(),
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )}.toUShort()"
+                    },
                 indent = indent,
             )
 
         is UByteArray ->
             buildMultiLineCall(
                 funcName = "uByteArrayOf",
-                items = value.map { "${buildKotlinCodeLikeString(it.toByte(), indent, className, fallback, transform)}.toUByte()" },
+                items =
+                    value.map {
+                        "${buildKotlinCodeLikeString(
+                            value = it.toByte(),
+                            indent = indent,
+                            className = className,
+                            fallback = fallback,
+                            transform = transform,
+                        )}.toUByte()"
+                    },
                 indent = indent,
             )
 
-        is KClass<*> -> formatKClass(value, className)
+        is KClass<*> ->
+            formatKClass(
+                value = value,
+                className = className,
+            )
         else -> {
             val kClass = value::class
 
             when {
                 kClass.objectInstance != null -> className(value)
                 kClass.isData || kClass.isValue ->
-                    buildClassExpression(value, indent, className, fallback, transform)
+                    buildClassExpression(
+                        value = value,
+                        indent = indent,
+                        className = className,
+                        fallback = fallback,
+                        transform = transform,
+                    )
 
                 else -> transform(value)
             }
@@ -288,7 +489,13 @@ private fun buildClassExpression(
 
             @Suppress("UNCHECKED_CAST")
             val propValue = (property as KProperty1<Any, *>).get(value)
-            "${name.escapeKotlinIdentifierIfNeeded()} = ${buildKotlinCodeLikeString(propValue, indent, className, fallback, transform)}"
+            "${name.escapeKotlinIdentifierIfNeeded()} = ${buildKotlinCodeLikeString(
+                value = propValue,
+                indent = indent,
+                className = className,
+                fallback = fallback,
+                transform = transform,
+            )}"
         }
     if (parts.isEmpty()) return "${className(value)}()"
     val body =
@@ -311,7 +518,7 @@ private fun formatThrowable(
     return if (msg == null) {
         "$cls()"
     } else {
-        "$cls(${buildKotlinCodeLikeString(msg, indent, className, fallback, transform)})"
+        "$cls(${buildKotlinCodeLikeString(value = msg, indent = indent, className = className, fallback = fallback, transform = transform)})"
     }
 }
 

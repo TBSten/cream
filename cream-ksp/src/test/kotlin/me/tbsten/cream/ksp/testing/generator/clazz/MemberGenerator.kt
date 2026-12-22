@@ -17,7 +17,11 @@ internal fun Generator.Companion.property(
     type: Generator<TypeName> = basicType(),
 ): Generator<PropertySpec> =
     type.map { typeName ->
-        PropertySpec.builder(name, typeName).build()
+        PropertySpec
+            .builder(
+                name,
+                typeName,
+            ).build()
     }
 
 /**

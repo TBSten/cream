@@ -12,38 +12,74 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
         "leafPropertiesSweep" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("data"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("error", INT))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("data")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "error",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "transitiveNestedLeaves" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Root",
+                    name = "Root",
                     children =
                         listOf(
                             nestedSealed(
-                                "Middle",
-                                classNameOf("Root"),
-                                childClass("Leaf", classNameOf("Root", "Middle"), props = listOf(Prop("data"))),
+                                name = "Middle",
+                                parent = classNameOf("Root"),
+                                childClass(
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Root",
+                                            "Middle",
+                                        ),
+                                    props = listOf(Prop("data")),
+                                ),
                             ),
-                            objectChild("Other", classNameOf("Root")),
+                            objectChild(
+                                name = "Other",
+                                parent = classNameOf("Root"),
+                            ),
                         ),
                 ),
             ),
         "mergedSameNameLeafProps" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("value"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("value"))),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("value")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("value")),
+                            ),
                         ),
                 ),
             ),

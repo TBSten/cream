@@ -31,10 +31,20 @@ internal fun CreamCompilationResult.kspSourcesDir(): File = compilation.kspSourc
  *   this collapse.
  */
 internal fun CreamCompilationResult.normalizedCompilerOutput(): String {
-    val tmpDir = System.getProperty("java.io.tmpdir").trimEnd('/', '\\')
+    val tmpDir =
+        System.getProperty("java.io.tmpdir").trimEnd(
+            '/',
+            '\\',
+        )
     return compilerOutput
-        .replace(tmpDir, "<TMPDIR>")
-        .replace(Regex("Kotlin-Compilation\\d+"), "Kotlin-Compilation<N>")
-        .replace(Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"), "\n\t<stack trace omitted>")
-        .trimEnd() + if (compilerOutput.isEmpty()) "" else "\n"
+        .replace(
+            tmpDir,
+            "<TMPDIR>",
+        ).replace(
+            Regex("Kotlin-Compilation\\d+"),
+            "Kotlin-Compilation<N>",
+        ).replace(
+            Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"),
+            "\n\t<stack trace omitted>",
+        ).trimEnd() + if (compilerOutput.isEmpty()) "" else "\n"
 }

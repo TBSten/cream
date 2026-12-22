@@ -7,7 +7,10 @@ data class FunNameSrc(
     val shared: String,
 )
 
-@CopyFrom(FunNameSrc::class, funName = "build" + CopyTargetSimpleName)
+@CopyFrom(
+    FunNameSrc::class,
+    funName = "build" + CopyTargetSimpleName,
+)
 data class FunNameDst(
     val shared: String,
     val extra: Int,

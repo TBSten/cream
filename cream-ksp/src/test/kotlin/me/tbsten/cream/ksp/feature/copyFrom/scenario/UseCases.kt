@@ -23,7 +23,12 @@ private fun uiStateChild(
     overrides: Set<String>,
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
-    props.forEach { constructor.addParameter(it.name, it.type) }
+    props.forEach {
+        constructor.addParameter(
+            it.name,
+            it.type,
+        )
+    }
     return TypeSpec
         .classBuilder(name)
         .addModifiers(DATA)
@@ -33,8 +38,10 @@ private fun uiStateChild(
             props.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply { if (p.name in overrides) addModifiers(OVERRIDE) }
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply { if (p.name in overrides) addModifiers(OVERRIDE) }
                         .initializer(p.name)
                         .build(),
                 )
@@ -48,31 +55,70 @@ internal fun itemDetailTransitionsFromTargetsUseCase(): SnapshotScenario {
     val shared =
         listOf(
             Prop("itemId"),
-            Prop("isBookmarked", BOOLEAN),
-            Prop("snackbarMessage", NULLABLE_STRING),
+            Prop(
+                name = "isBookmarked",
+                type = BOOLEAN,
+            ),
+            Prop(
+                name = "snackbarMessage",
+                type = NULLABLE_STRING,
+            ),
         )
     val sharedNames = shared.map { it.name }.toSet()
     return SnapshotScenario(
         TypeSpec
             .interfaceBuilder("ItemDetailUiState")
             .addModifiers(SEALED)
-            .apply { shared.forEach { addProperty(PropertySpec.builder(it.name, it.type).build()) } }
-            .addType(uiStateChild("Loading", parent, props = shared, overrides = sharedNames))
-            .addType(
+            .apply {
+                shared.forEach {
+                    addProperty(
+                        PropertySpec
+                            .builder(
+                                it.name,
+                                it.type,
+                            ).build(),
+                    )
+                }
+            }.addType(
                 uiStateChild(
-                    "Success",
-                    parent,
-                    props = listOf(shared[0], Prop("item", classNameOf("Item")), shared[1], shared[2]),
+                    name = "Loading",
+                    parent = parent,
+                    props = shared,
+                    overrides = sharedNames,
+                ),
+            ).addType(
+                uiStateChild(
+                    name = "Success",
+                    parent = parent,
+                    props =
+                        listOf(
+                            shared[0],
+                            Prop(
+                                name = "item",
+                                type = classNameOf("Item"),
+                            ),
+                            shared[1],
+                            shared[2],
+                        ),
                     overrides = sharedNames,
                 ).withCopyFrom(loading),
             ).addType(
                 uiStateChild(
-                    "Error",
-                    parent,
-                    props = listOf(shared[0], Prop("message"), shared[1], shared[2]),
+                    name = "Error",
+                    parent = parent,
+                    props =
+                        listOf(
+                            shared[0],
+                            Prop("message"),
+                            shared[1],
+                            shared[2],
+                        ),
                     overrides = sharedNames,
                 ).withCopyFrom(loading),
             ).build(),
-        dataClass("Item", Prop("id")),
+        dataClass(
+            name = "Item",
+            Prop("id"),
+        ),
     )
 }

@@ -27,15 +27,55 @@ internal fun TypeSpec.withCopyMapping(
         .addAnnotation(
             AnnotationSpec
                 .builder(CopyMapping::class)
-                .addMember("%T::class", source)
-                .addMember("%T::class", target)
-                .apply {
-                    if (canReverse) addMember("%L = %L", CopyMapping::canReverse.name, true)
-                    if (properties.isNotEmpty()) addMember("%L = %L", CopyMapping::properties.name, propertiesBlock(properties))
-                    if (excludes.isNotEmpty()) addMember("%L = %L", CopyMapping::excludes.name, excludesBlock(excludes))
-                    if (visibility != null) addMember("${CopyMapping::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CopyMapping::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CopyMapping::funName.name, funName)
+                .addMember(
+                    "%T::class",
+                    source,
+                ).addMember(
+                    "%T::class",
+                    target,
+                ).apply {
+                    if (canReverse) {
+                        addMember(
+                            "%L = %L",
+                            CopyMapping::canReverse.name,
+                            true,
+                        )
+                    }
+                    if (properties.isNotEmpty()) {
+                        addMember(
+                            "%L = %L",
+                            CopyMapping::properties.name,
+                            propertiesBlock(properties),
+                        )
+                    }
+                    if (excludes.isNotEmpty()) {
+                        addMember(
+                            "%L = %L",
+                            CopyMapping::excludes.name,
+                            excludesBlock(excludes),
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            "${CopyMapping::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyMapping::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyMapping::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -56,14 +96,14 @@ internal fun copyMapping(
 ): SnapshotScenario =
     SnapshotScenario(
         holder.withCopyMapping(
-            classNameOf(source.name!!),
-            classNameOf(target.name!!),
-            canReverse,
-            properties,
-            excludes,
-            visibility,
-            kdoc,
-            funName,
+            source = classNameOf(source.name!!),
+            target = classNameOf(target.name!!),
+            canReverse = canReverse,
+            properties = properties,
+            excludes = excludes,
+            visibility = visibility,
+            kdoc = kdoc,
+            funName = funName,
         ),
         source,
         target,
@@ -76,7 +116,12 @@ private fun propertiesBlock(properties: List<Pair<String, String>>): CodeBlock =
         .apply {
             properties.forEachIndexed { index, (source, target) ->
                 if (index > 0) add(", ")
-                add("%T(source = %S, target = %S)", CopyMapping.Map::class, source, target)
+                add(
+                    "%T(source = %S, target = %S)",
+                    CopyMapping.Map::class,
+                    source,
+                    target,
+                )
             }
         }.add("]")
         .build()
@@ -88,7 +133,10 @@ private fun excludesBlock(excludes: List<String>): CodeBlock =
         .apply {
             excludes.forEachIndexed { index, name ->
                 if (index > 0) add(", ")
-                add("%S", name)
+                add(
+                    "%S",
+                    name,
+                )
             }
         }.add("]")
         .build()

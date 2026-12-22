@@ -47,7 +47,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "count"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaMissingAbstractProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -78,7 +82,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "extra"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaUnmappedParameterWithoutDefault.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -109,7 +117,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "not assignable"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaReturnTypeNotAssignable.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -143,7 +155,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "@SealedCopy.Via"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.multipleViaFunctions.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -177,7 +193,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContainOnlyOnce "does not supply every abstract property"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaErrorReportedOncePerSealedClass.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

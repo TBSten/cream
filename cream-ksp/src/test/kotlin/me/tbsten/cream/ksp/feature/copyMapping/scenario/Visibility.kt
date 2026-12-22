@@ -17,41 +17,112 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalTargetClass" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(INTERNAL, DATA)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers =
+                            listOf(
+                                INTERNAL,
+                                DATA,
+                            ),
+                    ),
             ),
         "propertyVisibilities" to
             copyMapping(
-                mappingHolder(),
-                dataClass(
-                    "Source",
-                    Prop("publicProp"),
-                    Prop("internalProp", INT, visibility = INTERNAL),
-                    Prop("privateProp", BOOLEAN, visibility = PRIVATE),
-                ),
-                dataClass("Target", Prop("publicProp"), Prop("extra")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("publicProp"),
+                        Prop(
+                            name = "internalProp",
+                            type = INT,
+                            visibility = INTERNAL,
+                        ),
+                        Prop(
+                            name = "privateProp",
+                            type = BOOLEAN,
+                            visibility = PRIVATE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("publicProp"),
+                        Prop("extra"),
+                    ),
             ),
         "visibilityOverridePublic" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.PUBLIC,
             ),
         "visibilityOverrideInternal" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
             ),
         // canReverse + visibility: the same modifier must land on BOTH the forward and reverse functions.
         "visibilityOverrideReversed" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared"), Prop("sourceOnly", INT)),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 canReverse = true,
                 visibility = CopyVisibility.INTERNAL,
             ),

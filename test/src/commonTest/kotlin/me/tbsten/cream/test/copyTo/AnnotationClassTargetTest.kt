@@ -6,7 +6,11 @@ import io.kotest.matchers.shouldBe
 class AnnotationClassTargetTest :
     FreeSpec({
         "dataClassToAnnotationClass" {
-            val source = AnnotationClassSource(name = "hello", count = 3)
+            val source =
+                AnnotationClassSource(
+                    name = "hello",
+                    count = 3,
+                )
 
             val target: AnnotationClassTarget = source.copyToAnnotationClassTarget()
 
@@ -15,7 +19,11 @@ class AnnotationClassTargetTest :
         }
 
         "dataClassToAnnotationClassWithOverride" {
-            val source = AnnotationClassSource(name = "hello", count = 3)
+            val source =
+                AnnotationClassSource(
+                    name = "hello",
+                    count = 3,
+                )
 
             val target = source.copyToAnnotationClassTarget(count = 99)
 

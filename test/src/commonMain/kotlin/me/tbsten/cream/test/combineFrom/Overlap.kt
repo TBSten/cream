@@ -18,7 +18,10 @@ data class OverlapSourceB(
     val uniqueB: Int,
 )
 
-@CombineFrom(OverlapSourceA::class, OverlapSourceB::class)
+@CombineFrom(
+    OverlapSourceA::class,
+    OverlapSourceB::class,
+)
 data class OverlapTarget(
     val shared: String,
     val uniqueA: String,

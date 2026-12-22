@@ -36,8 +36,14 @@ data class OverlapTargetModel(
     sources = [LibDModel::class, LibEModel::class],
     target = OverlapTargetModel::class,
     properties = [
-        CombineMapping.Map(source = "specificD", target = "valueA"),
-        CombineMapping.Map(source = "specificE", target = "valueB"),
+        CombineMapping.Map(
+            source = "specificD",
+            target = "valueA",
+        ),
+        CombineMapping.Map(
+            source = "specificE",
+            target = "valueB",
+        ),
     ],
 )
 private object OverlapMapping

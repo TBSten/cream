@@ -15,11 +15,23 @@ private fun kdocValue(
 ): CodeBlock =
     CodeBlock
         .builder()
-        .add("%T(%L = %S", KDoc::class, KDoc::description.name, description)
-        .apply {
+        .add(
+            "%T(%L = %S",
+            KDoc::class,
+            KDoc::description.name,
+            description,
+        ).apply {
             if (examples.isNotEmpty()) {
-                add(", %L = [", KDoc::examples.name)
-                examples.forEachIndexed { index, example -> add(if (index == 0) "%S" else ", %S", example) }
+                add(
+                    ", %L = [",
+                    KDoc::examples.name,
+                )
+                examples.forEachIndexed { index, example ->
+                    add(
+                        if (index == 0) "%S" else ", %S",
+                        example,
+                    )
+                }
                 add("]")
             }
         }.add(")")
@@ -29,16 +41,54 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "description" to
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
                 kdoc = kdocValue("Custom description for the combine function."),
             ),
         "descriptionAndExamples" to
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
-                kdoc = kdocValue("Use this only when migrating.", "# Recommended\n\nval target = source.copyToTarget()"),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
+                kdoc =
+                    kdocValue(
+                        description = "Use this only when migrating.",
+                        "# Recommended\n\nval target = source.copyToTarget()",
+                    ),
             ),
     )

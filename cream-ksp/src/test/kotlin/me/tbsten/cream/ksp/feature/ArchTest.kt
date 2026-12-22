@@ -70,8 +70,12 @@ internal class ArchTest :
                 "context(ProcessContext) な internal fun processXxx(): List<KSAnnotated> を公開する" {
                     val entryPoints =
                         files
-                            .flatMap { it.functions(includeNested = false, includeLocal = false) }
-                            .filter { it.name.startsWith("process") }
+                            .flatMap {
+                                it.functions(
+                                    includeNested = false,
+                                    includeLocal = false,
+                                )
+                            }.filter { it.name.startsWith("process") }
 
                     withClue("process* なトップレベル関数を公開していない") {
                         entryPoints.isNotEmpty() shouldBe true

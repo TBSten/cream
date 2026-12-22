@@ -32,12 +32,20 @@ private fun subtypeChildrenHierarchy(): List<TypeSpec> {
                     .constructorBuilder()
                     .addParameter(
                         ParameterSpec
-                            .builder("x", STRING)
-                            .addAnnotation(parentOptional(propertyName = "acc"))
+                            .builder(
+                                "x",
+                                STRING,
+                            ).addAnnotation(parentOptional(propertyName = "acc"))
                             .build(),
                     ).build(),
-            ).addProperty(PropertySpec.builder("x", STRING).initializer("x").build())
-            .build()
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "x",
+                        STRING,
+                    ).initializer("x")
+                    .build(),
+            ).build()
     val leaf =
         TypeSpec
             .classBuilder("Leaf")
@@ -46,16 +54,30 @@ private fun subtypeChildrenHierarchy(): List<TypeSpec> {
             .primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter("x", STRING)
                     .addParameter(
+                        "x",
+                        STRING,
+                    ).addParameter(
                         ParameterSpec
-                            .builder("y", STRING)
-                            .addAnnotation(parentOptional(propertyName = "acc"))
+                            .builder(
+                                "y",
+                                STRING,
+                            ).addAnnotation(parentOptional(propertyName = "acc"))
                             .build(),
                     ).build(),
-            ).addProperty(PropertySpec.builder("y", STRING).initializer("y").build())
-            .build()
-    return listOf(source, middle, leaf)
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "y",
+                        STRING,
+                    ).initializer("y")
+                    .build(),
+            ).build()
+    return listOf(
+        source,
+        middle,
+        leaf,
+    )
 }
 
 /**
@@ -74,8 +96,10 @@ private fun diamondHierarchy(): List<TypeSpec> {
             .addSuperinterface(classNameOf("Root"))
             .addProperty(
                 PropertySpec
-                    .builder("x", STRING)
-                    .addAnnotation(parentOptional())
+                    .builder(
+                        "x",
+                        STRING,
+                    ).addAnnotation(parentOptional())
                     .build(),
             ).build()
     val leaf =
@@ -83,15 +107,28 @@ private fun diamondHierarchy(): List<TypeSpec> {
             .classBuilder("Leaf")
             .addSuperinterface(classNameOf("MidA"))
             .addSuperinterface(classNameOf("MidB"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("x", STRING).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "x",
+                        STRING,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("x", STRING)
-                    .addModifiers(KModifier.OVERRIDE)
+                    .builder(
+                        "x",
+                        STRING,
+                    ).addModifiers(KModifier.OVERRIDE)
                     .initializer("x")
                     .build(),
             ).build()
-    return listOf(root, mid("MidA"), mid("MidB"), leaf)
+    return listOf(
+        root,
+        mid("MidA"),
+        mid("MidB"),
+        leaf,
+    )
 }
 
 internal fun mergeScenarios(): Generator<SnapshotScenario> =
@@ -99,26 +136,49 @@ internal fun mergeScenarios(): Generator<SnapshotScenario> =
         "twoChildrenMerged" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("message"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(parentOptionalProp("message"))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("message")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("message")),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "mergeAcrossIntermediateAncestors" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Root",
+                    name = "Root",
                     children =
                         listOf(
-                            childClass("Direct", classNameOf("Root"), props = listOf(parentOptionalProp("id"))),
+                            childClass(
+                                name = "Direct",
+                                parent = classNameOf("Root"),
+                                props = listOf(parentOptionalProp("id")),
+                            ),
                             nestedSealed(
-                                "Middle",
-                                classNameOf("Root"),
-                                childClass("Leaf", classNameOf("Root", "Middle"), props = listOf(parentOptionalProp("id"))),
+                                name = "Middle",
+                                parent = classNameOf("Root"),
+                                childClass(
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Root",
+                                            "Middle",
+                                        ),
+                                    props = listOf(parentOptionalProp("id")),
+                                ),
                             ),
                         ),
                 ),

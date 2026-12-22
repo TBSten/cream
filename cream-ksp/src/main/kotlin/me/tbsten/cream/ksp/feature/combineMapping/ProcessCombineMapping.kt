@@ -75,7 +75,10 @@ private fun parseCombineMapping(
         }
 
     if (sourceClasses.size < 2) {
-        logger.reportCombineMappingInsufficientSources(annotatedDeclaration, sourceClasses.size)
+        logger.reportCombineMappingInsufficientSources(
+            annotatedDeclaration = annotatedDeclaration,
+            actualCount = sourceClasses.size,
+        )
         return null
     }
 
@@ -83,7 +86,10 @@ private fun parseCombineMapping(
         if (sourceClass.classKind != ClassKind.CLASS &&
             sourceClass.classKind != ClassKind.ANNOTATION_CLASS
         ) {
-            logger.reportCombineMappingInvalidSourceKind(annotatedDeclaration, sourceClass)
+            logger.reportCombineMappingInvalidSourceKind(
+                annotatedDeclaration = annotatedDeclaration,
+                sourceClass = sourceClass,
+            )
             return null
         }
     }
@@ -105,7 +111,10 @@ private fun parseCombineMapping(
 
 context(processContext: ProcessContext)
 internal fun processCombineMapping(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (combineMappingTargets, invalidCombineMappingTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -121,7 +130,11 @@ internal fun processCombineMapping(): List<KSAnnotated> =
             val rawAnnotations = target.annotationsOf(CombineMapping::class).toList()
             val parsedMappings =
                 rawAnnotations.map { rawAnnotation ->
-                    parseCombineMapping(rawAnnotation, annotatedDeclaration, processContext.logger)
+                    parseCombineMapping(
+                        annotation = rawAnnotation,
+                        annotatedDeclaration = annotatedDeclaration,
+                        logger = processContext.logger,
+                    )
                 }
             if (parsedMappings.any { it == null }) return@forEach
             val combineMappings = parsedMappings.filterNotNull()
@@ -161,7 +174,11 @@ internal fun processCombineMapping(): List<KSAnnotated> =
                 ).distinct()
 
             processContext.codeGenerator.createNewKotlinFile(
-                dependencies = Dependencies(aggregating = true, *dependencyFiles.toTypedArray()),
+                dependencies =
+                    Dependencies(
+                        aggregating = true,
+                        *dependencyFiles.toTypedArray(),
+                    ),
                 packageName = mappingPackage,
                 fileName = "CombineMapping__${annotatedDeclaration.underPackageName}",
             ) {
@@ -194,21 +211,23 @@ internal fun processCombineMapping(): List<KSAnnotated> =
 
 private fun KSPLogger.reportCombineMappingMissingSources(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "sources parameter is required in @$annotationName",
-            solution = "Specify at least 2 source classes in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "sources parameter is required in @$annotationName",
+                solution = "Specify at least 2 source classes in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }
 
 private fun KSPLogger.reportCombineMappingMissingTarget(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "target parameter is required in @$annotationName",
-            solution = "Specify target class in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "target parameter is required in @$annotationName",
+                solution = "Specify target class in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }
 
@@ -217,11 +236,12 @@ private fun KSPLogger.reportCombineMappingInsufficientSources(
     actualCount: Int,
 ) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName requires at least 2 source classes, but got $actualCount.",
-            solution = "Specify at least 2 source classes in @$annotationName.sources",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName requires at least 2 source classes, but got $actualCount.",
+                solution = "Specify at least 2 source classes in @$annotationName.sources",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }
 
@@ -230,10 +250,11 @@ private fun KSPLogger.reportCombineMappingInvalidSourceKind(
     sourceClass: KSClassDeclaration,
 ) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "${sourceClass.fullName} (Specified in @$annotationName.sources) must be a class.",
-            solution = "Specify a class in @$annotationName.sources",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "${sourceClass.fullName} (Specified in @$annotationName.sources) must be a class.",
+                solution = "Specify a class in @$annotationName.sources",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }

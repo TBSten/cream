@@ -6,7 +6,11 @@ import io.kotest.matchers.shouldBe
 class BasicTest :
     FreeSpec({
         "Success のとき data アクセサから値が取れる" {
-            val state: MyState = MyState.Success(data = "payload", message = "ok")
+            val state: MyState =
+                MyState.Success(
+                    data = "payload",
+                    message = "ok",
+                )
             state.data shouldBe "payload"
         }
 
@@ -16,14 +20,26 @@ class BasicTest :
         }
 
         "複数の子の同名プロパティは 1 つのアクセサにマージされ、どの子からも値が取れる" {
-            val success: MyState = MyState.Success(data = "d", message = "from success")
-            val failure: MyState = MyState.Failure(message = "from failure", code = 500)
+            val success: MyState =
+                MyState.Success(
+                    data = "d",
+                    message = "from success",
+                )
+            val failure: MyState =
+                MyState.Failure(
+                    message = "from failure",
+                    code = 500,
+                )
             success.message shouldBe "from success"
             failure.message shouldBe "from failure"
         }
 
         "propertyName 指定でアクセサ名を変更できる" {
-            val failure: MyState = MyState.Failure(message = "m", code = 404)
+            val failure: MyState =
+                MyState.Failure(
+                    message = "m",
+                    code = 404,
+                )
             val loading: MyState = MyState.Loading
             failure.errorCode shouldBe 404
             loading.errorCode shouldBe null
@@ -40,7 +56,11 @@ class BasicTest :
         }
 
         "subtype 関係の子同士のマージでは、より派生した子のプロパティが返る" {
-            val sportsCar: Vehicle = Vehicle.SportsCar(carLabel = "car", sportsLabel = "sports")
+            val sportsCar: Vehicle =
+                Vehicle.SportsCar(
+                    carLabel = "car",
+                    sportsLabel = "sports",
+                )
             val sedan: Vehicle = Vehicle.Sedan(carLabel = "sedan")
             // is Car の分岐が先に評価されると SportsCar でも carLabel ("car") が返ってしまう
             sportsCar.label shouldBe "sports"
@@ -48,7 +68,11 @@ class BasicTest :
         }
 
         "中間 sealed 型 (Car) 受けのアクセサでも派生した子の分岐が有効" {
-            val sportsCar: Vehicle.Car = Vehicle.SportsCar(carLabel = "car", sportsLabel = "sports")
+            val sportsCar: Vehicle.Car =
+                Vehicle.SportsCar(
+                    carLabel = "car",
+                    sportsLabel = "sports",
+                )
             val sedan: Vehicle.Car = Vehicle.Sedan(carLabel = "sedan")
             sportsCar.label shouldBe "sports"
             // Car 自身のプロパティ (carLabel) は Car 受けアクセサの対象外 (member が使える) のため null
@@ -74,7 +98,11 @@ class BasicTest :
         }
 
         "DefaultAccessorPropertyName トークンで元プロパティ名から導出したアクセサ名が生成される" {
-            val loaded: Fetch = Fetch.Loaded(body = "payload", status = 200)
+            val loaded: Fetch =
+                Fetch.Loaded(
+                    body = "payload",
+                    status = 200,
+                )
             val pending: Fetch = Fetch.Pending
             // `+` 連結・文字列テンプレートのどちらの書き方でも同じ名前に解決される
             loaded.bodyOrNull shouldBe "payload"

@@ -51,7 +51,10 @@ private data class CombineFromOccurrence(
 
 context(processContext: ProcessContext)
 internal fun processCombineFrom(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (combineFromTargets, invalidCombineFromTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -85,8 +88,11 @@ internal fun processCombineFrom(): List<KSAnnotated> =
                     // source in KDoc.
                     val sources =
                         sequenceOf(annotation)
-                            .resolveClassListOrReport("sources", annotationName, targetDeclaration)
-                            ?.distinct()
+                            .resolveClassListOrReport(
+                                argumentName = "sources",
+                                annotationSimpleName = annotationName,
+                                anchorDeclaration = targetDeclaration,
+                            )?.distinct()
                             ?: return@map null
                     val primarySource = sources.firstOrNull()
                     if (primarySource == null) {
@@ -123,16 +129,20 @@ internal fun processCombineFrom(): List<KSAnnotated> =
                     ?.first()
             if (duplicateOverload != null) {
                 processContext.logger.reportCombineFromDuplicateOverload(
-                    targetDeclaration,
-                    targetClass,
-                    duplicateOverload,
+                    targetDeclaration = targetDeclaration,
+                    targetClass = targetClass,
+                    duplicate = duplicateOverload,
                 )
                 return@forEach
             }
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, targetDeclaration.containingFile!!),
+                    dependencies =
+                        Dependencies(
+                            aggregating = true,
+                            targetDeclaration.containingFile!!,
+                        ),
                     packageName = targetClass.packageName,
                     fileName = "CombineFrom__${targetClass.underPackageName}",
                 ) {
@@ -167,11 +177,12 @@ internal fun processCombineFrom(): List<KSAnnotated> =
 
 private fun KSPLogger.reportCombineFromNoSources(targetDeclaration: KSDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName requires at least one source class.",
-            solution = "Specify at least one source class in @$annotationName.sources of ${targetDeclaration.fullName}.",
-        ),
-        targetDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName requires at least one source class.",
+                solution = "Specify at least one source class in @$annotationName.sources of ${targetDeclaration.fullName}.",
+            ),
+        ksNode = targetDeclaration,
     )
 }
 
@@ -190,17 +201,18 @@ private fun KSPLogger.reportCombineFromDuplicateOverload(
     val parameterTypes = duplicate.sources.drop(1).joinToString { it.simpleName.asString() }
     val overload = "$receiver.${duplicate.funName}($parameterTypes)"
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                lines(
-                    "@$annotationName on ${targetClass.fullName} generates the same overload more than once: $overload.",
-                    "Stacked @$annotationName annotations are written to one file, so each must produce a distinct overload.",
-                ),
-            solution =
-                lines(
-                    "Give one of the duplicate @$annotationName a distinct funName, or change its sources.",
-                ),
-        ),
-        targetDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    lines(
+                        "@$annotationName on ${targetClass.fullName} generates the same overload more than once: $overload.",
+                        "Stacked @$annotationName annotations are written to one file, so each must produce a distinct overload.",
+                    ),
+                solution =
+                    lines(
+                        "Give one of the duplicate @$annotationName a distinct funName, or change its sources.",
+                    ),
+            ),
+        ksNode = targetDeclaration,
     )
 }

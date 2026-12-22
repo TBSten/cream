@@ -21,10 +21,22 @@ private fun sealedClassParent(): TypeSpec {
             .primaryConstructor(
                 FunSpec
                     .constructorBuilder()
-                    .addParameter(ParameterSpec.builder("value", INT).addAnnotation(parentOptional()).build())
+                    .addParameter(
+                        ParameterSpec
+                            .builder(
+                                "value",
+                                INT,
+                            ).addAnnotation(parentOptional())
+                            .build(),
+                    ).build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "value",
+                        INT,
+                    ).initializer("value")
                     .build(),
-            ).addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
+            ).build()
     return TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
@@ -37,11 +49,18 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
         "sealedInterfaceParent" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("data"))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("data")),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

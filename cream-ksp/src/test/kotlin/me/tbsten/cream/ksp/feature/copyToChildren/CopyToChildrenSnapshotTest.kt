@@ -59,7 +59,10 @@ internal class CopyToChildrenSnapshotTest :
     FreeSpec({
         "UseCase" - {
             "CheckoutUiState nested state machine" {
-                runCompileSnapshotTest(inputs = checkoutStateMachineUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = checkoutStateMachineUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
 
             "CheckoutUiState nested state machine (notCopyToObject)" {
@@ -70,31 +73,38 @@ internal class CopyToChildrenSnapshotTest :
             }
 
             "CounterUiState MVI reducer transitions" {
-                runCompileSnapshotTest(inputs = counterReducerUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = counterReducerUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
 
             "SearchState Koma store" {
-                runCompileSnapshotTest(inputs = komaSearchStateUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = komaSearchStateUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
         }
 
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sealedParentKind" case sealedParentKindScenarios()
-                        "hierarchyShape" case hierarchyShapeScenarios()
-                        "generics" case genericsScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "exclude" case excludeScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "notCopyToObject" case notCopyToObjectScenarios()
-                        "funName" case funNameScenarios()
-                        "map" case mapScenarios()
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sealedParentKind" case sealedParentKindScenarios()
+                            "hierarchyShape" case hierarchyShapeScenarios()
+                            "generics" case genericsScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "exclude" case excludeScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "notCopyToObject" case notCopyToObjectScenarios()
+                            "funName" case funNameScenarios()
+                            "map" case mapScenarios()
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .plus(
@@ -104,15 +114,18 @@ internal class CopyToChildrenSnapshotTest :
                     // echoed options, the generated name and its visibility modifier — each already
                     // pinned by this suite's own funName / visibility family.
                     cartesian(
-                        union { "10--valueClassMapping" case valueClassMappingScenarios() },
-                        Generator.valueClassMappingEnabledOnly(),
+                        a = union { "10--valueClassMapping" case valueClassMappingScenarios() },
+                        b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
                 ).forEach { (testCaseName, value) ->
                     val (scenario, creamOptions) = value
 
                     testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

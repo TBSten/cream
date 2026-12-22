@@ -15,7 +15,10 @@ data class GenericSourceB<U>(
     val anotherGeneric: U,
 )
 
-@CombineFrom(GenericSourceA::class, GenericSourceB::class)
+@CombineFrom(
+    GenericSourceA::class,
+    GenericSourceB::class,
+)
 data class GenericTarget<T, U>(
     val genericProperty: T,
     val normalProperty: String,

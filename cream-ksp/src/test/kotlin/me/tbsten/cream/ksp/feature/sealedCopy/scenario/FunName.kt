@@ -8,21 +8,49 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val copyTargetSimpleName = MemberName("me.tbsten.cream", "CopyTargetSimpleName")
+private val copyTargetSimpleName =
+    MemberName(
+        "me.tbsten.cream",
+        "CopyTargetSimpleName",
+    )
 
-private fun literal(name: String): CodeBlock = CodeBlock.of("%S", name)
+private fun literal(name: String): CodeBlock =
+    CodeBlock.of(
+        "%S",
+        name,
+    )
 
-private fun prefixedToken(prefix: String): CodeBlock = CodeBlock.of("%S + %M", prefix, copyTargetSimpleName)
+private fun prefixedToken(prefix: String): CodeBlock =
+    CodeBlock.of(
+        "%S + %M",
+        prefix,
+        copyTargetSimpleName,
+    )
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> {
     val parent =
         sealedInterfaceParent(
-            "Source",
+            name = "Source",
             abstractProps = listOf(Prop("name")),
-            children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name")))),
+            children =
+                listOf(
+                    childClass(
+                        name = "Child",
+                        parent = classNameOf("Source"),
+                        overrides = listOf(Prop("name")),
+                    ),
+                ),
         )
     return Generator.snapshotScenarios(
-        "literalFunName" to sealedCopy(parent, funName = literal("withUpdated")),
-        "tokenFunName" to sealedCopy(parent, funName = prefixedToken("to")),
+        "literalFunName" to
+            sealedCopy(
+                sealedParent = parent,
+                funName = literal("withUpdated"),
+            ),
+        "tokenFunName" to
+            sealedCopy(
+                sealedParent = parent,
+                funName = prefixedToken("to"),
+            ),
     )
 }

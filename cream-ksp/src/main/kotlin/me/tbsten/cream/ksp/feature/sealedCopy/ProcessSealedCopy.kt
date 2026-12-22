@@ -33,7 +33,10 @@ private val annotationName = SealedCopy::class.simpleName!!
 
 context(processContext: ProcessContext)
 internal fun processSealedCopy(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (sealedCopyTargets, invalidSealedCopyTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -89,7 +92,10 @@ internal fun processSealedCopy(): List<KSAnnotated> =
                     .firstOrNull { it.value > 1 }
                     ?.key
             if (duplicateFunName != null) {
-                processContext.logger.reportSealedCopyDuplicateFunName(annotated, duplicateFunName)
+                processContext.logger.reportSealedCopyDuplicateFunName(
+                    annotated = annotated,
+                    duplicateFunName = duplicateFunName,
+                )
                 return@forEach
             }
 
@@ -117,7 +123,12 @@ internal fun processSealedCopy(): List<KSAnnotated> =
                     .flatMap { it.collectSealedCopyViaErrors(abstractProperties) }
                     .toList()
             if (viaErrors.isNotEmpty()) {
-                viaErrors.forEach { processContext.logger.error(it.message, it.node) }
+                viaErrors.forEach {
+                    processContext.logger.error(
+                        it.message,
+                        it.node,
+                    )
+                }
                 return@forEach
             }
 
@@ -162,11 +173,12 @@ internal fun processSealedCopy(): List<KSAnnotated> =
 
 private fun KSPLogger.reportSealedCopyNotADeclaration(annotated: KSAnnotated) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName must be applied to a sealed class/interface.",
-            solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName must be applied to a sealed class/interface.",
+                solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }
 
@@ -175,13 +187,14 @@ private fun KSPLogger.reportSealedCopyNotSealed(annotated: KSClassDeclaration) {
     // (e.g. local/anonymous declarations) and would mask this InvalidCreamUsageException.
     val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName must be applied to a sealed class/interface, " +
-                    "but $displayName is not sealed.",
-            solution = "Make $displayName a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName must be applied to a sealed class/interface, " +
+                        "but $displayName is not sealed.",
+                solution = "Make $displayName a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }
 
@@ -191,18 +204,19 @@ private fun KSPLogger.reportSealedCopyDuplicateFunName(
 ) {
     val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                lines(
-                    "@$annotationName on $displayName generates more than one function named \"$duplicateFunName\".",
-                    "Stacked @$annotationName annotations are written to one file, so each must produce a distinct name.",
-                ),
-            solution =
-                lines(
-                    "Give each @$annotationName a distinct funName, e.g. funName = \"copyOrNull\".",
-                ),
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    lines(
+                        "@$annotationName on $displayName generates more than one function named \"$duplicateFunName\".",
+                        "Stacked @$annotationName annotations are written to one file, so each must produce a distinct name.",
+                    ),
+                solution =
+                    lines(
+                        "Give each @$annotationName a distinct funName, e.g. funName = \"copyOrNull\".",
+                    ),
+            ),
+        ksNode = annotated,
     )
 }
 

@@ -52,5 +52,8 @@ internal fun nonCopyableErrorException(
             }
         }
 
-    return InvalidCreamUsageException(message = message, solution = solution)
+    return InvalidCreamUsageException(
+        message = message,
+        solution = solution,
+    )
 }

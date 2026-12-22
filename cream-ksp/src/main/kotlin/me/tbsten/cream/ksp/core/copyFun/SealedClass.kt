@@ -7,7 +7,10 @@ import me.tbsten.cream.ksp.core.common.GenerateSourceAnnotation
 import me.tbsten.cream.ksp.core.common.IsExcluded
 import me.tbsten.cream.ksp.options.CreamOptions
 
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendCopyToSealedClassFunction(
     source: KSClassDeclaration,
     targetClass: KSClassDeclaration,
@@ -29,13 +32,13 @@ internal fun Appendable.appendCopyToSealedClassFunction(
     // ([GenerateSourceAnnotation.annotatedDeclaration]).
     targetClass.getSealedSubclasses().forEach { subclass ->
         appendCopyFunction(
-            source,
-            subclass,
-            generateSourceAnnotation,
-            findMappedSourceProperty,
-            isExcluded,
-            skipsObjectTarget,
-            omitPackages,
+            source = source,
+            target = subclass,
+            generateSourceAnnotation = generateSourceAnnotation,
+            findMappedSourceProperty = findMappedSourceProperty,
+            isExcluded = isExcluded,
+            skipsObjectTarget = skipsObjectTarget,
+            omitPackages = omitPackages,
         )
     }
 }

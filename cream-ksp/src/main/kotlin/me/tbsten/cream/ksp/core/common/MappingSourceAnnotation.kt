@@ -43,7 +43,12 @@ internal data class CopyMappingSourceAnnotation(
 
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithPropertyMappings(source, parameterName, propertyMappings, accepts)
+            parameter.findSourcePropertyWithPropertyMappings(
+                source = source,
+                parameterName = parameterName,
+                propertyMappings = propertyMappings,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =
@@ -70,7 +75,12 @@ internal data class CombineMappingSourceAnnotation(
 
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithPropertyMappings(source, parameterName, propertyMappings, accepts)
+            parameter.findSourcePropertyWithPropertyMappings(
+                source = source,
+                parameterName = parameterName,
+                propertyMappings = propertyMappings,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =

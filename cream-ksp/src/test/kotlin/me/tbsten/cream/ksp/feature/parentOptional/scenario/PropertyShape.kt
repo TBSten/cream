@@ -22,11 +22,18 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 private fun singleChildScenario(vararg props: Prop): SnapshotScenario =
     SnapshotScenario(
         sealedInterfaceParent(
-            "Source",
+            name = "Source",
             children =
                 listOf(
-                    childClass("Child", classNameOf("Source"), props = props.toList()),
-                    objectChild("Empty", classNameOf("Source")),
+                    childClass(
+                        name = "Child",
+                        parent = classNameOf("Source"),
+                        props = props.toList(),
+                    ),
+                    objectChild(
+                        name = "Empty",
+                        parent = classNameOf("Source"),
+                    ),
                 ),
         ),
     )
@@ -35,7 +42,7 @@ private fun singleChildScenario(vararg props: Prop): SnapshotScenario =
 private fun bodyPropChildScenario(vararg bodyProps: PropertySpec): SnapshotScenario =
     SnapshotScenario(
         sealedInterfaceParent(
-            "Source",
+            name = "Source",
             children =
                 listOf(
                     TypeSpec
@@ -43,7 +50,10 @@ private fun bodyPropChildScenario(vararg bodyProps: PropertySpec): SnapshotScena
                         .addSuperinterface(classNameOf("Source"))
                         .apply { bodyProps.forEach { addProperty(it) } }
                         .build(),
-                    objectChild("Empty", classNameOf("Source")),
+                    objectChild(
+                        name = "Empty",
+                        parent = classNameOf("Source"),
+                    ),
                 ),
         ),
     )
@@ -57,15 +67,35 @@ private fun typealiasScenario(): SnapshotScenario =
     SnapshotScenario(
         listOf(
             FileSpec
-                .builder(GENERATED_PACKAGE, "$GENERATED_PACKAGE.Source")
-                .addTypeAlias(TypeAliasSpec.builder("UserId", STRING).build())
-                .addType(
+                .builder(
+                    GENERATED_PACKAGE,
+                    "$GENERATED_PACKAGE.Source",
+                ).addTypeAlias(
+                    TypeAliasSpec
+                        .builder(
+                            "UserId",
+                            STRING,
+                        ).build(),
+                ).addType(
                     sealedInterfaceParent(
-                        "Source",
+                        name = "Source",
                         children =
                             listOf(
-                                childClass("Child", classNameOf("Source"), props = listOf(parentOptionalProp("id", classNameOf("UserId")))),
-                                objectChild("Empty", classNameOf("Source")),
+                                childClass(
+                                    name = "Child",
+                                    parent = classNameOf("Source"),
+                                    props =
+                                        listOf(
+                                            parentOptionalProp(
+                                                name = "id",
+                                                type = classNameOf("UserId"),
+                                            ),
+                                        ),
+                                ),
+                                objectChild(
+                                    name = "Empty",
+                                    parent = classNameOf("Source"),
+                                ),
                             ),
                     ),
                 ).build(),
@@ -76,7 +106,7 @@ private fun typealiasScenario(): SnapshotScenario =
 private fun objectChildPropertyScenario(): SnapshotScenario =
     SnapshotScenario(
         sealedInterfaceParent(
-            "Source",
+            name = "Source",
             children =
                 listOf(
                     TypeSpec
@@ -84,12 +114,19 @@ private fun objectChildPropertyScenario(): SnapshotScenario =
                         .addSuperinterface(classNameOf("Source"))
                         .addProperty(
                             PropertySpec
-                                .builder("note", STRING)
-                                .addAnnotation(parentOptional())
-                                .initializer("%S", "memo")
-                                .build(),
+                                .builder(
+                                    "note",
+                                    STRING,
+                                ).addAnnotation(parentOptional())
+                                .initializer(
+                                    "%S",
+                                    "memo",
+                                ).build(),
                         ).build(),
-                    objectChild("Empty", classNameOf("Source")),
+                    objectChild(
+                        name = "Empty",
+                        parent = classNameOf("Source"),
+                    ),
                 ),
         ),
     )
@@ -99,26 +136,65 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
         "mixedPrimitives" to
             singleChildScenario(
                 parentOptionalProp("name"),
-                parentOptionalProp("age", INT),
-                parentOptionalProp("active", BOOLEAN),
-                parentOptionalProp("score", DOUBLE),
+                parentOptionalProp(
+                    name = "age",
+                    type = INT,
+                ),
+                parentOptionalProp(
+                    name = "active",
+                    type = BOOLEAN,
+                ),
+                parentOptionalProp(
+                    name = "score",
+                    type = DOUBLE,
+                ),
             ),
-        "nullableProp" to singleChildScenario(parentOptionalProp("name", STRING.copy(nullable = true))),
-        "collectionProp" to singleChildScenario(parentOptionalProp("tags", LIST.parameterizedBy(STRING))),
+        "nullableProp" to
+            singleChildScenario(
+                parentOptionalProp(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" to
+            singleChildScenario(
+                parentOptionalProp(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
         "customTypeProp" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
-                    children = listOf(childClass("Child", classNameOf("Source"), props = listOf(parentOptionalProp("data", classNameOf("Data"))))),
+                    name = "Source",
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "data",
+                                            type = classNameOf("Data"),
+                                        ),
+                                    ),
+                            ),
+                        ),
                 ),
-                dataClass("Data", Prop("value")),
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
+                ),
             ),
         "typealiasPreserved" to typealiasScenario(),
         "lateinitVarProp" to
             bodyPropChildScenario(
                 PropertySpec
-                    .builder("token", STRING)
-                    .mutable()
+                    .builder(
+                        "token",
+                        STRING,
+                    ).mutable()
                     .addModifiers(LATEINIT)
                     .addAnnotation(parentOptional())
                     .build(),
@@ -126,8 +202,10 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
         "delegatedProp" to
             bodyPropChildScenario(
                 PropertySpec
-                    .builder("lazyValue", INT)
-                    .delegate("lazy { 42 }")
+                    .builder(
+                        "lazyValue",
+                        INT,
+                    ).delegate("lazy { 42 }")
                     .addAnnotation(parentOptional())
                     .build(),
             ),

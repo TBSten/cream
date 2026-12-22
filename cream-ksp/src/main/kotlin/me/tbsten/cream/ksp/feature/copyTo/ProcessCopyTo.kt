@@ -31,7 +31,10 @@ private val annotationName = CopyTo::class.simpleName!!
 
 context(processContext: ProcessContext)
 internal fun processCopyTo(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (copyToTargets, invalidCopyToTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(annotationName = CopyTo::class.fullName)
@@ -50,7 +53,11 @@ internal fun processCopyTo(): List<KSAnnotated> =
             // CopyTo.targets: List<KClass<*>>. If any target cannot be resolved to a class, an error has
             // been reported and we skip this source so no partial file is emitted.
             val targetClasses =
-                copyToAnnotations.resolveClassListOrReport("targets", annotationName, sourceDeclaration)
+                copyToAnnotations.resolveClassListOrReport(
+                    argumentName = "targets",
+                    annotationSimpleName = annotationName,
+                    anchorDeclaration = sourceDeclaration,
+                )
                     ?: return@forEach
 
             val copyToAnnotation =
@@ -67,15 +74,19 @@ internal fun processCopyTo(): List<KSAnnotated> =
                 }
 
             warnIneffectiveCopyToExcludes(
-                sourceClass,
-                targetClasses,
-                generateSourceAnnotation,
-                generateSourceAnnotation.findMappedSourceProperty,
+                sourceClass = sourceClass,
+                targetClasses = targetClasses,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
             )
 
             processContext.codeGenerator
                 .createNewKotlinFile(
-                    dependencies = Dependencies(aggregating = true, sourceDeclaration.containingFile!!),
+                    dependencies =
+                        Dependencies(
+                            aggregating = true,
+                            sourceDeclaration.containingFile!!,
+                        ),
                     packageName = sourceClass.packageName,
                     fileName = "CopyTo__${sourceClass.underPackageName}",
                 ) {
@@ -102,7 +113,10 @@ internal fun processCopyTo(): List<KSAnnotated> =
  * so they are expanded to their concrete subclasses' parameters (mirroring the fan-out done by
  * appendCopyToSealedClassFunction).
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 private fun warnIneffectiveCopyToExcludes(
     sourceClass: KSClassDeclaration,
     targetClasses: List<KSClassDeclaration>,
@@ -122,11 +136,11 @@ private fun warnIneffectiveCopyToExcludes(
         }
     sourceClass.getAllProperties().forEach { prop ->
         prop.warnIfSourceExcludeHasNoEffect(
-            allTargetParams,
-            sourceClass,
-            generateSourceAnnotation,
-            findMappedSourceProperty,
-            logger,
+            targetParameters = allTargetParams,
+            source = sourceClass,
+            generateSourceAnnotation = generateSourceAnnotation,
+            findMappedSourceProperty = findMappedSourceProperty,
+            logger = logger,
         )
     }
 }

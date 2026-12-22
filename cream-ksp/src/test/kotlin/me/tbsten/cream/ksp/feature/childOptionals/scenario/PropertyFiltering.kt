@@ -18,61 +18,102 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
         "parentVisiblePropertiesSkipped" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("shared")),
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), overrides = listOf(Prop("shared")), props = listOf(Prop("data"))),
-                            childClass("Failure", classNameOf("Source"), overrides = listOf(Prop("shared"))),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("shared")),
+                                props = listOf(Prop("data")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("shared")),
+                            ),
                         ),
                 ),
             ),
         "privatePropertiesSkippedSilently" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data"), Prop("secret", visibility = PRIVATE)),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop("data"),
+                                        Prop(
+                                            name = "secret",
+                                            visibility = PRIVATE,
+                                        ),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "privateChildClassSkippedSilently" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("data"))),
-                        ),
-                ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("data")),
+                                ),
+                            ),
+                    ),
                 // A file-private leaf: the generated `is` branch could not reference it, so the
                 // blanket sweep skips the whole leaf silently (its `secret` gets no accessor).
                 childClass(
-                    "Hidden",
-                    classNameOf("Source"),
+                    name = "Hidden",
+                    parent = classNameOf("Source"),
                     props = listOf(Prop("secret")),
-                    modifiers = listOf(PRIVATE, DATA),
+                    modifiers =
+                        listOf(
+                            PRIVATE,
+                            DATA,
+                        ),
                 ),
             ),
         "bodyPropertiesIncluded" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props = listOf(Prop("data")),
-                                bodyProps = listOf(PropertySpec.builder("note", STRING).initializer("%S", "memo").build()),
+                                bodyProps =
+                                    listOf(
+                                        PropertySpec
+                                            .builder(
+                                                "note",
+                                                STRING,
+                                            ).initializer(
+                                                "%S",
+                                                "memo",
+                                            ).build(),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
@@ -83,7 +124,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
         "unpinnedGenericPropertySkippedWithWarning" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             TypeSpec
@@ -94,13 +135,32 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                                 .primaryConstructor(
                                     FunSpec
                                         .constructorBuilder()
-                                        .addParameter("meta", TypeVariableName("M"))
-                                        .addParameter("label", STRING)
+                                        .addParameter(
+                                            "meta",
+                                            TypeVariableName("M"),
+                                        ).addParameter(
+                                            "label",
+                                            STRING,
+                                        ).build(),
+                                ).addProperty(
+                                    PropertySpec
+                                        .builder(
+                                            "meta",
+                                            TypeVariableName("M"),
+                                        ).initializer("meta")
                                         .build(),
-                                ).addProperty(PropertySpec.builder("meta", TypeVariableName("M")).initializer("meta").build())
-                                .addProperty(PropertySpec.builder("label", STRING).initializer("label").build())
-                                .build(),
-                            objectChild("Loading", classNameOf("Source")),
+                                ).addProperty(
+                                    PropertySpec
+                                        .builder(
+                                            "label",
+                                            STRING,
+                                        ).initializer("label")
+                                        .build(),
+                                ).build(),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
@@ -109,23 +169,28 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
         "extensionPropertiesSkippedSilently" to
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props = listOf(Prop("data")),
                                 bodyProps =
                                     listOf(
                                         PropertySpec
-                                            .builder("suffix", STRING)
-                                            .receiver(STRING)
+                                            .builder(
+                                                "suffix",
+                                                STRING,
+                                            ).receiver(STRING)
                                             .getter(FunSpec.getterBuilder().addStatement("return takeLast(1)").build())
                                             .build(),
                                     ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

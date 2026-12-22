@@ -44,7 +44,14 @@ internal class ClazzGeneratorSmokeTest :
                         .representativeValues()
                         .map { it.label }
                         .toList()
-                labels shouldBe listOf("String", "Int", "Boolean", "String?", "List<String>")
+                labels shouldBe
+                    listOf(
+                        "String",
+                        "Int",
+                        "Boolean",
+                        "String?",
+                        "List<String>",
+                    )
             }
 
             "properties generator yields common property lists" {
@@ -68,7 +75,18 @@ internal class ClazzGeneratorSmokeTest :
                     .representativeValues()
                     .first()
                     .value
-                    .map { it.name } shouldBe listOf("int", "long", "float", "double", "boolean", "str", "byte", "short", "char")
+                    .map { it.name } shouldBe
+                    listOf(
+                        "int",
+                        "long",
+                        "float",
+                        "double",
+                        "boolean",
+                        "str",
+                        "byte",
+                        "short",
+                        "char",
+                    )
             }
 
             "dataClassSpec renders a data class from the default property lists" {
@@ -95,12 +113,21 @@ internal class ClazzGeneratorSmokeTest :
                             constructors =
                                 Generator.constant(
                                     listOf(
-                                        FunSpec.constructorBuilder().addParameter("a", STRING).build(), // primary (a)
                                         FunSpec
                                             .constructorBuilder()
-                                            .addParameter("a", STRING)
-                                            .addParameter("b", STRING)
-                                            .build(), // secondary (a, b)
+                                            .addParameter(
+                                                "a",
+                                                STRING,
+                                            ).build(), // primary (a)
+                                        FunSpec
+                                            .constructorBuilder()
+                                            .addParameter(
+                                                "a",
+                                                STRING,
+                                            ).addParameter(
+                                                "b",
+                                                STRING,
+                                            ).build(), // secondary (a, b)
                                     ),
                                 ),
                         ).representativeValues()
@@ -200,8 +227,10 @@ internal class ClazzGeneratorSmokeTest :
             "typeSpec renders generic class / interface declarations" {
                 val sources =
                     Generator
-                        .typeSpec(name = Generator.constant("Sample"), kinds = listOf(TypeKind.Class))
-                        .toSource()
+                        .typeSpec(
+                            name = Generator.constant("Sample"),
+                            kinds = listOf(TypeKind.Class),
+                        ).toSource()
                         .representativeValues()
                         .map { it.value }
                         .toList()
@@ -210,14 +239,23 @@ internal class ClazzGeneratorSmokeTest :
             }
 
             "classSpec derives multi-bound type parameters into a where clause" {
-                val t = TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")), CHAR_SEQUENCE)
+                val t =
+                    TypeVariableName(
+                        "T",
+                        COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                        CHAR_SEQUENCE,
+                    )
                 val source =
                     Generator
                         .classSpec(
                             name = Generator.constant("Sample"),
                             constructors =
-                                listOf(Generator.property("current", Generator.constant<TypeName>(t)))
-                                    .combineToList()
+                                listOf(
+                                    Generator.property(
+                                        name = "current",
+                                        type = Generator.constant<TypeName>(t),
+                                    ),
+                                ).combineToList()
                                     .asPrimaryConstructor(),
                         ).representativeValues()
                         .first()

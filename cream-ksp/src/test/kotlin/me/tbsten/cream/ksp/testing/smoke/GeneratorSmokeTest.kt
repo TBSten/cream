@@ -32,26 +32,54 @@ internal class GeneratorSmokeTest :
                         Arb.string()
                     }
 
-                names.representativeValues().map { it.value }.toList() shouldBe listOf("", "a", "long name")
+                names.representativeValues().map { it.value }.toList() shouldBe
+                    listOf(
+                        "",
+                        "a",
+                        "long name",
+                    )
                 names.representativeValues().last().label shouldBe "spaced"
                 names.arb().take(5).count() shouldBe 5
             }
 
             "toGenerator wraps an existing Arb with explicit representative values" {
-                val gen = Arb.string().toGenerator("x", "y")
-                gen.representativeValues().map { it.value }.toList() shouldBe listOf("x", "y")
+                val gen =
+                    Arb.string().toGenerator(
+                        "x",
+                        "y",
+                    )
+                gen.representativeValues().map { it.value }.toList() shouldBe
+                    listOf(
+                        "x",
+                        "y",
+                    )
             }
 
             "orNull prepends a null representative value" {
                 val gen = Arb.string().toGenerator("x").orNull()
-                gen.representativeValues().map { it.value }.toList() shouldBe listOf(null, "x")
+                gen.representativeValues().map { it.value }.toList() shouldBe
+                    listOf(
+                        null,
+                        "x",
+                    )
             }
 
             "Generator.list derives empty / single / all representatives" {
-                val element = Arb.string().toGenerator("a", "b")
+                val element =
+                    Arb.string().toGenerator(
+                        "a",
+                        "b",
+                    )
                 val lists = Generator.list(element)
                 lists.representativeValues().map { it.value }.toList() shouldBe
-                    listOf(emptyList(), listOf("a"), listOf("a", "b"))
+                    listOf(
+                        emptyList(),
+                        listOf("a"),
+                        listOf(
+                            "a",
+                            "b",
+                        ),
+                    )
             }
 
             "cartesian merges paired labels with a custom combiner instead of the default \", \" join" {
@@ -68,11 +96,23 @@ internal class GeneratorSmokeTest :
                         Arb.string()
                     }
 
-                cartesian(left, right).representativeValues().first().label shouldBe "L1, R1"
-                cartesian(left, right) { l, r -> "$l * $r" }
+                cartesian(
+                    a = left,
+                    b = right,
+                ).representativeValues().first().label shouldBe "L1, R1"
+                cartesian(
+                    a = left,
+                    b = right,
+                ) { l, r -> "$l * $r" }
                     .representativeValues()
                     .map { it.label }
-                    .toList() shouldBe listOf("L1 * R1", "L1 * R2", "L2 * R1", "L2 * R2")
+                    .toList() shouldBe
+                    listOf(
+                        "L1 * R1",
+                        "L1 * R2",
+                        "L2 * R1",
+                        "L2 * R2",
+                    )
             }
 
             "combineToList merges per-element labels with a custom combiner" {
@@ -87,40 +127,84 @@ internal class GeneratorSmokeTest :
                         Arb.string()
                     }
 
-                listOf(a, b)
-                    .combineToList()
+                listOf(
+                    a,
+                    b,
+                ).combineToList()
                     .representativeValues()
                     .first()
                     .label shouldBe "A, B"
-                listOf(a, b)
-                    .combineToList { labels -> labels.joinToString(" + ") }
+                listOf(
+                    a,
+                    b,
+                ).combineToList { labels -> labels.joinToString(" + ") }
                     .representativeValues()
                     .first()
                     .label shouldBe "A + B"
             }
 
             "cartesian has a 3-arg Triple version and combine scales to 5 / 6 generators" {
-                val a = Arb.string().toGenerator("a1", "a2")
+                val a =
+                    Arb.string().toGenerator(
+                        "a1",
+                        "a2",
+                    )
                 val b = Arb.string().toGenerator("b1")
                 val c = Arb.string().toGenerator("c1")
                 val d = Arb.string().toGenerator("d1")
                 val e = Arb.string().toGenerator("e1")
                 val f = Arb.string().toGenerator("f1")
 
-                cartesian(a, b, c).representativeValues().map { it.value }.toList() shouldBe
-                    listOf(Triple("a1", "b1", "c1"), Triple("a2", "b1", "c1"))
+                cartesian(
+                    a = a,
+                    b = b,
+                    c,
+                ).representativeValues().map { it.value }.toList() shouldBe
+                    listOf(
+                        Triple(
+                            "a1",
+                            "b1",
+                            "c1",
+                        ),
+                        Triple(
+                            "a2",
+                            "b1",
+                            "c1",
+                        ),
+                    )
 
                 Generator
-                    .combine(a, b, c, d, e) { v1, v2, v3, v4, v5 -> "$v1-$v2-$v3-$v4-$v5" }
+                    .combine(
+                        a = a,
+                        b = b,
+                        c = c,
+                        d,
+                        e,
+                    ) { v1, v2, v3, v4, v5 -> "$v1-$v2-$v3-$v4-$v5" }
                     .representativeValues()
                     .map { it.value }
-                    .toList() shouldBe listOf("a1-b1-c1-d1-e1", "a2-b1-c1-d1-e1")
+                    .toList() shouldBe
+                    listOf(
+                        "a1-b1-c1-d1-e1",
+                        "a2-b1-c1-d1-e1",
+                    )
 
                 Generator
-                    .combine(a, b, c, d, e, f) { v1, v2, v3, v4, v5, v6 -> "$v1-$v2-$v3-$v4-$v5-$v6" }
+                    .combine(
+                        a = a,
+                        b = b,
+                        c = c,
+                        d = d,
+                        e,
+                        f,
+                    ) { v1, v2, v3, v4, v5, v6 -> "$v1-$v2-$v3-$v4-$v5-$v6" }
                     .representativeValues()
                     .map { it.value }
-                    .toList() shouldBe listOf("a1-b1-c1-d1-e1-f1", "a2-b1-c1-d1-e1-f1")
+                    .toList() shouldBe
+                    listOf(
+                        "a1-b1-c1-d1-e1-f1",
+                        "a2-b1-c1-d1-e1-f1",
+                    )
             }
 
             "union builder (re)labels members: prefix keeps sub-labels distinct, index-fallback for unlabelled, full transform" {
@@ -130,7 +214,11 @@ internal class GeneratorSmokeTest :
                         "Y" case "y"
                         Arb.string()
                     }
-                val unlabelled = Arb.string().toGenerator("u1", "u2") // toGenerator は label = null
+                val unlabelled =
+                    Arb.string().toGenerator(
+                        "u1",
+                        "u2",
+                    ) // toGenerator は label = null
 
                 val u =
                     union {
@@ -141,9 +229,27 @@ internal class GeneratorSmokeTest :
                     }
 
                 u.representativeValues().map { it.label }.toList() shouldBe
-                    listOf("body/X", "body/Y", "raw[0]", "raw[1]", "X", "Y", "x", "y")
+                    listOf(
+                        "body/X",
+                        "body/Y",
+                        "raw[0]",
+                        "raw[1]",
+                        "X",
+                        "Y",
+                        "x",
+                        "y",
+                    )
                 u.representativeValues().map { it.value }.toList() shouldBe
-                    listOf("x", "y", "u1", "u2", "x", "y", "x", "y")
+                    listOf(
+                        "x",
+                        "y",
+                        "u1",
+                        "u2",
+                        "x",
+                        "y",
+                        "x",
+                        "y",
+                    )
                 u.arb().take(5).count() shouldBe 5
             }
 
@@ -156,16 +262,28 @@ internal class GeneratorSmokeTest :
                 val unlabelled = Arb.string().toGenerator("a1") // label = null
 
                 union {
-                    withNumberPrefix(length = 2, padChar = '0', separator = ":") {
+                    withNumberPrefix(
+                        length = 2,
+                        padChar = '0',
+                        separator = ":",
+                    ) {
                         "first" case labelled // -> "00:first/X"
                         "second" case unlabelled // -> "01:second[0]"（unlabelled は index フォールバック）
                     }
                 }.representativeValues()
                     .map { it.label }
-                    .toList() shouldBe listOf("00:first/X", "01:second[0]")
+                    .toList() shouldBe
+                    listOf(
+                        "00:first/X",
+                        "01:second[0]",
+                    )
 
                 union {
-                    withNumberPrefix(length = 3, padChar = '_', separator = "-") {
+                    withNumberPrefix(
+                        length = 3,
+                        padChar = '_',
+                        separator = "-",
+                    ) {
                         "only" case labelled // -> "__0-only/X"
                     }
                 }.representativeValues()

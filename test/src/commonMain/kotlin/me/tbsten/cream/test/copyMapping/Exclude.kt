@@ -54,7 +54,12 @@ data class ExcludeReverseTarget(
     source = ExcludeReverseSource::class,
     target = ExcludeReverseTarget::class,
     canReverse = true,
-    properties = [CopyMapping.Map(source = "mappedSource", target = "mappedTarget")],
+    properties = [
+        CopyMapping.Map(
+            source = "mappedSource",
+            target = "mappedTarget",
+        ),
+    ],
     excludes = ["mappedTarget"],
 )
 private object ExcludeReverseMapping

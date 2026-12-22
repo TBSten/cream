@@ -16,6 +16,9 @@ class SealedTargetTest :
             val source = SealedTargetSource(name = "name")
 
             source.copyToSealedTargetStateFirstSecondRefreshing(extra = 42) shouldBe
-                SealedTargetState.First.Second.Refreshing(name = "name", extra = 42)
+                SealedTargetState.First.Second.Refreshing(
+                    name = "name",
+                    extra = 42,
+                )
         }
     })

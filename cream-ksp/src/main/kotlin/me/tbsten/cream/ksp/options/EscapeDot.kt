@@ -11,8 +11,16 @@ internal enum class EscapeDot(
             .replaceFirstChar { it.lowercase() }
     }),
     `replace-to-underscore`({
-        ("_" + it.replace(".", "_"))
-            .replace(Regex("_+"), "_")
+        (
+            "_" +
+                it.replace(
+                    ".",
+                    "_",
+                )
+        ).replace(
+            Regex("_+"),
+            "_",
+        )
     }),
     ;
 

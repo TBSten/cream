@@ -12,8 +12,31 @@ internal fun matchingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "typeIncompatible" to
             combinedInto(
-                dataClass("Target", Prop("value", INT), Prop("extra", INT)),
-                dataClass("SourceA", Prop("value", STRING)),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "value",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "value",
+                        type = STRING,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
     )

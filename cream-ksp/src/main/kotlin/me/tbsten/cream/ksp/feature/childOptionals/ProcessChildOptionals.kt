@@ -37,7 +37,10 @@ private val annotationName = ChildOptionals::class.simpleName!!
 
 context(processContext: ProcessContext)
 internal fun processChildOptionals(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (childOptionalsTargets, invalidChildOptionalsTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -90,9 +93,17 @@ internal fun processChildOptionals(): List<KSAnnotated> =
                     // Not expressible on the parent receiver. Warned rather than silent because the
                     // property otherwise looks liftable; an annotated one gets a positioned error.
                     if (parentOptionalAnnotation == null) {
-                        val unpinnedNames = property.typeParameterNamesUnpinnedBy(leaf, parent)
+                        val unpinnedNames =
+                            property.typeParameterNamesUnpinnedBy(
+                                child = leaf,
+                                parent = parent,
+                            )
                         if (unpinnedNames.isNotEmpty()) {
-                            processContext.logger.warnChildOptionalsUnpinnedTypeParameters(property, unpinnedNames, parent)
+                            processContext.logger.warnChildOptionalsUnpinnedTypeParameters(
+                                property = property,
+                                unpinnedNames = unpinnedNames,
+                                parent = parent,
+                            )
                             return@property
                         }
                     }
@@ -161,7 +172,11 @@ internal fun processChildOptionals(): List<KSAnnotated> =
                     .mapNotNull { it.containingFile }
                     .distinct()
             processContext.codeGenerator.createNewKotlinFile(
-                dependencies = Dependencies(aggregating = true, *sourceFiles.toTypedArray()),
+                dependencies =
+                    Dependencies(
+                        aggregating = true,
+                        *sourceFiles.toTypedArray(),
+                    ),
                 packageName = parent.packageName,
                 fileName = "ChildOptionals__${parent.underPackageName}",
             ) { appender ->

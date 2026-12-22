@@ -44,29 +44,33 @@ internal class CopyFromSnapshotTest :
     FreeSpec({
         "UseCase" - {
             "ItemDetailUiState transitions declared on targets" {
-                runCompileSnapshotTest(inputs = itemDetailTransitionsFromTargetsUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = itemDetailTransitionsFromTargetsUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
         }
 
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sourceKind" case sourceKindScenarios()
-                        "targetKind" case targetKindScenarios()
-                        "nesting" case nestingScenarios()
-                        "generics" case genericsScenarios()
-                        "constructor" case constructorScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "matching" case matchingScenarios()
-                        "map" case mapScenarios()
-                        "exclude" case excludeScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "funName" case funNameScenarios()
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sourceKind" case sourceKindScenarios()
+                            "targetKind" case targetKindScenarios()
+                            "nesting" case nestingScenarios()
+                            "generics" case genericsScenarios()
+                            "constructor" case constructorScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "matching" case matchingScenarios()
+                            "map" case mapScenarios()
+                            "exclude" case excludeScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "funName" case funNameScenarios()
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .plus(
@@ -76,15 +80,18 @@ internal class CopyFromSnapshotTest :
                     // echoed options, the generated name and its visibility modifier — each already
                     // pinned by this suite's own funName / visibility family.
                     cartesian(
-                        union { "12--valueClassMapping" case valueClassMappingScenarios() },
-                        Generator.valueClassMappingEnabledOnly(),
+                        a = union { "12--valueClassMapping" case valueClassMappingScenarios() },
+                        b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
                 ).forEach { (testCaseName, value) ->
                     val (scenario, creamOptions) = value
 
                     testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

@@ -14,20 +14,83 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun samePropsScenario(vararg props: Prop): SnapshotScenario = copyMapping(mappingHolder(), dataClass("Source", *props), dataClass("Target", *props))
+private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
+    copyMapping(
+        holder = mappingHolder(),
+        source =
+            dataClass(
+                name = "Source",
+                *props,
+            ),
+        target =
+            dataClass(
+                name = "Target",
+                *props,
+            ),
+    )
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to copyMapping(mappingHolder(), clazz("Source"), clazz("Target")),
+        "zeroProps" to
+            copyMapping(
+                holder = mappingHolder(),
+                source = clazz("Source"),
+                target = clazz("Target"),
+            ),
         "stringProp" to samePropsScenario(Prop("name")),
-        "mixedPrimitives" to samePropsScenario(Prop("name"), Prop("age", INT), Prop("active", BOOLEAN), Prop("score", DOUBLE)),
-        "nullableProp" to samePropsScenario(Prop("name", STRING.copy(nullable = true))),
-        "collectionProp" to samePropsScenario(Prop("tags", LIST.parameterizedBy(STRING))),
+        "mixedPrimitives" to
+            samePropsScenario(
+                Prop("name"),
+                Prop(
+                    name = "age",
+                    type = INT,
+                ),
+                Prop(
+                    name = "active",
+                    type = BOOLEAN,
+                ),
+                Prop(
+                    name = "score",
+                    type = DOUBLE,
+                ),
+            ),
+        "nullableProp" to
+            samePropsScenario(
+                Prop(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" to
+            samePropsScenario(
+                Prop(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
         "customTypeProp" to
             SnapshotScenario(
-                mappingHolder().withCopyMapping(classNameOf("Source"), classNameOf("Target")),
-                dataClass("Source", Prop("data", classNameOf("Data"))),
-                dataClass("Target", Prop("data", classNameOf("Data"))),
-                dataClass("Data", Prop("value")),
+                mappingHolder().withCopyMapping(
+                    source = classNameOf("Source"),
+                    target = classNameOf("Target"),
+                ),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ),
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
+                ),
             ),
     )

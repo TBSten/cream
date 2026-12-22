@@ -25,7 +25,12 @@ internal fun Appendable.appendCombineToObjectFunction(
             target = targetObject,
             options = options,
         )
-    appendCombineToObjectKDoc(allSources, targetObject, generateSourceAnnotation, funName)
+    appendCombineToObjectKDoc(
+        sources = allSources,
+        target = targetObject,
+        generateSourceAnnotation = generateSourceAnnotation,
+        funName = funName,
+    )
     appendLine(
         "${generateSourceAnnotation.visibility.toModifierString(targetObject)} fun ${primarySource.fullName}.$funName(${
             otherSources.joinToString(", ") { otherSource ->
@@ -45,10 +50,20 @@ private fun Appendable.appendCombineToObjectKDoc(
         generateSourceAnnotation = generateSourceAnnotation,
         seeClasses = sources + target,
         autoDescription = {
-            appendCombineAutoDescription(sources, target)
+            appendCombineAutoDescription(
+                sources = sources,
+                target = target,
+            )
         },
         autoExamples = {
-            appendExample("Example: Basic", combineExampleBody(sources, funName))
+            appendExample(
+                title = "Example: Basic",
+                content =
+                    combineExampleBody(
+                        sources = sources,
+                        funName = funName,
+                    ),
+            )
         },
     )
 }

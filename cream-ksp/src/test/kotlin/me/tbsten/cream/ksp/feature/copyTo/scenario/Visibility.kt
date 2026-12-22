@@ -17,21 +17,76 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "propertyVisibilities" to
             copyTo(
-                dataClass(
-                    "Source",
-                    Prop("publicProp"),
-                    Prop("internalProp", INT, visibility = INTERNAL),
-                    Prop("privateProp", BOOLEAN, visibility = PRIVATE),
-                ),
-                dataClass("Target", Prop("publicProp"), Prop("extra")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("publicProp"),
+                        Prop(
+                            name = "internalProp",
+                            type = INT,
+                            visibility = INTERNAL,
+                        ),
+                        Prop(
+                            name = "privateProp",
+                            type = BOOLEAN,
+                            visibility = PRIVATE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("publicProp"),
+                        Prop("extra"),
+                    ),
             ),
         "internalSourceClass" to
             copyTo(
-                clazz("Source", Prop("name"), modifiers = listOf(INTERNAL, DATA)),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                source =
+                    clazz(
+                        name = "Source",
+                        Prop("name"),
+                        modifiers =
+                            listOf(
+                                INTERNAL,
+                                DATA,
+                            ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "visibilityOverridePublic" to
-            copyTo(dataClass("Source", Prop("name")), dataClass("Target", Prop("name")), visibility = CopyVisibility.PUBLIC),
+            copyTo(
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
+                visibility = CopyVisibility.PUBLIC,
+            ),
         "visibilityOverrideInternal" to
-            copyTo(dataClass("Source", Prop("name")), dataClass("Target", Prop("name")), visibility = CopyVisibility.INTERNAL),
+            copyTo(
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
+                visibility = CopyVisibility.INTERNAL,
+            ),
     )

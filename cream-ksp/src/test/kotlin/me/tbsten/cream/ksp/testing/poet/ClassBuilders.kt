@@ -15,7 +15,11 @@ import com.squareup.kotlinpoet.TypeVariableName
 import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
 
 /** [GENERATED_PACKAGE] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
-internal fun classNameOf(vararg simpleNames: String): ClassName = ClassName(GENERATED_PACKAGE, *simpleNames)
+internal fun classNameOf(vararg simpleNames: String): ClassName =
+    ClassName(
+        GENERATED_PACKAGE,
+        *simpleNames,
+    )
 
 /** primary-constructor の `val` プロパティ。型（型変数も可）・可視性・param 注釈（@Map / @Exclude 等）を持てる。 */
 internal class Prop(
@@ -45,15 +49,22 @@ internal fun clazz(
         constructorVisibility?.let { constructor.addModifiers(it) }
         props.forEach { p ->
             constructor.addParameter(
-                ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+                ParameterSpec
+                    .builder(
+                        p.name,
+                        p.type,
+                    ).apply { p.paramAnnotation?.let { addAnnotation(it) } }
+                    .build(),
             )
         }
         builder.primaryConstructor(constructor.build())
         props.forEach { p ->
             builder.addProperty(
                 PropertySpec
-                    .builder(p.name, p.type)
-                    .apply { p.visibility?.let { addModifiers(it) } }
+                    .builder(
+                        p.name,
+                        p.type,
+                    ).apply { p.visibility?.let { addModifiers(it) } }
                     .initializer(p.name)
                     .build(),
             )
@@ -69,7 +80,14 @@ internal fun dataClass(
     vararg props: Prop,
     typeVariables: List<TypeVariableName> = emptyList(),
     secondaryConstructors: List<FunSpec> = emptyList(),
-): TypeSpec = clazz(name, *props, modifiers = listOf(DATA), typeVariables = typeVariables, secondaryConstructors = secondaryConstructors)
+): TypeSpec =
+    clazz(
+        name = name,
+        *props,
+        modifiers = listOf(DATA),
+        typeVariables = typeVariables,
+        secondaryConstructors = secondaryConstructors,
+    )
 
 /** sealed interface（abstract な val のみ）。 */
 internal fun sealedInterface(
@@ -79,8 +97,17 @@ internal fun sealedInterface(
     TypeSpec
         .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .apply { abstractProperties.forEach { addProperty(PropertySpec.builder(it, STRING).build()) } }
-        .build()
+        .apply {
+            abstractProperties.forEach {
+                addProperty(
+                    PropertySpec
+                        .builder(
+                            it,
+                            STRING,
+                        ).build(),
+                )
+            }
+        }.build()
 
 /**
  * `@JvmInline value class <name>(val <underlyingName>: <underlyingType>)`。kctfork は JVM コンパイル
@@ -103,12 +130,16 @@ internal fun valueClass(
             FunSpec
                 .constructorBuilder()
                 .apply { constructorVisibility?.let { addModifiers(it) } }
-                .addParameter(underlyingName, underlyingType)
-                .build(),
+                .addParameter(
+                    underlyingName,
+                    underlyingType,
+                ).build(),
         ).addProperty(
             PropertySpec
-                .builder(underlyingName, underlyingType)
-                .apply { propertyVisibility?.let { addModifiers(it) } }
+                .builder(
+                    underlyingName,
+                    underlyingType,
+                ).apply { propertyVisibility?.let { addModifiers(it) } }
                 .initializer(underlyingName)
                 .build(),
         ).build()

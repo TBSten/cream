@@ -22,13 +22,43 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "excludedProperty" to
             copyFrom(
-                dataClass("Target", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
-                dataClass("Source", Prop("name"), Prop("count", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                        ),
+                    ),
             ),
         "excludeNoEffect" to
             copyFrom(
-                dataClass("Target", Prop("name"), Prop("targetOnly", INT, paramAnnotation = EXCLUDE)),
-                dataClass("Source", Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "targetOnly",
+                            type = INT,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
             ),
         "mapAndExclude" to
             SnapshotScenario(
@@ -40,17 +70,42 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                             .constructorBuilder()
                             .addParameter(
                                 ParameterSpec
-                                    .builder("targetName", STRING)
-                                    .addAnnotation(
-                                        AnnotationSpec.builder(CopyFrom.Map::class).addMember("%S", "sourceName").build(),
+                                    .builder(
+                                        "targetName",
+                                        STRING,
+                                    ).addAnnotation(
+                                        AnnotationSpec
+                                            .builder(CopyFrom.Map::class)
+                                            .addMember(
+                                                "%S",
+                                                "sourceName",
+                                            ).build(),
                                     ).addAnnotation(EXCLUDE)
                                     .build(),
-                            ).addParameter("shared", STRING)
+                            ).addParameter(
+                                "shared",
+                                STRING,
+                            ).build(),
+                    ).addProperty(
+                        PropertySpec
+                            .builder(
+                                "targetName",
+                                STRING,
+                            ).initializer("targetName")
                             .build(),
-                    ).addProperty(PropertySpec.builder("targetName", STRING).initializer("targetName").build())
-                    .addProperty(PropertySpec.builder("shared", STRING).initializer("shared").build())
-                    .build()
+                    ).addProperty(
+                        PropertySpec
+                            .builder(
+                                "shared",
+                                STRING,
+                            ).initializer("shared")
+                            .build(),
+                    ).build()
                     .withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
+                dataClass(
+                    name = "Source",
+                    Prop("sourceName"),
+                    Prop("shared"),
+                ),
             ),
     )

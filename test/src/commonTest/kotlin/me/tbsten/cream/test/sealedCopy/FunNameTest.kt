@@ -11,7 +11,15 @@ class FunNameTest :
         }
 
         "a CopyTarget token renders the sealed type name" {
-            val state: FunNameSealed = FunNameSealed.B("i", 5)
-            state.toFunNameSealed(id = "k") shouldBe FunNameSealed.B("k", 5)
+            val state: FunNameSealed =
+                FunNameSealed.B(
+                    id = "i",
+                    x = 5,
+                )
+            state.toFunNameSealed(id = "k") shouldBe
+                FunNameSealed.B(
+                    id = "k",
+                    x = 5,
+                )
         }
     })

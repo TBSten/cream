@@ -16,29 +16,123 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun singlePropScenario(axisProp: Prop): SnapshotScenario =
     combineFrom(
-        dataClass("Target", axisProp, Prop("extra", INT)),
-        dataClass("SourceA", axisProp),
-        dataClass("SourceB", Prop("extra", INT)),
+        target =
+            dataClass(
+                name = "Target",
+                axisProp,
+                Prop(
+                    name = "extra",
+                    type = INT,
+                ),
+            ),
+        dataClass(
+            name = "SourceA",
+            axisProp,
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
     )
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to combineFrom(clazz("Target"), clazz("SourceA"), clazz("SourceB")),
+        "zeroProps" to
+            combineFrom(
+                target = clazz("Target"),
+                clazz("SourceA"),
+                clazz("SourceB"),
+            ),
         "stringProp" to singlePropScenario(Prop("name")),
         "mixedPrimitives" to
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("age", INT), Prop("active", BOOLEAN), Prop("score", DOUBLE)),
-                dataClass("SourceA", Prop("name"), Prop("age", INT)),
-                dataClass("SourceB", Prop("active", BOOLEAN), Prop("score", DOUBLE)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "age",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "active",
+                            type = BOOLEAN,
+                        ),
+                        Prop(
+                            name = "score",
+                            type = DOUBLE,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                    Prop(
+                        name = "age",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "active",
+                        type = BOOLEAN,
+                    ),
+                    Prop(
+                        name = "score",
+                        type = DOUBLE,
+                    ),
+                ),
             ),
-        "nullableProp" to singlePropScenario(Prop("name", STRING.copy(nullable = true))),
-        "collectionProp" to singlePropScenario(Prop("tags", LIST.parameterizedBy(STRING))),
+        "nullableProp" to
+            singlePropScenario(
+                Prop(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" to
+            singlePropScenario(
+                Prop(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
         "customTypeProp" to
             SnapshotScenario(
-                dataClass("Target", Prop("data", classNameOf("Data")), Prop("extra", INT))
-                    .withCombineFrom(classNameOf("SourceA"), classNameOf("SourceB")),
-                dataClass("SourceA", Prop("data", classNameOf("Data"))),
-                dataClass("SourceB", Prop("extra", INT)),
-                dataClass("Data", Prop("value")),
+                dataClass(
+                    name = "Target",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ).withCombineFrom(
+                    classNameOf("SourceA"),
+                    classNameOf("SourceB"),
+                ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
+                ),
             ),
     )

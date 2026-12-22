@@ -16,7 +16,11 @@ internal fun Generator.Companion.interfaceSpec(
     properties: Generator<List<PropertySpec>> = Generator.properties(),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> =
-    combine(name, properties, functions.combineToList()) { interfaceName, props, funs ->
+    combine(
+        a = name,
+        b = properties,
+        functions.combineToList(),
+    ) { interfaceName, props, funs ->
         TypeSpec
             .interfaceBuilder(interfaceName)
             .apply { props.forEach { addProperty(it) } }

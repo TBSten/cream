@@ -18,7 +18,10 @@ import me.tbsten.cream.ksp.options.CreamOptions
  * that returns the singleton; it is passed in rather than read from the options here so a caller
  * that does not drive generation from a cream annotation can decide it directly.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendCombineToFunction(
     primarySource: KSClassDeclaration,
     otherSources: List<KSClassDeclaration>,
@@ -34,22 +37,22 @@ internal fun Appendable.appendCombineToFunction(
         ClassKind.ANNOTATION_CLASS,
         ->
             appendCombineToClassFunction(
-                primarySource,
-                otherSources,
-                target,
-                generateSourceAnnotation,
-                findMappedSourceProperty,
-                isExcluded,
-                omitPackages,
+                primarySource = primarySource,
+                otherSources = otherSources,
+                targetClass = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = findMappedSourceProperty,
+                isExcluded = isExcluded,
+                omitPackages = omitPackages,
             )
 
         ClassKind.OBJECT ->
             if (!skipsObjectTarget) {
                 appendCombineToObjectFunction(
-                    primarySource,
-                    otherSources,
-                    target,
-                    generateSourceAnnotation,
+                    primarySource = primarySource,
+                    otherSources = otherSources,
+                    targetObject = target,
+                    generateSourceAnnotation = generateSourceAnnotation,
                 )
             }
 
@@ -78,5 +81,8 @@ private fun reportUnsupportedCombineTarget(target: KSClassDeclaration) {
                 } (${target.fullName}).",
             solution = "Please make ${target.fullName} a class or object.",
         )
-    logger.error(exception.message.orEmpty(), target)
+    logger.error(
+        exception.message.orEmpty(),
+        target,
+    )
 }

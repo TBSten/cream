@@ -26,9 +26,21 @@ internal fun conversionOutcomeFor(
     sourceProperty: KSPropertyDeclaration,
 ): ValueClassConversionOutcome {
     val sourceType = sourceProperty.type.resolve()
-    val unwrap = unwrapOutcome(parameterName, targetType, sourceType, sourceProperty)
+    val unwrap =
+        unwrapOutcome(
+            parameterName = parameterName,
+            targetType = targetType,
+            sourceType = sourceType,
+            sourceProperty = sourceProperty,
+        )
     if (unwrap is ValueClassConversionOutcome.Applied) return unwrap
-    val wrap = wrapOutcome(parameterName, targetType, sourceType, sourceProperty)
+    val wrap =
+        wrapOutcome(
+            parameterName = parameterName,
+            targetType = targetType,
+            sourceType = sourceType,
+            sourceProperty = sourceProperty,
+        )
     if (wrap is ValueClassConversionOutcome.Applied) return wrap
     return unwrap.takeIf { it !is ValueClassConversionOutcome.None } ?: wrap
 }
@@ -68,10 +80,18 @@ private fun wrapOutcome(
 
         if (underlyingType.isAssignableFrom(sourceType)) {
             if (!constructorsAccessible) {
-                return inaccessibleConstructorNearMiss(parameterName, inaccessible, sourceProperty)
+                return inaccessibleConstructorNearMiss(
+                    parameterName = parameterName,
+                    valueClass = inaccessible,
+                    sourceProperty = sourceProperty,
+                )
             }
             return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Wrap(sourceProperty = sourceProperty, layers = layers.toList(), useSafeCall = false),
+                ValueClassConversion.Wrap(
+                    sourceProperty = sourceProperty,
+                    layers = layers.toList(),
+                    useSafeCall = false,
+                ),
             )
         }
         if (sourceType.isMarkedNullable && underlyingType.isAssignableFrom(sourceType.makeNotNullable())) {
@@ -86,10 +106,18 @@ private fun wrapOutcome(
                 )
             }
             if (!constructorsAccessible) {
-                return inaccessibleConstructorNearMiss(parameterName, inaccessible, sourceProperty)
+                return inaccessibleConstructorNearMiss(
+                    parameterName = parameterName,
+                    valueClass = inaccessible,
+                    sourceProperty = sourceProperty,
+                )
             }
             return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Wrap(sourceProperty = sourceProperty, layers = layers.toList(), useSafeCall = true),
+                ValueClassConversion.Wrap(
+                    sourceProperty = sourceProperty,
+                    layers = layers.toList(),
+                    useSafeCall = true,
+                ),
             )
         }
         current = underlyingType
@@ -122,7 +150,11 @@ private fun unwrapOutcome(
             if (inaccessibleAccess == null) inaccessibleAccess = valueClass to underlyingName
         }
         val viaSafeCall = current.isMarkedNullable
-        accessors += ValueClassConversion.UnderlyingAccess(propertyName = underlyingName, viaSafeCall = viaSafeCall)
+        accessors +=
+            ValueClassConversion.UnderlyingAccess(
+                propertyName = underlyingName,
+                viaSafeCall = viaSafeCall,
+            )
         val underlyingType = underlying.type.resolve()
         current = if (viaSafeCall) underlyingType.makeNullable() else underlyingType
 
@@ -138,7 +170,10 @@ private fun unwrapOutcome(
                 )
             }
             return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Unwrap(sourceProperty = sourceProperty, accessors = accessors.toList()),
+                ValueClassConversion.Unwrap(
+                    sourceProperty = sourceProperty,
+                    accessors = accessors.toList(),
+                ),
             )
         }
         if (current.isMarkedNullable &&

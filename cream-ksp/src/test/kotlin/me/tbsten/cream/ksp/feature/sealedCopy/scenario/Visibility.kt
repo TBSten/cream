@@ -22,32 +22,63 @@ private fun internalSealedClassParent(): TypeSpec {
             .classBuilder("Child")
             .addModifiers(DATA)
             .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("name", STRING).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "name",
+                        STRING,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("name", STRING)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "name",
+                        STRING,
+                    ).addModifiers(OVERRIDE)
                     .initializer("name")
                     .build(),
             ).build()
     return TypeSpec
         .classBuilder("Source")
-        .addModifiers(INTERNAL, SEALED)
-        .addProperty(PropertySpec.builder("name", STRING).addModifiers(ABSTRACT).build())
-        .addType(child)
+        .addModifiers(
+            INTERNAL,
+            SEALED,
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    "name",
+                    STRING,
+                ).addModifiers(ABSTRACT)
+                .build(),
+        ).addType(child)
         .build()
 }
 
 private fun publicParent(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         abstractProps = listOf(Prop("name")),
-        children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name")))),
+        children =
+            listOf(
+                childClass(
+                    name = "Child",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                ),
+            ),
     )
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalSealedParent" to sealedCopy(internalSealedClassParent()),
-        "visibilityOverridePublic" to sealedCopy(publicParent(), visibility = CopyVisibility.PUBLIC),
-        "visibilityOverrideInternal" to sealedCopy(publicParent(), visibility = CopyVisibility.INTERNAL),
+        "visibilityOverridePublic" to
+            sealedCopy(
+                sealedParent = publicParent(),
+                visibility = CopyVisibility.PUBLIC,
+            ),
+        "visibilityOverrideInternal" to
+            sealedCopy(
+                sealedParent = publicParent(),
+                visibility = CopyVisibility.INTERNAL,
+            ),
     )

@@ -10,7 +10,11 @@ internal val KSDeclaration.fullName: String
             ?: throw UnknownCreamException("qualifiedName is null")
 
 internal val KSDeclaration.underPackageName: String
-    get() = fullName.replace("${packageName.asString()}.", "")
+    get() =
+        fullName.replace(
+            "${packageName.asString()}.",
+            "",
+        )
 
 internal val KClass<*>.fullName: String
     get() =

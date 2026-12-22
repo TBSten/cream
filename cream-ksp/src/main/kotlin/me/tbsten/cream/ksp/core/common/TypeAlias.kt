@@ -69,7 +69,13 @@ internal fun KSDeclaration.resolveClassDeclarationOrReport(
 ): KSClassDeclaration? {
     val resolved = this.resolveToClassDeclaration()
     if (resolved == null) {
-        logger.error(unresolvableClassException(annotationName, context).message.orEmpty(), ksNode)
+        logger.error(
+            unresolvableClassException(
+                annotationName = annotationName,
+                context = context,
+            ).message.orEmpty(),
+            ksNode,
+        )
     }
     return resolved
 }

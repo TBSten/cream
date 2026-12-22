@@ -22,8 +22,8 @@ internal class CopyFunctionTypeParameters(
     private val sourceClass: KSClassDeclaration,
     private val targetConstructor: KSFunctionDeclaration,
 ) : Map<String, CopyFunctionTypeParameter> by copyFunctionTypeParametersMap(
-        sourceClass,
-        targetConstructor,
+        sourceClass = sourceClass,
+        targetConstructor = targetConstructor,
     ) {
     fun getNameFromSourceClassTypeParameters(typeParameter: KSTypeParameter): String? =
         this.entries

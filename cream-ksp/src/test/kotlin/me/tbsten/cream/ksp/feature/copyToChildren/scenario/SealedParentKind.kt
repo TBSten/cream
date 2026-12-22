@@ -20,9 +20,21 @@ private fun sealedClassParent(): TypeSpec {
             .classBuilder("Child")
             .addModifiers(DATA)
             .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("value", INT).build())
-            .addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "value",
+                        INT,
+                    ).build(),
+            ).addProperty(
+                PropertySpec
+                    .builder(
+                        "value",
+                        INT,
+                    ).initializer("value")
+                    .build(),
+            ).build()
     return TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
@@ -34,8 +46,30 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "sealedInterfaceParent" to
             copyToChildren(
-                sealedInterfaceParent("Source", children = listOf(childClass("Child", classNameOf("Source"), extras = listOf(Prop("value", INT))))),
+                sealedInterfaceParent(
+                    name = "Source",
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                extras =
+                                    listOf(
+                                        Prop(
+                                            name = "value",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                        ),
+                ),
             ),
         "sealedClassParent" to copyToChildren(sealedClassParent()),
-        "nonSealedParentRejected" to copyToChildren(dataClass("Source", Prop("name"))),
+        "nonSealedParentRejected" to
+            copyToChildren(
+                dataClass(
+                    name = "Source",
+                    Prop("name"),
+                ),
+            ),
     )

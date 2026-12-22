@@ -28,30 +28,86 @@ internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<P
         val t = TypeVariableName("T")
         "Single type parameter" case
             listOf(
-                propertyOf("single", t),
-                propertyOf("items", LIST.parameterizedBy(t)),
-                propertyOf("produce", LambdaTypeName.get(returnType = t)),
+                propertyOf(
+                    name = "single",
+                    type = t,
+                ),
+                propertyOf(
+                    name = "items",
+                    type = LIST.parameterizedBy(t),
+                ),
+                propertyOf(
+                    name = "produce",
+                    type = LambdaTypeName.get(returnType = t),
+                ),
             )
         val k = TypeVariableName("K")
         val v = TypeVariableName("V")
         "Two type parameters" case
             listOf(
-                propertyOf("key", k),
-                propertyOf("mapped", v),
-                propertyOf("pairs", MAP.parameterizedBy(k, v)),
-                propertyOf("convert", LambdaTypeName.get(parameters = listOf(ParameterSpec.unnamed(k)), returnType = v)),
+                propertyOf(
+                    name = "key",
+                    type = k,
+                ),
+                propertyOf(
+                    name = "mapped",
+                    type = v,
+                ),
+                propertyOf(
+                    name = "pairs",
+                    type =
+                        MAP.parameterizedBy(
+                            k,
+                            v,
+                        ),
+                ),
+                propertyOf(
+                    name = "convert",
+                    type =
+                        LambdaTypeName.get(
+                            parameters = listOf(ParameterSpec.unnamed(k)),
+                            returnType = v,
+                        ),
+                ),
             )
-        val boundedT = TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")), CHAR_SEQUENCE)
+        val boundedT =
+            TypeVariableName(
+                "T",
+                COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                CHAR_SEQUENCE,
+            )
         "Multiple bounds" case
             listOf(
-                propertyOf("current", boundedT),
-                propertyOf("currentItems", LIST.parameterizedBy(boundedT)),
+                propertyOf(
+                    name = "current",
+                    type = boundedT,
+                ),
+                propertyOf(
+                    name = "currentItems",
+                    type = LIST.parameterizedBy(boundedT),
+                ),
             )
 
-        Arb.constant(listOf(propertyOf("single", t), propertyOf("items", LIST.parameterizedBy(t))))
+        Arb.constant(
+            listOf(
+                propertyOf(
+                    name = "single",
+                    type = t,
+                ),
+                propertyOf(
+                    name = "items",
+                    type = LIST.parameterizedBy(t),
+                ),
+            ),
+        )
     }
 
 private fun propertyOf(
     name: String,
     type: TypeName,
-): PropertySpec = PropertySpec.builder(name, type).build()
+): PropertySpec =
+    PropertySpec
+        .builder(
+            name,
+            type,
+        ).build()

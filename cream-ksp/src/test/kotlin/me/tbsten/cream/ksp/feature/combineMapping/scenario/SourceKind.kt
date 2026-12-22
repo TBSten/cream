@@ -15,9 +15,23 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+private val JVM_INLINE =
+    AnnotationSpec
+        .builder(
+            ClassName(
+                "kotlin.jvm",
+                "JvmInline",
+            ),
+        ).build()
 
-private val sourceB = dataClass("SourceB", Prop("extra", INT))
+private val sourceB =
+    dataClass(
+        name = "SourceB",
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 private fun annotationClassSource(
     name: String,
@@ -25,28 +39,87 @@ private fun annotationClassSource(
 ): TypeSpec =
     TypeSpec
         .annotationBuilder(name)
-        .primaryConstructor(FunSpec.constructorBuilder().addParameter(prop, STRING).build())
-        .addProperty(PropertySpec.builder(prop, STRING).initializer(prop).build())
-        .build()
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    prop,
+                    STRING,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    prop,
+                    STRING,
+                ).initializer(prop)
+                .build(),
+        ).build()
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "valueClassSource" to
             combineMapping(
-                mappingHolder(),
-                listOf(clazz("SourceA", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE)), sourceB),
-                dataClass("Target", Prop("value"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        clazz(
+                            name = "SourceA",
+                            Prop("value"),
+                            modifiers = listOf(VALUE),
+                            annotations = listOf(JVM_INLINE),
+                        ),
+                        sourceB,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("value"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "plainClassSource" to
             combineMapping(
-                mappingHolder(),
-                listOf(clazz("SourceA", Prop("name")), sourceB),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        clazz(
+                            name = "SourceA",
+                            Prop("name"),
+                        ),
+                        sourceB,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
         "annotationClassSource" to
             combineMapping(
-                mappingHolder(),
-                listOf(annotationClassSource("SourceA", "value"), sourceB),
-                dataClass("Target", Prop("value"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        annotationClassSource(
+                            name = "SourceA",
+                            prop = "value",
+                        ),
+                        sourceB,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("value"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
             ),
     )

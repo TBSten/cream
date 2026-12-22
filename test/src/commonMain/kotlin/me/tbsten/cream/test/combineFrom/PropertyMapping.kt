@@ -15,7 +15,10 @@ data class MappingSourceB(
     val sourcePropertyB: Int,
 )
 
-@CombineFrom(MappingSourceA::class, MappingSourceB::class)
+@CombineFrom(
+    MappingSourceA::class,
+    MappingSourceB::class,
+)
 data class MappedTarget(
     @CombineFrom.Map("sourcePropertyA")
     val targetPropertyA: String,
@@ -34,7 +37,10 @@ data class MultiMappingSourceB(
     val otherProp: Int,
 )
 
-@CombineFrom(MultiMappingSource::class, MultiMappingSourceB::class)
+@CombineFrom(
+    MultiMappingSource::class,
+    MultiMappingSourceB::class,
+)
 data class MultiMappedTarget(
     @CombineFrom.Map("sourceName")
     val targetName1: String,
@@ -53,7 +59,10 @@ data class MixedMappingSourceB(
     val originalProperty: Int,
 )
 
-@CombineFrom(MixedMappingSourceA::class, MixedMappingSourceB::class)
+@CombineFrom(
+    MixedMappingSourceA::class,
+    MixedMappingSourceB::class,
+)
 data class MixedMappingTarget(
     val directMatch: String,
     @CombineFrom.Map("originalProperty")
@@ -71,7 +80,10 @@ data class MergeMappingSourceB(
     val sourcePropertyB: String,
 )
 
-@CombineFrom(MergeMappingSourceA::class, MergeMappingSourceB::class)
+@CombineFrom(
+    MergeMappingSourceA::class,
+    MergeMappingSourceB::class,
+)
 data class MergeMappingTarget(
     @CombineFrom.Map("sourcePropertyB")
     val sourcePropertyA: String,

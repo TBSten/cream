@@ -24,5 +24,8 @@ typealias SourceYAlias = SourceY
 typealias CombinedResultAlias = CombinedResult
 
 // Test case: typealias as annotation target with typealias sources
-@CombineFrom(SourceXAlias::class, SourceYAlias::class)
+@CombineFrom(
+    SourceXAlias::class,
+    SourceYAlias::class,
+)
 typealias CombinedResultWithAlias = CombinedResult

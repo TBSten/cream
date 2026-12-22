@@ -31,7 +31,12 @@ class GenericsTest :
         "combineFromWithComplexGenerics" {
             val sourceA =
                 GenericSourceA(
-                    genericProperty = listOf("a", "b", "c"),
+                    genericProperty =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
                     normalProperty = "normal",
                 )
             val sourceB =
@@ -45,7 +50,12 @@ class GenericsTest :
                     extraProperty = 200,
                 )
 
-            result.genericProperty shouldBe listOf("a", "b", "c")
+            result.genericProperty shouldBe
+                listOf(
+                    "a",
+                    "b",
+                    "c",
+                )
             result.normalProperty shouldBe "normal"
             result.anotherGeneric shouldBe mapOf("key" to "value")
             result.extraProperty shouldBe 200

@@ -48,11 +48,12 @@ internal fun KSPLogger.warnChildOptionalsExcludeHasNoEffect(property: KSProperty
 
 internal fun KSPLogger.reportChildOptionalsNotADeclaration(annotated: KSAnnotated) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName must be applied to a sealed class/interface.",
-            solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName must be applied to a sealed class/interface.",
+                solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }
 
@@ -61,12 +62,13 @@ internal fun KSPLogger.reportChildOptionalsNotSealed(annotated: KSClassDeclarati
     // (e.g. local/anonymous declarations) and would mask this InvalidCreamUsageException.
     val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName must be applied to a sealed class/interface, " +
-                    "but $displayName is not sealed (classKind: ${annotated.classKind}).",
-            solution = "Make $displayName a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName must be applied to a sealed class/interface, " +
+                        "but $displayName is not sealed (classKind: ${annotated.classKind}).",
+                solution = "Make $displayName a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }

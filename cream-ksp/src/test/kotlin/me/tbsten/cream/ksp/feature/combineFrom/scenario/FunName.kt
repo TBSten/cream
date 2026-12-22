@@ -9,18 +9,62 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val copyTargetSimpleName = MemberName("me.tbsten.cream", "CopyTargetSimpleName")
+private val copyTargetSimpleName =
+    MemberName(
+        "me.tbsten.cream",
+        "CopyTargetSimpleName",
+    )
 
-private fun literal(name: String): CodeBlock = CodeBlock.of("%S", name)
+private fun literal(name: String): CodeBlock =
+    CodeBlock.of(
+        "%S",
+        name,
+    )
 
-private fun prefixedToken(prefix: String): CodeBlock = CodeBlock.of("%S + %M", prefix, copyTargetSimpleName)
+private fun prefixedToken(prefix: String): CodeBlock =
+    CodeBlock.of(
+        "%S + %M",
+        prefix,
+        copyTargetSimpleName,
+    )
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> {
-    val target = dataClass("Target", Prop("name"), Prop("extra", INT))
-    val sourceA = dataClass("SourceA", Prop("name"))
-    val sourceB = dataClass("SourceB", Prop("extra", INT))
+    val target =
+        dataClass(
+            name = "Target",
+            Prop("name"),
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        )
+    val sourceA =
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        )
+    val sourceB =
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        )
     return Generator.snapshotScenarios(
-        "literalFunName" to combineFrom(target, sourceA, sourceB, funName = literal("toTargetState")),
-        "tokenFunName" to combineFrom(target, sourceA, sourceB, funName = prefixedToken("to")),
+        "literalFunName" to
+            combineFrom(
+                target = target,
+                sourceA,
+                sourceB,
+                funName = literal("toTargetState"),
+            ),
+        "tokenFunName" to
+            combineFrom(
+                target = target,
+                sourceA,
+                sourceB,
+                funName = prefixedToken("to"),
+            ),
     )
 }

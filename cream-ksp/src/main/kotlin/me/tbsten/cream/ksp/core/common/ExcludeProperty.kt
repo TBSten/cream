@@ -24,7 +24,12 @@ internal fun KSValueParameter.isExcludedFromCopy(
     matchedProperty: KSPropertyDeclaration?,
     matchedSource: KSClassDeclaration,
     isExcluded: IsExcluded,
-): Boolean = isExcluded(this, matchedProperty, matchedSource)
+): Boolean =
+    isExcluded(
+        this,
+        matchedProperty,
+        matchedSource,
+    )
 
 /**
  * Dual-lookup: checks both the property-site and the ctor-param-site for the Exclude
@@ -61,7 +66,10 @@ internal fun KSValueParameter.warnIfTargetExcludeHasNoEffect(
     val paramName = name?.asString() ?: return
     val excludeClass = generateSourceAnnotation.warnedTargetExcludeAnnotation ?: return
     if (annotationsOf(excludeClass).any()) {
-        logger.warn("@Exclude on '$paramName' has no effect: not a matched property", this)
+        logger.warn(
+            "@Exclude on '$paramName' has no effect: not a matched property",
+            this,
+        )
     }
 }
 
@@ -84,25 +92,40 @@ internal fun KSPropertyDeclaration.warnIfSourceExcludeHasNoEffect(
     logger: KSPLogger,
 ) {
     val excludeClass = generateSourceAnnotation.warnedSourceExcludeAnnotation ?: return
-    if (!isSourcePropertyExcluded(source, excludeClass)) return
+    if (!isSourcePropertyExcluded(
+            source = source,
+            excludeClass = excludeClass,
+        )
+    ) {
+        return
+    }
     val propName = simpleName.asString()
     val isMatched =
         targetParameters.any { param ->
             // Mirrors the emission logic: the conversion only supplies a default when the
             // parameter has NO type-compatible match, so it only makes an Exclude effective then.
-            val matched = param.findMatchedProperty(source, findMappedSourceProperty)
+            val matched =
+                param.findMatchedProperty(
+                    source = source,
+                    findMappedSourceProperty = findMappedSourceProperty,
+                )
             when {
                 matched != null -> matched.simpleName.asString() == propName
                 else ->
                     param
-                        .findValueClassConversion(source, findMappedSourceProperty)
-                        ?.sourceProperty
+                        .findValueClassConversion(
+                            source = source,
+                            findMappedSourceProperty = findMappedSourceProperty,
+                        )?.sourceProperty
                         ?.simpleName
                         ?.asString() == propName
             }
         }
     if (!isMatched) {
-        logger.warn("@Exclude on '$propName' has no effect: not a matched property", this)
+        logger.warn(
+            "@Exclude on '$propName' has no effect: not a matched property",
+            this,
+        )
     }
 }
 
@@ -150,7 +173,10 @@ internal fun warnIfMappingExcludesHaveNoEffect(
                         constructor.parameters.any { parameter ->
                             parameter.name?.asString() == localName &&
                                 direction.sources.any { source ->
-                                    parameter.findMatchedProperty(source, direction.findMappedSourceProperty) != null
+                                    parameter.findMatchedProperty(
+                                        source = source,
+                                        findMappedSourceProperty = direction.findMappedSourceProperty,
+                                    ) != null
                                 }
                         }
                     }

@@ -11,27 +11,84 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
-    val boundedT = TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")))
+    val boundedT =
+        TypeVariableName(
+            "T",
+            COMPARABLE.parameterizedBy(TypeVariableName("T")),
+        )
     return Generator.snapshotScenarios(
         "targetOnlyTypeParam" to
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("item", t), typeVariables = listOf(t)),
-                dataClass("Source", Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "item",
+                            type = t,
+                        ),
+                        typeVariables = listOf(t),
+                    ),
+                dataClass(
+                    name = "Source",
+                    Prop("name"),
+                ),
             ),
         "sourceOnlyTypeParam" to
             combineFrom(
-                dataClass("Target", Prop("name")),
-                dataClass("Source", Prop("item", t), typeVariables = listOf(t)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "item",
+                        type = t,
+                    ),
+                    typeVariables = listOf(t),
+                ),
             ),
         "sharedTypeParam" to
             combineFrom(
-                dataClass("Target", Prop("item", t), typeVariables = listOf(t)),
-                dataClass("Source", Prop("item", t), typeVariables = listOf(t)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "item",
+                            type = t,
+                        ),
+                        typeVariables = listOf(t),
+                    ),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "item",
+                        type = t,
+                    ),
+                    typeVariables = listOf(t),
+                ),
             ),
         "boundedTypeParam" to
             combineFrom(
-                dataClass("Target", Prop("item", boundedT), typeVariables = listOf(boundedT)),
-                dataClass("Source", Prop("item", boundedT), typeVariables = listOf(boundedT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "item",
+                            type = boundedT,
+                        ),
+                        typeVariables = listOf(boundedT),
+                    ),
+                dataClass(
+                    name = "Source",
+                    Prop(
+                        name = "item",
+                        type = boundedT,
+                    ),
+                    typeVariables = listOf(boundedT),
+                ),
             ),
     )
 }

@@ -62,14 +62,15 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
             .firstOrNull { it.size > 1 }
     if (duplicatedChild != null) {
         logger.reportCreamError(
-            InvalidCreamUsageException(
-                message =
-                    "@$annotationName accessor \"${parent.fullName}.$accessorName\" merges " +
-                        "multiple properties of the same child ${duplicatedChild.first().child.fullName} " +
-                        "(${duplicatedChild.joinToString(", ") { it.property.simpleName.asString() }}).",
-                solution = "Give each property a distinct accessor name via @ParentOptional(propertyName = ...).",
-            ),
-            duplicatedChild.last().property,
+            exception =
+                InvalidCreamUsageException(
+                    message =
+                        "@$annotationName accessor \"${parent.fullName}.$accessorName\" merges " +
+                            "multiple properties of the same child ${duplicatedChild.first().child.fullName} " +
+                            "(${duplicatedChild.joinToString(", ") { it.property.simpleName.asString() }}).",
+                    solution = "Give each property a distinct accessor name via @ParentOptional(propertyName = ...).",
+                ),
+            ksNode = duplicatedChild.last().property,
         )
         return null
     }
@@ -79,23 +80,28 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
     // mapping, so an unmapped (child-specific) type parameter is caught here.
     val canonicalTexts =
         entries.map { entry ->
-            entry.renderPropertyTypeOrNull(parent, omitPackages = emptyList(), annotationName) ?: return null
+            entry.renderPropertyTypeOrNull(
+                parent = parent,
+                omitPackages = emptyList(),
+                annotationName = annotationName,
+            ) ?: return null
         }
     val mismatched = canonicalTexts.zip(entries).firstOrNull { (text, _) -> text != canonicalTexts.first() }
     if (mismatched != null) {
         logger.reportCreamError(
-            InvalidCreamUsageException(
-                message =
-                    "@$annotationName accessor \"${parent.fullName}.$accessorName\" merges properties " +
-                        "with mismatched types: " +
-                        entries.zip(canonicalTexts).joinToString(", ") { (entry, text) ->
-                            "${entry.child.fullName}.${entry.property.simpleName.asString()}: $text"
-                        } + ".",
-                solution =
-                    "Align the property types, or give each property a distinct accessor name " +
-                        "via @ParentOptional(propertyName = ...).",
-            ),
-            mismatched.second.property,
+            exception =
+                InvalidCreamUsageException(
+                    message =
+                        "@$annotationName accessor \"${parent.fullName}.$accessorName\" merges properties " +
+                            "with mismatched types: " +
+                            entries.zip(canonicalTexts).joinToString(", ") { (entry, text) ->
+                                "${entry.child.fullName}.${entry.property.simpleName.asString()}: $text"
+                            } + ".",
+                    solution =
+                        "Align the property types, or give each property a distinct accessor name " +
+                            "via @ParentOptional(propertyName = ...).",
+                ),
+            ksNode = mismatched.second.property,
         )
         return null
     }
@@ -103,23 +109,28 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
     val parentMember = parent.getAllProperties().firstOrNull { it.simpleName.asString() == accessorName }
     if (parentMember != null) {
         logger.reportCreamError(
-            InvalidCreamUsageException(
-                message =
-                    "@$annotationName cannot generate accessor \"$accessorName\" on ${parent.fullName}: " +
-                        "a member property with the same name is already visible on ${parent.fullName}, " +
-                        "and a member always wins over the generated extension.",
-                solution =
-                    "Rename the generated accessor via @ParentOptional(propertyName = ...), " +
-                        "or remove/rename the member property on ${parent.fullName}.",
-            ),
-            entries.first().property,
+            exception =
+                InvalidCreamUsageException(
+                    message =
+                        "@$annotationName cannot generate accessor \"$accessorName\" on ${parent.fullName}: " +
+                            "a member property with the same name is already visible on ${parent.fullName}, " +
+                            "and a member always wins over the generated extension.",
+                    solution =
+                        "Rename the generated accessor via @ParentOptional(propertyName = ...), " +
+                            "or remove/rename the member property on ${parent.fullName}.",
+                ),
+            ksNode = entries.first().property,
         )
         return null
     }
 
     return entries
         .first()
-        .renderPropertyTypeOrNull(parent, omitPackages = omitPackages, annotationName = annotationName)
+        .renderPropertyTypeOrNull(
+            parent = parent,
+            omitPackages = omitPackages,
+            annotationName = annotationName,
+        )
 }
 
 /** `true` when the first (representative) merged property's type is already nullable. */
@@ -142,7 +153,11 @@ private fun ParentOptionalEntry.renderPropertyTypeOrNull(
     omitPackages: List<String>,
     annotationName: String,
 ): String? {
-    val mapping = childTypeParamToParentName(child, parent)
+    val mapping =
+        childTypeParamToParentName(
+            child = child,
+            parent = parent,
+        )
     val unmappedNames = mutableListOf<String>()
     val text =
         property.type.resolve().asString(omitPackages = omitPackages) { typeParamType ->
@@ -151,17 +166,18 @@ private fun ParentOptionalEntry.renderPropertyTypeOrNull(
         }
     if (unmappedNames.isNotEmpty()) {
         logger.reportCreamError(
-            InvalidCreamUsageException(
-                message =
-                    "@$annotationName property ${child.fullName}.${property.simpleName.asString()} references " +
-                        "type parameter(s) ${unmappedNames.distinct().joinToString(", ")} that are not pinned " +
-                        "by the sealed parent ${parent.fullName}, so its type cannot be expressed on the " +
-                        "parent receiver.",
-                solution =
-                    "Remove the annotation from this property, or pin the type parameter on " +
-                        "${parent.fullName} (e.g. `Child<T> : Parent<T>`).",
-            ),
-            property,
+            exception =
+                InvalidCreamUsageException(
+                    message =
+                        "@$annotationName property ${child.fullName}.${property.simpleName.asString()} references " +
+                            "type parameter(s) ${unmappedNames.distinct().joinToString(", ")} that are not pinned " +
+                            "by the sealed parent ${parent.fullName}, so its type cannot be expressed on the " +
+                            "parent receiver.",
+                    solution =
+                        "Remove the annotation from this property, or pin the type parameter on " +
+                            "${parent.fullName} (e.g. `Child<T> : Parent<T>`).",
+                ),
+            ksNode = property,
         )
         return null
     }
@@ -189,7 +205,10 @@ private fun childTypeParamToParentName(
             val childParamName =
                 (argument.type?.resolve()?.declaration as? KSTypeParameter)?.name?.asString()
             if (childParamName != null && index < parentParamNames.size) {
-                put(childParamName, parentParamNames[index])
+                put(
+                    childParamName,
+                    parentParamNames[index],
+                )
             }
         }
     }
@@ -207,7 +226,11 @@ internal fun KSPropertyDeclaration.typeParameterNamesUnpinnedBy(
     child: KSClassDeclaration,
     parent: KSClassDeclaration,
 ): List<String> {
-    val mapping = childTypeParamToParentName(child, parent)
+    val mapping =
+        childTypeParamToParentName(
+            child = child,
+            parent = parent,
+        )
     val unmappedNames = mutableListOf<String>()
     type.resolve().asString { typeParamType ->
         val name = typeParamType.declaration.simpleName.asString()

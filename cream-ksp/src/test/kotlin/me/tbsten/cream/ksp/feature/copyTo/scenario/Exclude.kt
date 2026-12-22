@@ -24,32 +24,112 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
     return Generator.snapshotScenarios(
         "excludedProperty" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
-                dataClass("Target", Prop("name"), Prop("count", INT)),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                        ),
+                    ),
             ),
         "excludeNoEffect" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = EXCLUDE)),
-                dataClass("Target", Prop("name")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
             ),
         "genericExclude" to
             copyTo(
-                dataClass("Source", Prop("name"), Prop("item", t, paramAnnotation = EXCLUDE), typeVariables = listOf(t)),
-                dataClass("Target", Prop("name"), Prop("item", t), typeVariables = listOf(t)),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "item",
+                            type = t,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                        typeVariables = listOf(t),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "item",
+                            type = t,
+                        ),
+                        typeVariables = listOf(t),
+                    ),
             ),
         "nullableExclude" to
             copyTo(
-                dataClass("Source", Prop("note", STRING.copy(nullable = true), paramAnnotation = EXCLUDE)),
-                dataClass("Target", Prop("note", STRING.copy(nullable = true))),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "note",
+                            type = STRING.copy(nullable = true),
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "note",
+                            type = STRING.copy(nullable = true),
+                        ),
+                    ),
             ),
         "allParamsExcluded" to
             copyTo(
-                dataClass(
-                    "Source",
-                    Prop("name", paramAnnotation = EXCLUDE),
-                    Prop("count", INT, paramAnnotation = EXCLUDE),
-                ),
-                dataClass("Target", Prop("name"), Prop("count", INT)),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "name",
+                            paramAnnotation = EXCLUDE,
+                        ),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                            paramAnnotation = EXCLUDE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                        ),
+                    ),
             ),
         "mapAndExclude" to
             SnapshotScenario(
@@ -61,18 +141,43 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                             .constructorBuilder()
                             .addParameter(
                                 ParameterSpec
-                                    .builder("sourceName", STRING)
-                                    .addAnnotation(
-                                        AnnotationSpec.builder(CopyTo.Map::class).addMember("%S", "targetName").build(),
+                                    .builder(
+                                        "sourceName",
+                                        STRING,
+                                    ).addAnnotation(
+                                        AnnotationSpec
+                                            .builder(CopyTo.Map::class)
+                                            .addMember(
+                                                "%S",
+                                                "targetName",
+                                            ).build(),
                                     ).addAnnotation(EXCLUDE)
                                     .build(),
-                            ).addParameter("shared", STRING)
+                            ).addParameter(
+                                "shared",
+                                STRING,
+                            ).build(),
+                    ).addProperty(
+                        PropertySpec
+                            .builder(
+                                "sourceName",
+                                STRING,
+                            ).initializer("sourceName")
                             .build(),
-                    ).addProperty(PropertySpec.builder("sourceName", STRING).initializer("sourceName").build())
-                    .addProperty(PropertySpec.builder("shared", STRING).initializer("shared").build())
-                    .build()
+                    ).addProperty(
+                        PropertySpec
+                            .builder(
+                                "shared",
+                                STRING,
+                            ).initializer("shared")
+                            .build(),
+                    ).build()
                     .withCopyTo(classNameOf("Target")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                dataClass(
+                    name = "Target",
+                    Prop("targetName"),
+                    Prop("shared"),
+                ),
             ),
     )
 }

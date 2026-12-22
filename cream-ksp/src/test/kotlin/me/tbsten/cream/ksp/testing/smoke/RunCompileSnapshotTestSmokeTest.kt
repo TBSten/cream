@@ -54,17 +54,41 @@ internal class RunCompileSnapshotTestSmokeTest :
 
 private fun copyToInput(): FileSpec {
     val packageName = "smoke.compile"
-    val target = ClassName(packageName, "Target")
+    val target =
+        ClassName(
+            packageName,
+            "Target",
+        )
     return FileSpec
-        .builder(packageName, "Input")
-        .addType(
+        .builder(
+            packageName,
+            "Input",
+        ).addType(
             TypeSpec
                 .classBuilder("Source")
                 .addModifiers(KModifier.DATA)
-                .addAnnotation(AnnotationSpec.builder(CopyTo::class).addMember("%T::class", target).build())
-                .primaryConstructor(PoetFunSpec.constructorBuilder().addParameter("shared", STRING).build())
-                .addProperty(PropertySpec.builder("shared", STRING).initializer("shared").build())
-                .build(),
+                .addAnnotation(
+                    AnnotationSpec
+                        .builder(CopyTo::class)
+                        .addMember(
+                            "%T::class",
+                            target,
+                        ).build(),
+                ).primaryConstructor(
+                    PoetFunSpec
+                        .constructorBuilder()
+                        .addParameter(
+                            "shared",
+                            STRING,
+                        ).build(),
+                ).addProperty(
+                    PropertySpec
+                        .builder(
+                            "shared",
+                            STRING,
+                        ).initializer("shared")
+                        .build(),
+                ).build(),
         ).addType(
             TypeSpec
                 .classBuilder("Target")
@@ -72,11 +96,27 @@ private fun copyToInput(): FileSpec {
                 .primaryConstructor(
                     PoetFunSpec
                         .constructorBuilder()
-                        .addParameter("shared", STRING)
-                        .addParameter("extra", INT)
+                        .addParameter(
+                            "shared",
+                            STRING,
+                        ).addParameter(
+                            "extra",
+                            INT,
+                        ).build(),
+                ).addProperty(
+                    PropertySpec
+                        .builder(
+                            "shared",
+                            STRING,
+                        ).initializer("shared")
                         .build(),
-                ).addProperty(PropertySpec.builder("shared", STRING).initializer("shared").build())
-                .addProperty(PropertySpec.builder("extra", INT).initializer("extra").build())
-                .build(),
+                ).addProperty(
+                    PropertySpec
+                        .builder(
+                            "extra",
+                            INT,
+                        ).initializer("extra")
+                        .build(),
+                ).build(),
         ).build()
 }

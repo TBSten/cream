@@ -15,11 +15,23 @@ private fun kdocValue(
 ): CodeBlock =
     CodeBlock
         .builder()
-        .add("%T(%L = %S", KDoc::class, KDoc::description.name, description)
-        .apply {
+        .add(
+            "%T(%L = %S",
+            KDoc::class,
+            KDoc::description.name,
+            description,
+        ).apply {
             if (examples.isNotEmpty()) {
-                add(", %L = [", KDoc::examples.name)
-                examples.forEachIndexed { index, example -> add(if (index == 0) "%S" else ", %S", example) }
+                add(
+                    ", %L = [",
+                    KDoc::examples.name,
+                )
+                examples.forEachIndexed { index, example ->
+                    add(
+                        if (index == 0) "%S" else ", %S",
+                        example,
+                    )
+                }
                 add("]")
             }
         }.add(")")
@@ -27,17 +39,32 @@ private fun kdocValue(
 
 private fun singleChildParent(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         abstractProps = listOf(Prop("name")),
-        children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name")))),
+        children =
+            listOf(
+                childClass(
+                    name = "Child",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                ),
+            ),
     )
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to sealedCopy(singleChildParent(), kdoc = kdocValue("Custom description for the type-preserving copy.")),
+        "description" to
+            sealedCopy(
+                sealedParent = singleChildParent(),
+                kdoc = kdocValue("Custom description for the type-preserving copy."),
+            ),
         "descriptionAndExamples" to
             sealedCopy(
-                singleChildParent(),
-                kdoc = kdocValue("Use this only when migrating.", "# Recommended\n\nval updated = state.copy(name = name)"),
+                sealedParent = singleChildParent(),
+                kdoc =
+                    kdocValue(
+                        description = "Use this only when migrating.",
+                        "# Recommended\n\nval updated = state.copy(name = name)",
+                    ),
             ),
     )

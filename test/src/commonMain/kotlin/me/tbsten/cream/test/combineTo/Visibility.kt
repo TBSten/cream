@@ -4,7 +4,10 @@ import me.tbsten.cream.CombineTo
 import me.tbsten.cream.CopyVisibility
 
 // Generated combine function is forced to `internal` via the visibility argument.
-@CombineTo(InternalVisibilityCombineTarget::class, visibility = CopyVisibility.INTERNAL)
+@CombineTo(
+    InternalVisibilityCombineTarget::class,
+    visibility = CopyVisibility.INTERNAL,
+)
 data class InternalVisibilityCombineSource(
     val shared: String,
 )

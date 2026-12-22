@@ -18,12 +18,19 @@ internal data class CopyToSourceAnnotation(
 ) : GenerateSourceAnnotation {
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithCopyToMapAnnotation(source, parameterName, accepts)
+            parameter.findSourcePropertyWithCopyToMapAnnotation(
+                source = source,
+                parameterName = parameterName,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =
         { _, matchedProperty, matchedSource ->
-            matchedProperty?.isSourcePropertyExcluded(matchedSource, CopyTo.Exclude::class) == true
+            matchedProperty?.isSourcePropertyExcluded(
+                source = matchedSource,
+                excludeClass = CopyTo.Exclude::class,
+            ) == true
         }
 
     override val warnedSourceExcludeAnnotation: KClass<out Annotation>
@@ -41,7 +48,10 @@ internal data class CopyFromSourceAnnotation(
 ) : GenerateSourceAnnotation {
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, _, accepts ->
-            parameter.findSourcePropertyWithCopyFromMapAnnotation(source, accepts)
+            parameter.findSourcePropertyWithCopyFromMapAnnotation(
+                source = source,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =
@@ -74,7 +84,11 @@ internal data class CopyToChildrenSourceAnnotation(
 
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithCopyToChildrenMapAnnotation(source, parameterName, accepts)
+            parameter.findSourcePropertyWithCopyToChildrenMapAnnotation(
+                source = source,
+                parameterName = parameterName,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =

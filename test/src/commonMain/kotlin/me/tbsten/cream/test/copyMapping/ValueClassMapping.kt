@@ -22,5 +22,9 @@ data class WrappedIdModel(
 
 // canReverse: the forward function wraps (`MappedId(this.id)`), the generated reverse function
 // unwraps (`this.id.value`).
-@CopyMapping(RawIdModel::class, WrappedIdModel::class, canReverse = true)
+@CopyMapping(
+    RawIdModel::class,
+    WrappedIdModel::class,
+    canReverse = true,
+)
 private object ValueClassMappingHolder

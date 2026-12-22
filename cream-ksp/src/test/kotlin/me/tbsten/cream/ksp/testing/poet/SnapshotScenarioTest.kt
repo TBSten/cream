@@ -12,7 +12,11 @@ internal class SnapshotScenarioTest :
         fun clazz(name: String) = TypeSpec.classBuilder(name).build()
 
         "vararg 宣言は単一パッケージ・単一ファイルになり先頭宣言の FQN で命名される" {
-            val scenario = SnapshotScenario(clazz("Source"), clazz("Target"))
+            val scenario =
+                SnapshotScenario(
+                    clazz("Source"),
+                    clazz("Target"),
+                )
 
             assertSoftly {
                 scenario.files.size shouldBe 1
@@ -29,8 +33,14 @@ internal class SnapshotScenarioTest :
                 SnapshotScenario(
                     files =
                         listOf(
-                            inputFileSpec("com.example.lib", clazz("LibSource")),
-                            inputFileSpec("com.example.mapping", clazz("Mapping")),
+                            inputFileSpec(
+                                packageName = "com.example.lib",
+                                clazz("LibSource"),
+                            ),
+                            inputFileSpec(
+                                packageName = "com.example.mapping",
+                                clazz("Mapping"),
+                            ),
                         ),
                 )
 

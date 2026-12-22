@@ -6,7 +6,19 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun escapingScenario(propertyName: String): SnapshotScenario = copyTo(dataClass("Source", Prop(propertyName)), dataClass("Target", Prop(propertyName)))
+private fun escapingScenario(propertyName: String): SnapshotScenario =
+    copyTo(
+        source =
+            dataClass(
+                name = "Source",
+                Prop(propertyName),
+            ),
+        target =
+            dataClass(
+                name = "Target",
+                Prop(propertyName),
+            ),
+    )
 
 internal fun escapingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(

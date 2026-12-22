@@ -13,22 +13,47 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalChildClass" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children = listOf(childClass("Open", classNameOf("Source"), props = listOf(Prop("name")))),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Open",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("name")),
+                                ),
+                            ),
+                    ),
+                childClass(
+                    name = "Hidden",
+                    parent = classNameOf("Source"),
+                    props = listOf(Prop("value")),
+                    modifiers =
+                        listOf(
+                            INTERNAL,
+                            DATA,
+                        ),
                 ),
-                childClass("Hidden", classNameOf("Source"), props = listOf(Prop("value")), modifiers = listOf(INTERNAL, DATA)),
             ),
         "visibilityOverrideInternal" to
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass("Child", classNameOf("Source"), props = listOf(Prop("name"))),
-                            objectChild("Empty", classNameOf("Source")),
-                        ),
-                ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Child",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("name")),
+                                ),
+                                objectChild(
+                                    name = "Empty",
+                                    parent = classNameOf("Source"),
+                                ),
+                            ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
             ),
     )

@@ -12,16 +12,42 @@ internal fun canReverseScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "bidirectional" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared"), Prop("sourceOnly", INT)),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 canReverse = true,
             ),
         "bidirectionalWithMapping" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("sourceName"), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
                 canReverse = true,
                 properties = listOf("sourceName" to "targetName"),
             ),

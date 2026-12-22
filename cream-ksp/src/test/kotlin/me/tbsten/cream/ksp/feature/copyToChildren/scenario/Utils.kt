@@ -28,10 +28,35 @@ internal fun TypeSpec.withCopyToChildren(
             AnnotationSpec
                 .builder(CopyToChildren::class)
                 .apply {
-                    if (notCopyToObject != null) addMember("%L = %L", CopyToChildren::notCopyToObject.name, notCopyToObject)
-                    if (visibility != null) addMember("%L = %T.%L", CopyToChildren::visibility.name, CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CopyToChildren::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CopyToChildren::funName.name, funName)
+                    if (notCopyToObject != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyToChildren::notCopyToObject.name,
+                            notCopyToObject,
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            "%L = %T.%L",
+                            CopyToChildren::visibility.name,
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyToChildren::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyToChildren::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -48,7 +73,14 @@ internal fun copyToChildren(
     funName: CodeBlock? = null,
 ): SnapshotScenario =
     SnapshotScenario(
-        listOf(sealedParent.withCopyToChildren(notCopyToObject, visibility, kdoc, funName)) + additionalTopLevel,
+        listOf(
+            sealedParent.withCopyToChildren(
+                notCopyToObject = notCopyToObject,
+                visibility = visibility,
+                kdoc = kdoc,
+                funName = funName,
+            ),
+        ) + additionalTopLevel,
     )
 
 /** [abstractProps]（注釈/可視性も保持）を持ち [children] を入れ子にした sealed interface。 */
@@ -64,8 +96,10 @@ internal fun sealedInterfaceParent(
             abstractProps.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply {
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply {
                             p.visibility?.let { addModifiers(it) }
                             p.paramAnnotation?.let { addAnnotation(it) }
                         }.build(),
@@ -83,7 +117,15 @@ internal fun childClass(
     modifiers: List<KModifier> = listOf(DATA),
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
-    (overrides + extras).forEach { constructor.addParameter(ParameterSpec.builder(it.name, it.type).build()) }
+    (overrides + extras).forEach {
+        constructor.addParameter(
+            ParameterSpec
+                .builder(
+                    it.name,
+                    it.type,
+                ).build(),
+        )
+    }
     return TypeSpec
         .classBuilder(name)
         .addModifiers(modifiers)
@@ -93,13 +135,24 @@ internal fun childClass(
             overrides.forEach {
                 addProperty(
                     PropertySpec
-                        .builder(it.name, it.type)
-                        .addModifiers(OVERRIDE)
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).addModifiers(OVERRIDE)
                         .initializer(it.name)
                         .build(),
                 )
             }
-            extras.forEach { addProperty(PropertySpec.builder(it.name, it.type).initializer(it.name).build()) }
+            extras.forEach {
+                addProperty(
+                    PropertySpec
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).initializer(it.name)
+                        .build(),
+                )
+            }
         }.build()
 }
 

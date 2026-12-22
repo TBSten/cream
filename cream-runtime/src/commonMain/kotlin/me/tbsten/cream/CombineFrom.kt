@@ -56,7 +56,10 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 @Repeatable
 public annotation class CombineFrom(
     vararg val sources: KClass<*>,
@@ -64,7 +67,10 @@ public annotation class CombineFrom(
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
-    @Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE_PARAMETER)
+    @Target(
+        AnnotationTarget.VALUE_PARAMETER,
+        AnnotationTarget.TYPE_PARAMETER,
+    )
     public annotation class Map(
         vararg val propertyNames: String,
     )

@@ -12,38 +12,80 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
         "siblingsWithoutAnnotation" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("data"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("error", INT))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("data")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "error",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         "intermediateSealedAncestors" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Root",
+                    name = "Root",
                     children =
                         listOf(
                             nestedSealed(
-                                "Middle",
-                                classNameOf("Root"),
-                                childClass("Leaf", classNameOf("Root", "Middle"), props = listOf(parentOptionalProp("data"))),
+                                name = "Middle",
+                                parent = classNameOf("Root"),
+                                childClass(
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Root",
+                                            "Middle",
+                                        ),
+                                    props = listOf(parentOptionalProp("data")),
+                                ),
                             ),
-                            objectChild("Other", classNameOf("Root")),
+                            objectChild(
+                                name = "Other",
+                                parent = classNameOf("Root"),
+                            ),
                         ),
                 ),
             ),
         "multipleAccessorsOnOneParent" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("First", classNameOf("Source"), props = listOf(parentOptionalProp("id"))),
-                            childClass("Second", classNameOf("Source"), props = listOf(parentOptionalProp("count", INT))),
+                            childClass(
+                                name = "First",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("id")),
+                            ),
+                            childClass(
+                                name = "Second",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "count",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
                         ),
                 ),
             ),

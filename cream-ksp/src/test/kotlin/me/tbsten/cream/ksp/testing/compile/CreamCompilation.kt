@@ -26,7 +26,11 @@ internal class CreamSourcesBuilder {
     infix fun String.source(
         @Language("kotlin") code: String,
     ) {
-        sources += SourceFile.kotlin(this, code)
+        sources +=
+            SourceFile.kotlin(
+                this,
+                code,
+            )
     }
 
     internal fun build(): List<SourceFile> = sources.toList()
@@ -52,7 +56,10 @@ internal fun compileWithCream(
     block: CreamSourcesBuilder.() -> Unit,
 ): CreamCompilationResult {
     val sources = CreamSourcesBuilder().apply(block).build()
-    return runCompilation(sources, options)
+    return runCompilation(
+        sources = sources,
+        options = options,
+    )
 }
 
 /**
@@ -82,7 +89,11 @@ private fun runCompilation(
     options: Map<String, String>,
 ): CreamCompilationResult {
     val captured = ByteArrayOutputStream()
-    val tee = TeeOutputStream(System.out, captured)
+    val tee =
+        TeeOutputStream(
+            a = System.out,
+            b = captured,
+        )
     val compilation =
         KotlinCompilation().apply {
             // For performance, limit the classpath to creamCompilationClasspath (issue #155).
@@ -131,8 +142,16 @@ private class TeeOutputStream(
         offset: Int,
         length: Int,
     ) {
-        a.write(buffer, offset, length)
-        b.write(buffer, offset, length)
+        a.write(
+            buffer,
+            offset,
+            length,
+        )
+        b.write(
+            buffer,
+            offset,
+            length,
+        )
     }
 
     override fun flush() {

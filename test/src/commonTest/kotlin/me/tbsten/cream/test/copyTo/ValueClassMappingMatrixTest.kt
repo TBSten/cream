@@ -89,12 +89,20 @@ class ValueClassMappingMatrixTest :
 
         "excludePrecedence" - {
             "excludedParameterStaysRequiredAndTakesTheExplicitValue" {
-                val source = ExcludedWrapSource(id = "ignored", name = "keep")
+                val source =
+                    ExcludedWrapSource(
+                        id = "ignored",
+                        name = "keep",
+                    )
 
                 // `id = ...` is REQUIRED here: @CopyTo.Exclude suppressed the conversion default.
                 val target = source.copyToExcludedWrapTarget(id = AutoMappedId("explicit"))
 
-                target shouldBe ExcludedWrapTarget(id = AutoMappedId("explicit"), name = "keep")
+                target shouldBe
+                    ExcludedWrapTarget(
+                        id = AutoMappedId("explicit"),
+                        name = "keep",
+                    )
             }
         }
 

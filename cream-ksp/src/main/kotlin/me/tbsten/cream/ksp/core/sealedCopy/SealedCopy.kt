@@ -32,7 +32,10 @@ import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
  * report the same errors once per stacked annotation. A signature-mismatched delegate would otherwise
  * generate a call that infinitely recurses (StackOverflowError) or fails at the user's compiler.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendSealedCopyFunction(
     sealedClass: KSClassDeclaration,
     funName: String,
@@ -50,15 +53,27 @@ internal fun Appendable.appendSealedCopyFunction(
     val nonCopyableLeaves = classifiedLeaves.filterIsInstance<SealedCopyLeaf.NonCopyable>()
 
     if (nonCopyableStrategy == NonCopyableStrategy.ERROR && nonCopyableLeaves.isNotEmpty()) {
-        val exception = nonCopyableErrorException(sealedClass, nonCopyableLeaves, funName)
+        val exception =
+            nonCopyableErrorException(
+                sealedClass = sealedClass,
+                nonCopyableLeaves = nonCopyableLeaves,
+                funName = funName,
+            )
         // Report a clean positioned COMPILATION_ERROR and emit nothing for this function so the
         // transactional output buffer leaves no partial file behind.
-        logger.error(exception.message.orEmpty(), sealedClass)
+        logger.error(
+            exception.message.orEmpty(),
+            sealedClass,
+        )
         return
     }
 
     val nullable = nonCopyableStrategy == NonCopyableStrategy.RETURN_NULL && nonCopyableLeaves.isNotEmpty()
-    val returnTypeText = renderSealedReceiverType(sealedClass, omitPackages) + if (nullable) "?" else ""
+    val returnTypeText =
+        renderSealedReceiverType(
+            sealedClass = sealedClass,
+            omitPackages = omitPackages,
+        ) + if (nullable) "?" else ""
 
     // A param is REQUIRED when it does NOT receive a `= this.x` default in the emitted header,
     // i.e. the abstract property is marked @SealedCopy.Exclude.
@@ -67,9 +82,27 @@ internal fun Appendable.appendSealedCopyFunction(
             .filter { it.annotationsOf(SealedCopy.Exclude::class).any() }
             .map { it.simpleName.asString() }
 
-    appendSealedCopyKDoc(sealedClass, funName, classifiedLeaves, nullable, generateSourceAnnotation, requiredParamNames)
-    appendSealedCopyHeader(sealedClass, funName, returnTypeText, abstractProperties, omitPackages, generateSourceAnnotation.visibility)
-    appendSealedCopyBody(sealedClass, classifiedLeaves, nonCopyableStrategy)
+    appendSealedCopyKDoc(
+        sealedClass = sealedClass,
+        funName = funName,
+        classifiedLeaves = classifiedLeaves,
+        nullable = nullable,
+        generateSourceAnnotation = generateSourceAnnotation,
+        requiredParamNames = requiredParamNames,
+    )
+    appendSealedCopyHeader(
+        sealedClass = sealedClass,
+        funName = funName,
+        returnTypeText = returnTypeText,
+        abstractProperties = abstractProperties,
+        omitPackages = omitPackages,
+        visibility = generateSourceAnnotation.visibility,
+    )
+    appendSealedCopyBody(
+        sealedClass = sealedClass,
+        classifiedLeaves = classifiedLeaves,
+        nonCopyableStrategy = nonCopyableStrategy,
+    )
 }
 
 context(options: CreamOptions)
@@ -83,9 +116,19 @@ private fun Appendable.appendSealedCopyHeader(
 ) {
     append(visibility.toModifierString(sealedClass))
     append(" fun ")
-    append(renderTypeParameterList(sealedClass.typeParameters, omitPackages))
+    append(
+        renderTypeParameterList(
+            typeParameters = sealedClass.typeParameters,
+            omitPackages = omitPackages,
+        ),
+    )
     if (sealedClass.typeParameters.isNotEmpty()) append(" ")
-    append(renderSealedReceiverType(sealedClass, omitPackages))
+    append(
+        renderSealedReceiverType(
+            sealedClass = sealedClass,
+            omitPackages = omitPackages,
+        ),
+    )
     append(".")
     append(funName)
     append("(")
@@ -102,7 +145,12 @@ private fun Appendable.appendSealedCopyHeader(
     }
     append("): ")
     append(returnTypeText)
-    append(renderWhereClause(sealedClass.typeParameters, omitPackages))
+    append(
+        renderWhereClause(
+            typeParameters = sealedClass.typeParameters,
+            omitPackages = omitPackages,
+        ),
+    )
     append(" = when (this) {")
     appendLine()
 }
@@ -122,7 +170,7 @@ private fun Appendable.appendSealedCopyBody(
                     leaf.argumentBindings.joinToString(", ") { binding ->
                         "${binding.parameterName} = ${binding.abstractPropertyName}"
                     }
-                appendLine("    is ${renderWhenBranchType(leaf.declaration, sealedClass)} -> this.${leaf.funName}($args)")
+                appendLine("    is ${renderWhenBranchType(leaf = leaf.declaration, sealedClass = sealedClass)} -> this.${leaf.funName}($args)")
             }
 
             is SealedCopyLeaf.NonCopyable -> {
@@ -133,7 +181,7 @@ private fun Appendable.appendSealedCopyBody(
                         // ERROR has already been handled above; emit RETURN_AS_IS as a defensive default.
                         NonCopyableStrategy.ERROR -> "this"
                     }
-                appendLine("    is ${renderWhenBranchType(leaf.declaration, sealedClass)} -> $whenBranchValue")
+                appendLine("    is ${renderWhenBranchType(leaf = leaf.declaration, sealedClass = sealedClass)} -> $whenBranchValue")
             }
         }
     }

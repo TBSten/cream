@@ -8,16 +8,34 @@ class ComplexTypesTest :
         "complexTypes" {
             val source =
                 ComplexTypeChild1(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
                 )
 
             val target: ComplexTypeChild2 = source.copyToComplexTypeChild2()
 
             target shouldBe
                 ComplexTypeChild2(
-                    stringList = listOf("a", "b", "c"),
-                    intMap = mapOf("one" to 1, "two" to 2),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                            "c",
+                        ),
+                    intMap =
+                        mapOf(
+                            "one" to 1,
+                            "two" to 2,
+                        ),
                 )
         }
 
@@ -40,7 +58,11 @@ class ComplexTypesTest :
         "multipleTransitions" {
             val source =
                 ComplexTypeChild1(
-                    stringList = listOf("a", "b"),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                        ),
                     intMap = mapOf("x" to 1),
                 )
 
@@ -53,7 +75,11 @@ class ComplexTypesTest :
 
             final shouldBe
                 ComplexTypeChild1(
-                    stringList = listOf("a", "b"),
+                    stringList =
+                        listOf(
+                            "a",
+                            "b",
+                        ),
                     intMap = mapOf("x" to 1),
                 )
         }

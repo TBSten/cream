@@ -33,7 +33,10 @@ import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
 import me.tbsten.cream.ksp.util.ksp.asString
 
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendCombineToClassFunction(
     primarySource: KSClassDeclaration,
     otherSources: List<KSClassDeclaration>,
@@ -69,37 +72,67 @@ internal fun Appendable.appendCombineToClassFunction(
                 .filter { parameter ->
                     val matched =
                         allSources.any { source ->
-                            parameter.findMatchedProperty(source, findMappedSourceProperty) != null
+                            parameter.findMatchedProperty(
+                                source = source,
+                                findMappedSourceProperty = findMappedSourceProperty,
+                            ) != null
                         }
                     if (matched) {
                         allSources.any { source ->
                             parameter
-                                .findMatchedProperty(source, findMappedSourceProperty)
-                                ?.let { property -> parameter.isExcludedFromCopy(property, source, isExcluded) }
+                                .findMatchedProperty(
+                                    source = source,
+                                    findMappedSourceProperty = findMappedSourceProperty,
+                                )?.let { property ->
+                                    parameter.isExcludedFromCopy(
+                                        matchedProperty = property,
+                                        matchedSource = source,
+                                        isExcluded = isExcluded,
+                                    )
+                                }
                                 ?: false
                         }
                     } else {
                         val conversions =
                             allSources.mapNotNull { source ->
                                 parameter
-                                    .findValueClassConversion(source, findMappedSourceProperty)
-                                    ?.let { conversion -> source to conversion }
+                                    .findValueClassConversion(
+                                        source = source,
+                                        findMappedSourceProperty = findMappedSourceProperty,
+                                    )?.let { conversion -> source to conversion }
                             }
                         conversions.isEmpty() ||
                             conversions.any { (source, conversion) ->
-                                parameter.isExcludedFromCopy(conversion.sourceProperty, source, isExcluded)
+                                parameter.isExcludedFromCopy(
+                                    matchedProperty = conversion.sourceProperty,
+                                    matchedSource = source,
+                                    isExcluded = isExcluded,
+                                )
                             }
                     }
                 }.map { it.name!!.asString() }
 
-        appendCombineToClassKDoc(allSources, targetClass, generateSourceAnnotation, funName, requiredCtorParamNames)
+        appendCombineToClassKDoc(
+            sources = allSources,
+            target = targetClass,
+            generateSourceAnnotation = generateSourceAnnotation,
+            funName = funName,
+            requiredCtorParamNames = requiredCtorParamNames,
+        )
 
         deprecatedAnnotationLine(allSources)?.let { appendLine(it) }
 
         append("${generateSourceAnnotation.visibility.toModifierString(targetClass)} fun ")
-        appendTypeParameterList(typeParameters, omitPackages)
+        appendTypeParameterList(
+            typeParameters = typeParameters,
+            omitPackages = omitPackages,
+        )
         append(" ")
-        appendSourceClassWithTypeArgs(primarySource, targetClass, typeParameters)
+        appendSourceClassWithTypeArgs(
+            sourceClass = primarySource,
+            targetClass = targetClass,
+            typeParameters = typeParameters,
+        )
         append(".")
         append("$funName(")
         appendLine()
@@ -138,10 +171,10 @@ internal fun Appendable.appendCombineToClassFunction(
                 omitPackages = omitPackages,
                 typeParameterToString = {
                     resolveConstructorParamTypeParameter(
-                        it.declaration as KSTypeParameter,
-                        primarySource,
-                        targetClass,
-                        typeParameters,
+                        typeParameter = it.declaration as KSTypeParameter,
+                        sourceClass = primarySource,
+                        targetClass = targetClass,
+                        typeParameters = typeParameters,
                     )
                 },
             )
@@ -159,8 +192,10 @@ internal fun Appendable.appendCombineToClassFunction(
             val matchedSourceAndProperty =
                 allSources.asReversed().firstNotNullOfOrNull { source ->
                     parameter
-                        .findMatchedProperty(source, findMappedSourceProperty)
-                        ?.let { property -> source to property }
+                        .findMatchedProperty(
+                            source = source,
+                            findMappedSourceProperty = findMappedSourceProperty,
+                        )?.let { property -> source to property }
                 }
 
             // Suppress the auto-copy default when the matched property is @Exclude-marked in ANY
@@ -171,8 +206,16 @@ internal fun Appendable.appendCombineToClassFunction(
             val excluded =
                 allSources.any { source ->
                     parameter
-                        .findMatchedProperty(source, findMappedSourceProperty)
-                        ?.let { property -> parameter.isExcludedFromCopy(property, source, isExcluded) }
+                        .findMatchedProperty(
+                            source = source,
+                            findMappedSourceProperty = findMappedSourceProperty,
+                        )?.let { property ->
+                            parameter.isExcludedFromCopy(
+                                matchedProperty = property,
+                                matchedSource = source,
+                                isExcluded = isExcluded,
+                            )
+                        }
                         ?: false
                 }
 
@@ -187,7 +230,11 @@ internal fun Appendable.appendCombineToClassFunction(
                 // Same asReversed() priority as above, so later sources win.
                 val conversionOutcomes =
                     allSources.asReversed().map { source ->
-                        source to parameter.findValueClassConversionOutcome(source, findMappedSourceProperty)
+                        source to
+                            parameter.findValueClassConversionOutcome(
+                                source = source,
+                                findMappedSourceProperty = findMappedSourceProperty,
+                            )
                     }
                 val convertedSourceAndConversion =
                     conversionOutcomes.firstNotNullOfOrNull { (source, outcome) ->
@@ -199,15 +246,23 @@ internal fun Appendable.appendCombineToClassFunction(
                     val conversionExcluded =
                         allSources.any { source ->
                             parameter
-                                .findValueClassConversion(source, findMappedSourceProperty)
-                                ?.let { c -> parameter.isExcludedFromCopy(c.sourceProperty, source, isExcluded) }
+                                .findValueClassConversion(
+                                    source = source,
+                                    findMappedSourceProperty = findMappedSourceProperty,
+                                )?.let { c ->
+                                    parameter.isExcludedFromCopy(
+                                        matchedProperty = c.sourceProperty,
+                                        matchedSource = source,
+                                        isExcluded = isExcluded,
+                                    )
+                                }
                                 ?: false
                         }
                     if (!conversionExcluded) {
                         val qualifier = convertedSource.defaultValueQualifier(primarySource)
                         val sourceAccess =
                             "$qualifier.${conversion.sourceProperty.simpleName.asString().escapeKotlinIdentifier()}"
-                        append(" = ${conversion.defaultValueExpression(sourceAccess, renderType)}")
+                        append(" = ${conversion.defaultValueExpression(sourceAccess = sourceAccess, renderType = renderType)}")
                     }
                 } else {
                     // Warn once, highest-priority source first, unless `@Exclude` opted out.
@@ -215,8 +270,16 @@ internal fun Appendable.appendCombineToClassFunction(
                         .firstNotNullOfOrNull { (source, outcome) ->
                             (outcome as? ValueClassConversionOutcome.NearMiss)?.let { source to it }
                         }?.let { (source, nearMiss) ->
-                            if (!parameter.isExcludedFromCopy(nearMiss.candidate, source, isExcluded)) {
-                                logger.warn(nearMiss.message, parameter)
+                            if (!parameter.isExcludedFromCopy(
+                                    matchedProperty = nearMiss.candidate,
+                                    matchedSource = source,
+                                    isExcluded = isExcluded,
+                                )
+                            ) {
+                                logger.warn(
+                                    nearMiss.message,
+                                    parameter,
+                                )
                             }
                         }
                 }
@@ -230,9 +293,19 @@ internal fun Appendable.appendCombineToClassFunction(
             append(",\n")
         }
         append(") : ")
-        appendTargetClassWithTypeArgs(primarySource, targetClass, typeParameters)
-        appendWhereClause(typeParameters, omitPackages)
-        appendConstructorCallBody(targetClass, constructor)
+        appendTargetClassWithTypeArgs(
+            sourceClass = primarySource,
+            targetClass = targetClass,
+            typeParameters = typeParameters,
+        )
+        appendWhereClause(
+            typeParameters = typeParameters,
+            omitPackages = omitPackages,
+        )
+        appendConstructorCallBody(
+            targetClass = targetClass,
+            constructor = constructor,
+        )
     }
 }
 
@@ -252,13 +325,29 @@ private fun Appendable.appendCombineToClassKDoc(
         generateSourceAnnotation = generateSourceAnnotation,
         seeClasses = sources + target,
         autoDescription = {
-            appendCombineAutoDescription(sources, target)
+            appendCombineAutoDescription(
+                sources = sources,
+                target = target,
+            )
         },
         autoExamples = {
-            appendExample("Example: Basic", combineExampleBody(sources, funName, extraArgs = requiredArgs))
             appendExample(
-                "Example: Override property values",
-                combineExampleBody(sources, funName, extraArgs = requiredArgs + "property = value"),
+                title = "Example: Basic",
+                content =
+                    combineExampleBody(
+                        sources = sources,
+                        funName = funName,
+                        extraArgs = requiredArgs,
+                    ),
+            )
+            appendExample(
+                title = "Example: Override property values",
+                content =
+                    combineExampleBody(
+                        sources = sources,
+                        funName = funName,
+                        extraArgs = requiredArgs + "property = value",
+                    ),
             )
         },
     )

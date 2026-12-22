@@ -19,14 +19,33 @@ internal fun <Value> Generator.Companion.list(
         override fun representativeValues(): Sequence<GeneratorValue<List<Value>>> =
             sequence {
                 val elementValues = element.representativeValues().toList()
-                yield(GeneratorValue(label = "empty", value = emptyList()))
+                yield(
+                    GeneratorValue(
+                        label = "empty",
+                        value = emptyList(),
+                    ),
+                )
                 if (elementValues.isNotEmpty()) {
-                    yield(GeneratorValue(label = "single", value = listOf(elementValues.first().value)))
+                    yield(
+                        GeneratorValue(
+                            label = "single",
+                            value = listOf(elementValues.first().value),
+                        ),
+                    )
                 }
                 if (elementValues.size > 1) {
-                    yield(GeneratorValue(label = "all", value = elementValues.map { it.value }))
+                    yield(
+                        GeneratorValue(
+                            label = "all",
+                            value = elementValues.map { it.value },
+                        ),
+                    )
                 }
             }
 
-        override fun arb(): Arb<List<Value>> = Arb.list(element.arb(), range)
+        override fun arb(): Arb<List<Value>> =
+            Arb.list(
+                gen = element.arb(),
+                range = range,
+            )
     }

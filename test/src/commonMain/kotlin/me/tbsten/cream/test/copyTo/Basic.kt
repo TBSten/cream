@@ -34,7 +34,10 @@ data class ChildDataClass(
     override val parentOrNull: ChildDataObject? = null,
 ) : Parent
 
-@CopyTo(GrandChildDataObject::class, GrandChildDataClass::class)
+@CopyTo(
+    GrandChildDataObject::class,
+    GrandChildDataClass::class,
+)
 sealed interface ChildSealedInterface : Parent {
     val childProp1: Double
     val childProp2: Long

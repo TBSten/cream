@@ -44,9 +44,17 @@ data class LibZModel(
 @CopyMapping(
     LibXModel::class,
     LibYModel::class,
-    properties = [CopyMapping.Map(source = "xProp", target = "yProp")],
+    properties = [
+        CopyMapping.Map(
+            source = "xProp",
+            target = "yProp",
+        ),
+    ],
 )
-@CopyMapping(LibYModel::class, LibZModel::class)
+@CopyMapping(
+    LibYModel::class,
+    LibZModel::class,
+)
 private object Mapping
 
 /**
@@ -74,5 +82,9 @@ data class LibVModel(
 /**
  * Mapping object with canReverse = true to generate bidirectional copy functions
  */
-@CopyMapping(LibWModel::class, LibVModel::class, canReverse = true)
+@CopyMapping(
+    LibWModel::class,
+    LibVModel::class,
+    canReverse = true,
+)
 private object ReversibleMapping

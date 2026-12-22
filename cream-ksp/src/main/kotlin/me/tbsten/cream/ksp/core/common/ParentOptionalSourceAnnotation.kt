@@ -91,4 +91,8 @@ internal data class ChildOptionalsSourceAnnotation(
 private fun KSAnnotation.parentOptionalPropertyNameOrNull(): String? = getArgument(ParentOptional::propertyName)?.takeIf { it != DefaultAccessorPropertyName }
 
 /** Substitute [DefaultAccessorPropertyName] in this template with [property]'s own name. */
-private fun String.resolveAccessorName(property: KSPropertyDeclaration): String = replace(DefaultAccessorPropertyName, property.simpleName.asString())
+private fun String.resolveAccessorName(property: KSPropertyDeclaration): String =
+    replace(
+        DefaultAccessorPropertyName,
+        property.simpleName.asString(),
+    )

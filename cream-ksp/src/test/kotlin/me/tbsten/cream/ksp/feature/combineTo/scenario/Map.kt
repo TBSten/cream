@@ -10,20 +10,74 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CombineTo.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
+    AnnotationSpec
+        .builder(CombineTo.Map::class)
+        .apply {
+            targetPropertyNames.forEach {
+                addMember(
+                    "%S",
+                    it,
+                )
+            }
+        }.build()
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "singleMapping" to
             combinedInto(
-                dataClass("Target", Prop("targetName"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("sourceName", paramAnnotation = mapAnno("targetName"))),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "sourceName",
+                        paramAnnotation = mapAnno("targetName"),
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
         "multipleMappings" to
             combinedInto(
-                dataClass("Target", Prop("first"), Prop("second"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("value", paramAnnotation = mapAnno("first", "second"))),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("first"),
+                        Prop("second"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "value",
+                        paramAnnotation =
+                            mapAnno(
+                                "first",
+                                "second",
+                            ),
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
     )

@@ -9,7 +9,11 @@ internal fun StringBuilder.appendLines(
     vararg lines: String,
     indent: String = "",
 ): String {
-    val lines = lines(*lines, indent = indent)
+    val lines =
+        lines(
+            *lines,
+            indent = indent,
+        )
     append(lines)
     return lines
 }

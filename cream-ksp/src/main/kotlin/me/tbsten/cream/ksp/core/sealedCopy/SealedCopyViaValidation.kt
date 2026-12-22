@@ -70,8 +70,8 @@ internal fun KSClassDeclaration.collectSealedCopyViaErrors(abstractProperties: L
             abstractProperty != null -> {
                 // Rule 3 (type): the parameter must accept the abstract property's value.
                 if (!isParameterAssignableFromProperty(
-                        abstractProperty.type.resolve(),
-                        param.type.resolve(),
+                        propertyType = abstractProperty.type.resolve(),
+                        parameterType = param.type.resolve(),
                     )
                 ) {
                     errors +=

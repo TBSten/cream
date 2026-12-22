@@ -28,7 +28,10 @@ data class MappedTarget(
 // Test case 2: Multiple property names mapping (same source property maps to multiple target properties)
 @CombineTo(MultiMappedTarget::class)
 data class MultiMappingSource(
-    @CombineTo.Map("targetName1", "targetName2")
+    @CombineTo.Map(
+        "targetName1",
+        "targetName2",
+    )
     val sourceName: String,
 )
 

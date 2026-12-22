@@ -9,27 +9,48 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun dataAndObjectParent(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         children =
             listOf(
-                childClass("DataChild", classNameOf("Source"), extras = listOf(Prop("a"))),
-                objectChild("ObjectChild", classNameOf("Source")),
+                childClass(
+                    name = "DataChild",
+                    parent = classNameOf("Source"),
+                    extras = listOf(Prop("a")),
+                ),
+                objectChild(
+                    name = "ObjectChild",
+                    parent = classNameOf("Source"),
+                ),
             ),
     )
 
 private fun allObjectsParent(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         children =
             listOf(
-                objectChild("First", classNameOf("Source")),
-                objectChild("Second", classNameOf("Source")),
+                objectChild(
+                    name = "First",
+                    parent = classNameOf("Source"),
+                ),
+                objectChild(
+                    name = "Second",
+                    parent = classNameOf("Source"),
+                ),
             ),
     )
 
 internal fun notCopyToObjectScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "objectChildKept" to copyToChildren(dataAndObjectParent()),
-        "objectChildSuppressed" to copyToChildren(dataAndObjectParent(), notCopyToObject = true),
-        "allObjectsSuppressedEmptyFile" to copyToChildren(allObjectsParent(), notCopyToObject = true),
+        "objectChildSuppressed" to
+            copyToChildren(
+                sealedParent = dataAndObjectParent(),
+                notCopyToObject = true,
+            ),
+        "allObjectsSuppressedEmptyFile" to
+            copyToChildren(
+                sealedParent = allObjectsParent(),
+                notCopyToObject = true,
+            ),
     )

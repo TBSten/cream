@@ -40,7 +40,11 @@ internal class MultipleDiagnosticsTest :
                 result.normalizedCompilerOutput() shouldContain "NotSealedForSelfCopy"
             }
             assertMatchesSnapshot(name = "MultipleDiagnosticsTest.reportsEveryMisuseInOneRound.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

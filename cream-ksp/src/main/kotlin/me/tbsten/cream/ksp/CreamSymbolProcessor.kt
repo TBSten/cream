@@ -45,7 +45,13 @@ internal class CreamSymbolProcessor(
 
         // The per-round infrastructure every feature shares. `with(ctx)` exposes it as the context
         // parameter each `processXxx` declares (`context(ctx: ProcessContext)`).
-        val processContext = ProcessContext(resolver, parsed, codeGenerator, logger)
+        val processContext =
+            ProcessContext(
+                resolver = resolver,
+                options = parsed,
+                codeGenerator = codeGenerator,
+                logger = logger,
+            )
 
         return with(processContext) {
             buildList {

@@ -76,7 +76,10 @@ ksp {
     // before the copyTo / copyFrom / combineTo / copyMapping ValueClassMapping* sources can exercise
     // the generated wrap/unwrap defaults. Every other option stays at its default: this module is
     // the behavioural reference for cream out of the box.
-    arg("cream.autoValueClassMapping", "true")
+    arg(
+        "cream.autoValueClassMapping",
+        "true",
+    )
 }
 
 // ksp {

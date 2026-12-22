@@ -32,15 +32,31 @@ internal fun resolveFunNameTemplate(
     source: ClassDeclarationInfo,
     target: ClassDeclarationInfo,
     options: CreamOptions,
-    defaultName: String = copyFunctionName(source, target, options).toString(),
+    defaultName: String =
+        copyFunctionName(
+            source = source,
+            target = target,
+            options = options,
+        ).toString(),
 ): String {
     var result = template
     if (result.contains(DefaultCopyFunctionName)) {
-        result = result.replace(DefaultCopyFunctionName, defaultName)
+        result =
+            result.replace(
+                DefaultCopyFunctionName,
+                defaultName,
+            )
     }
     for ((placeholder, expand) in copyTargetTokenExpanders) {
         if (result.contains(placeholder)) {
-            result = result.replace(placeholder, expand(source, target))
+            result =
+                result.replace(
+                    placeholder,
+                    expand(
+                        source,
+                        target,
+                    ),
+                )
         }
     }
     return result
@@ -68,27 +84,67 @@ private fun snakeCase(raw: String): String = raw.split(".").joinToString("_") { 
 private val copyTargetTokenExpanders: Map<String, (ClassDeclarationInfo, ClassDeclarationInfo) -> String> =
     mapOf(
         CopyTargetSimpleName to { source, target ->
-            pascalCase(CopyFunNamingStrategy.`simple-name`.funName(source, target))
+            pascalCase(
+                CopyFunNamingStrategy.`simple-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         copy_target_simple_name to { source, target ->
-            snakeCase(CopyFunNamingStrategy.`simple-name`.funName(source, target))
+            snakeCase(
+                CopyFunNamingStrategy.`simple-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         CopyTargetUnderPackage to { source, target ->
-            pascalCase(CopyFunNamingStrategy.`under-package`.funName(source, target))
+            pascalCase(
+                CopyFunNamingStrategy.`under-package`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         copy_target_under_package to { source, target ->
-            snakeCase(CopyFunNamingStrategy.`under-package`.funName(source, target))
+            snakeCase(
+                CopyFunNamingStrategy.`under-package`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         CopyTargetInnerName to { source, target ->
-            pascalCase(CopyFunNamingStrategy.`inner-name`.funName(source, target))
+            pascalCase(
+                CopyFunNamingStrategy.`inner-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         copy_target_inner_name to { source, target ->
-            snakeCase(CopyFunNamingStrategy.`inner-name`.funName(source, target))
+            snakeCase(
+                CopyFunNamingStrategy.`inner-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         CopyTargetFullName to { source, target ->
-            pascalCase(CopyFunNamingStrategy.`full-name`.funName(source, target))
+            pascalCase(
+                CopyFunNamingStrategy.`full-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
         copy_target_full_name to { source, target ->
-            snakeCase(CopyFunNamingStrategy.`full-name`.funName(source, target))
+            snakeCase(
+                CopyFunNamingStrategy.`full-name`.funName(
+                    source,
+                    target,
+                ),
+            )
         },
     )

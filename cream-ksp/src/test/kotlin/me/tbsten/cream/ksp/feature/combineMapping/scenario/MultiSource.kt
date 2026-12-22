@@ -13,34 +13,141 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "twoSources" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("propertyA")), dataClass("SourceB", Prop("propertyB", INT))),
-                dataClass("Target", Prop("propertyA"), Prop("propertyB", INT), Prop("propertyC", BOOLEAN)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("propertyA"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop(
+                                name = "propertyB",
+                                type = INT,
+                            ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("propertyA"),
+                        Prop(
+                            name = "propertyB",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "propertyC",
+                            type = BOOLEAN,
+                        ),
+                    ),
             ),
         "threeSources" to
             combineMapping(
-                mappingHolder(),
-                listOf(
-                    dataClass("SourceA", Prop("propertyA")),
-                    dataClass("SourceB", Prop("propertyB", INT)),
-                    dataClass("SourceC", Prop("propertyC", BOOLEAN)),
-                ),
-                dataClass("Target", Prop("propertyA"), Prop("propertyB", INT), Prop("propertyC", BOOLEAN), Prop("propertyD", DOUBLE)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("propertyA"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop(
+                                name = "propertyB",
+                                type = INT,
+                            ),
+                        ),
+                        dataClass(
+                            name = "SourceC",
+                            Prop(
+                                name = "propertyC",
+                                type = BOOLEAN,
+                            ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("propertyA"),
+                        Prop(
+                            name = "propertyB",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "propertyC",
+                            type = BOOLEAN,
+                        ),
+                        Prop(
+                            name = "propertyD",
+                            type = DOUBLE,
+                        ),
+                    ),
             ),
         "overlappingProperty" to
             combineMapping(
-                mappingHolder(),
-                listOf(
-                    dataClass("SourceA", Prop("shared"), Prop("uniqueA", INT)),
-                    dataClass("SourceB", Prop("shared"), Prop("uniqueB", BOOLEAN)),
-                ),
-                dataClass("Target", Prop("shared"), Prop("uniqueA", INT), Prop("uniqueB", BOOLEAN)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("shared"),
+                            Prop(
+                                name = "uniqueA",
+                                type = INT,
+                            ),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop("shared"),
+                            Prop(
+                                name = "uniqueB",
+                                type = BOOLEAN,
+                            ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "uniqueA",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "uniqueB",
+                            type = BOOLEAN,
+                        ),
+                    ),
             ),
         "mapAcrossSources" to
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("fromA")), dataClass("SourceB", Prop("originalB"), Prop("extra", INT))),
-                dataClass("Target", Prop("fromA"), Prop("renamed"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("fromA"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop("originalB"),
+                            Prop(
+                                name = "extra",
+                                type = INT,
+                            ),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("fromA"),
+                        Prop("renamed"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 properties = listOf("originalB" to "renamed"),
             ),
     )

@@ -20,11 +20,35 @@ internal fun TypeSpec.withCombineTo(
         .addAnnotation(
             AnnotationSpec
                 .builder(CombineTo::class)
-                .apply { targets.forEach { addMember("%T::class", it) } }
                 .apply {
-                    if (visibility != null) addMember("${CombineTo::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CombineTo::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CombineTo::funName.name, funName)
+                    targets.forEach {
+                        addMember(
+                            "%T::class",
+                            it,
+                        )
+                    }
+                }.apply {
+                    if (visibility != null) {
+                        addMember(
+                            "${CombineTo::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineTo::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CombineTo::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -40,7 +64,12 @@ internal fun combineTo(
     funName: CodeBlock? = null,
 ): SnapshotScenario =
     SnapshotScenario(
-        source.withCombineTo(classNameOf(target.name!!), visibility = visibility, kdoc = kdoc, funName = funName),
+        source.withCombineTo(
+            classNameOf(target.name!!),
+            visibility = visibility,
+            kdoc = kdoc,
+            funName = funName,
+        ),
         target,
     )
 
@@ -58,6 +87,11 @@ internal fun combinedInto(
 ): SnapshotScenario =
     SnapshotScenario(
         sources.map {
-            it.withCombineTo(classNameOf(target.name!!), visibility = visibility, kdoc = kdoc, funName = funName)
+            it.withCombineTo(
+                classNameOf(target.name!!),
+                visibility = visibility,
+                kdoc = kdoc,
+                funName = funName,
+            )
         } + target,
     )

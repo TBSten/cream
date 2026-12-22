@@ -97,7 +97,10 @@ private class UnionBuilderImpl<T> : UnionBuilder<T> {
     }
 
     override infix fun String.case(generator: Generator<T>) {
-        addPrefixed(this, generator)
+        addPrefixed(
+            prefix = this,
+            generator = generator,
+        )
     }
 
     override fun withNumberPrefix(
@@ -110,9 +113,16 @@ private class UnionBuilderImpl<T> : UnionBuilder<T> {
         val scope =
             object : NumberPrefixScope<T> {
                 override infix fun String.case(generator: Generator<T>) {
-                    val number = index.toString().padStart(length, padChar)
+                    val number =
+                        index.toString().padStart(
+                            length,
+                            padChar,
+                        )
                     index++
-                    addPrefixed("$number$separator$this", generator)
+                    addPrefixed(
+                        prefix = "$number$separator$this",
+                        generator = generator,
+                    )
                 }
             }
         scope.block()

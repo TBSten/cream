@@ -18,14 +18,20 @@ private fun pinnedHierarchy(
     childParam: TypeVariableName,
 ): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         typeVariables = listOf(parentParam),
         children =
             listOf(
                 childClass(
-                    "Filled",
-                    classNameOf("Source").parameterizedBy(childParam),
-                    props = listOf(parentOptionalProp("item", childParam)),
+                    name = "Filled",
+                    parent = classNameOf("Source").parameterizedBy(childParam),
+                    props =
+                        listOf(
+                            parentOptionalProp(
+                                name = "item",
+                                type = childParam,
+                            ),
+                        ),
                     typeVariables = listOf(childParam),
                 ),
             ),
@@ -50,13 +56,23 @@ private fun chainedHierarchy(): List<TypeSpec> {
             .build()
     val leaf =
         childClass(
-            "Leaf",
-            classNameOf("Middle").parameterizedBy(x),
-            props = listOf(parentOptionalProp("item", x)),
+            name = "Leaf",
+            parent = classNameOf("Middle").parameterizedBy(x),
+            props =
+                listOf(
+                    parentOptionalProp(
+                        name = "item",
+                        type = x,
+                    ),
+                ),
             modifiers = listOf(DATA),
             typeVariables = listOf(x),
         )
-    return listOf(root, middle, leaf)
+    return listOf(
+        root,
+        middle,
+        leaf,
+    )
 }
 
 /**
@@ -80,22 +96,47 @@ private fun genericLeafUnderIndirectAncestorHierarchy(): List<TypeSpec> {
             .build()
     val leaf =
         childClass(
-            "Leaf",
-            classNameOf("Mid"),
-            props = listOf(parentOptionalProp("label"), Prop("value", t)),
+            name = "Leaf",
+            parent = classNameOf("Mid"),
+            props =
+                listOf(
+                    parentOptionalProp("label"),
+                    Prop(
+                        name = "value",
+                        type = t,
+                    ),
+                ),
             typeVariables = listOf(t),
         )
-    return listOf(root, mid, leaf)
+    return listOf(
+        root,
+        mid,
+        leaf,
+    )
 }
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "directPinnedTypeParam" to SnapshotScenario(pinnedHierarchy(TypeVariableName("T"), TypeVariableName("E"))),
+        "directPinnedTypeParam" to
+            SnapshotScenario(
+                pinnedHierarchy(
+                    parentParam = TypeVariableName("T"),
+                    childParam = TypeVariableName("E"),
+                ),
+            ),
         "boundedTypeParam" to
             SnapshotScenario(
                 pinnedHierarchy(
-                    TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T"))),
-                    TypeVariableName("E", COMPARABLE.parameterizedBy(TypeVariableName("E"))),
+                    parentParam =
+                        TypeVariableName(
+                            "T",
+                            COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                        ),
+                    childParam =
+                        TypeVariableName(
+                            "E",
+                            COMPARABLE.parameterizedBy(TypeVariableName("E")),
+                        ),
                 ),
             ),
         // A type parameter with TWO upper bounds cannot be declared inline on the generated
@@ -104,8 +145,18 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
         "multiBoundWhereClause" to
             SnapshotScenario(
                 pinnedHierarchy(
-                    TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")), CHAR_SEQUENCE),
-                    TypeVariableName("E", COMPARABLE.parameterizedBy(TypeVariableName("E")), CHAR_SEQUENCE),
+                    parentParam =
+                        TypeVariableName(
+                            "T",
+                            COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                            CHAR_SEQUENCE,
+                        ),
+                    childParam =
+                        TypeVariableName(
+                            "E",
+                            COMPARABLE.parameterizedBy(TypeVariableName("E")),
+                            CHAR_SEQUENCE,
+                        ),
                 ),
             ),
         "chainedTypeParamRejected" to SnapshotScenario(chainedHierarchy()),

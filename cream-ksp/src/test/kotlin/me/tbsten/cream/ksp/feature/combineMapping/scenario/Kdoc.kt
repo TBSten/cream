@@ -15,27 +15,70 @@ private fun kdocValue(
 ): CodeBlock =
     CodeBlock
         .builder()
-        .add("%T(%L = %S", KDoc::class, KDoc::description.name, description)
-        .apply {
+        .add(
+            "%T(%L = %S",
+            KDoc::class,
+            KDoc::description.name,
+            description,
+        ).apply {
             if (examples.isNotEmpty()) {
-                add(", %L = [", KDoc::examples.name)
-                examples.forEachIndexed { index, example -> add(if (index == 0) "%S" else ", %S", example) }
+                add(
+                    ", %L = [",
+                    KDoc::examples.name,
+                )
+                examples.forEachIndexed { index, example ->
+                    add(
+                        if (index == 0) "%S" else ", %S",
+                        example,
+                    )
+                }
                 add("]")
             }
         }.add(")")
         .build()
 
-private val sources = listOf(dataClass("SourceA", Prop("name")), dataClass("SourceB", Prop("extra", INT)))
-private val target = dataClass("Target", Prop("name"), Prop("extra", INT))
+private val sources =
+    listOf(
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
+    )
+private val target =
+    dataClass(
+        name = "Target",
+        Prop("name"),
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to combineMapping(mappingHolder(), sources, target, kdoc = kdocValue("Custom description for the combine function.")),
+        "description" to
+            combineMapping(
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                kdoc = kdocValue("Custom description for the combine function."),
+            ),
         "descriptionAndExamples" to
             combineMapping(
-                mappingHolder(),
-                sources,
-                target,
-                kdoc = kdocValue("Use this only when migrating.", "# Recommended\n\nval target = sourceA.copyToTarget(sourceB)"),
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                kdoc =
+                    kdocValue(
+                        description = "Use this only when migrating.",
+                        "# Recommended\n\nval target = sourceA.copyToTarget(sourceB)",
+                    ),
             ),
     )

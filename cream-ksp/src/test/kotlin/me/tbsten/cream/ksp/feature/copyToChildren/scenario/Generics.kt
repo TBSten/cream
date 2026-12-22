@@ -21,11 +21,19 @@ private fun genericHierarchy(t: TypeVariableName): TypeSpec {
             .addModifiers(DATA)
             .addTypeVariable(t)
             .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("item", t).build())
-            .addProperty(
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addParameter(
+                        "item",
+                        t,
+                    ).build(),
+            ).addProperty(
                 PropertySpec
-                    .builder("item", t)
-                    .addModifiers(OVERRIDE)
+                    .builder(
+                        "item",
+                        t,
+                    ).addModifiers(OVERRIDE)
                     .initializer("item")
                     .build(),
             ).build()
@@ -33,13 +41,26 @@ private fun genericHierarchy(t: TypeVariableName): TypeSpec {
         .interfaceBuilder("Source")
         .addModifiers(SEALED)
         .addTypeVariable(t)
-        .addProperty(PropertySpec.builder("item", t).build())
-        .addType(child)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    "item",
+                    t,
+                ).build(),
+        ).addType(child)
         .build()
 }
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "sharedTypeParam" to copyToChildren(genericHierarchy(TypeVariableName("T"))),
-        "boundedTypeParam" to copyToChildren(genericHierarchy(TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T"))))),
+        "boundedTypeParam" to
+            copyToChildren(
+                genericHierarchy(
+                    TypeVariableName(
+                        "T",
+                        COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                    ),
+                ),
+            ),
     )

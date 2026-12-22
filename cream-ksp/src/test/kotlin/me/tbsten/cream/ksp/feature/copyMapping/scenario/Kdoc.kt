@@ -14,11 +14,23 @@ private fun kdocValue(
 ): CodeBlock =
     CodeBlock
         .builder()
-        .add("%T(%L = %S", KDoc::class, KDoc::description.name, description)
-        .apply {
+        .add(
+            "%T(%L = %S",
+            KDoc::class,
+            KDoc::description.name,
+            description,
+        ).apply {
             if (examples.isNotEmpty()) {
-                add(", %L = [", KDoc::examples.name)
-                examples.forEachIndexed { index, example -> add(if (index == 0) "%S" else ", %S", example) }
+                add(
+                    ", %L = [",
+                    KDoc::examples.name,
+                )
+                examples.forEachIndexed { index, example ->
+                    add(
+                        if (index == 0) "%S" else ", %S",
+                        example,
+                    )
+                }
                 add("]")
             }
         }.add(")")
@@ -28,16 +40,36 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "description" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
                 kdoc = kdocValue("Custom description for the copy function."),
             ),
         "descriptionAndExamples" to
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name")),
-                kdoc = kdocValue("Use this only when migrating.", "# Recommended\n\nval target = source.copyToTarget()"),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                    ),
+                kdoc =
+                    kdocValue(
+                        description = "Use this only when migrating.",
+                        "# Recommended\n\nval target = source.copyToTarget()",
+                    ),
             ),
     )

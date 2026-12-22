@@ -6,6 +6,9 @@ val Any.underPackageClassName: String
     get() =
         this::class
             .qualifiedName
-            ?.replace("${this.javaClass.`package`?.name}.", "")
+            ?.replace(
+                "${this.javaClass.`package`?.name}.",
+                "",
+            )
             ?: this::class.simpleName
             ?: this::class.jvmName

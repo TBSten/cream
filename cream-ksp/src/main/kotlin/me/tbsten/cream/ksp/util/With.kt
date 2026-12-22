@@ -7,5 +7,8 @@ package me.tbsten.cream.ksp.util
 internal inline fun <A, B, R> with(
     a: A,
     b: B,
-    block: context(A, B) () -> R,
+    block: context(
+        A,
+        B
+    ) () -> R,
 ): R = with(a) { with(b) { block() } }

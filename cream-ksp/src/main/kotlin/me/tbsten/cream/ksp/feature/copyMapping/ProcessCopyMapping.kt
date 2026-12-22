@@ -101,7 +101,10 @@ private fun parseCopyMapping(
 
 context(processContext: ProcessContext)
 internal fun processCopyMapping(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
         val (copyMappingTargets, invalidCopyMappingTargets) =
             processContext.resolver
                 .getSymbolsWithAnnotation(
@@ -117,7 +120,11 @@ internal fun processCopyMapping(): List<KSAnnotated> =
             val rawAnnotations = target.annotationsOf(CopyMapping::class).toList()
             val parsedMappings =
                 rawAnnotations.map { rawAnnotation ->
-                    parseCopyMapping(rawAnnotation, annotatedDeclaration, processContext.logger)
+                    parseCopyMapping(
+                        annotation = rawAnnotation,
+                        annotatedDeclaration = annotatedDeclaration,
+                        logger = processContext.logger,
+                    )
                 }
             if (parsedMappings.any { it == null }) return@forEach
             val copyMappings = parsedMappings.filterNotNull()
@@ -185,12 +192,19 @@ internal fun processCopyMapping(): List<KSAnnotated> =
             val dependencyFiles =
                 (
                     copyMappings.flatMap {
-                        listOfNotNull(it.sourceClass.containingFile, it.targetClass.containingFile)
+                        listOfNotNull(
+                            it.sourceClass.containingFile,
+                            it.targetClass.containingFile,
+                        )
                     } + listOfNotNull(annotatedDeclaration.containingFile)
                 ).distinct()
 
             processContext.codeGenerator.createNewKotlinFile(
-                dependencies = Dependencies(aggregating = true, *dependencyFiles.toTypedArray()),
+                dependencies =
+                    Dependencies(
+                        aggregating = true,
+                        *dependencyFiles.toTypedArray(),
+                    ),
                 packageName = mappingPackage,
                 fileName = "CopyMapping__${annotatedDeclaration.underPackageName}",
             ) {
@@ -237,20 +251,22 @@ internal fun processCopyMapping(): List<KSAnnotated> =
 
 private fun KSPLogger.reportCopyMappingMissingSource(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "source parameter is required in @$annotationName",
-            solution = "Specify source class in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "source parameter is required in @$annotationName",
+                solution = "Specify source class in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }
 
 private fun KSPLogger.reportCopyMappingMissingTarget(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "target parameter is required in @$annotationName",
-            solution = "Specify target class in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "target parameter is required in @$annotationName",
+                solution = "Specify target class in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }

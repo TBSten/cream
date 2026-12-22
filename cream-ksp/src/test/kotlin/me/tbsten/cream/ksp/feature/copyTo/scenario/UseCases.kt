@@ -21,8 +21,14 @@ private val NULLABLE_STRING = STRING.copy(nullable = true)
 private fun copyToTargets(vararg targets: ClassName): AnnotationSpec =
     AnnotationSpec
         .builder(CopyTo::class)
-        .apply { targets.forEach { addMember("%T::class", it) } }
-        .build()
+        .apply {
+            targets.forEach {
+                addMember(
+                    "%T::class",
+                    it,
+                )
+            }
+        }.build()
 
 private fun uiStateChild(
     name: String,
@@ -32,7 +38,12 @@ private fun uiStateChild(
     annotations: List<AnnotationSpec> = emptyList(),
 ): TypeSpec {
     val constructor = FunSpec.constructorBuilder()
-    props.forEach { constructor.addParameter(it.name, it.type) }
+    props.forEach {
+        constructor.addParameter(
+            it.name,
+            it.type,
+        )
+    }
     return TypeSpec
         .classBuilder(name)
         .addModifiers(DATA)
@@ -43,8 +54,10 @@ private fun uiStateChild(
             props.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply { if (p.name in overrides) addModifiers(OVERRIDE) }
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply { if (p.name in overrides) addModifiers(OVERRIDE) }
                         .initializer(p.name)
                         .build(),
                 )
@@ -57,38 +70,77 @@ internal fun itemDetailTransitionsUseCase(): SnapshotScenario {
     val shared =
         listOf(
             Prop("itemId"),
-            Prop("isBookmarked", BOOLEAN),
-            Prop("snackbarMessage", NULLABLE_STRING),
+            Prop(
+                name = "isBookmarked",
+                type = BOOLEAN,
+            ),
+            Prop(
+                name = "snackbarMessage",
+                type = NULLABLE_STRING,
+            ),
         )
     val sharedNames = shared.map { it.name }.toSet()
     return SnapshotScenario(
         TypeSpec
             .interfaceBuilder("ItemDetailUiState")
             .addModifiers(SEALED)
-            .apply { shared.forEach { addProperty(PropertySpec.builder(it.name, it.type).build()) } }
-            .addType(
+            .apply {
+                shared.forEach {
+                    addProperty(
+                        PropertySpec
+                            .builder(
+                                it.name,
+                                it.type,
+                            ).build(),
+                    )
+                }
+            }.addType(
                 uiStateChild(
-                    "Loading",
-                    parent,
+                    name = "Loading",
+                    parent = parent,
                     props = shared,
                     overrides = sharedNames,
-                    annotations = listOf(copyToTargets(parent.nestedClass("Success"), parent.nestedClass("Error"))),
+                    annotations =
+                        listOf(
+                            copyToTargets(
+                                parent.nestedClass("Success"),
+                                parent.nestedClass("Error"),
+                            ),
+                        ),
                 ),
             ).addType(
                 uiStateChild(
-                    "Success",
-                    parent,
-                    props = listOf(shared[0], Prop("item", classNameOf("Item")), shared[1], shared[2]),
+                    name = "Success",
+                    parent = parent,
+                    props =
+                        listOf(
+                            shared[0],
+                            Prop(
+                                name = "item",
+                                type = classNameOf("Item"),
+                            ),
+                            shared[1],
+                            shared[2],
+                        ),
                     overrides = sharedNames,
                 ),
             ).addType(
                 uiStateChild(
-                    "Error",
-                    parent,
-                    props = listOf(shared[0], Prop("message"), shared[1], shared[2]),
+                    name = "Error",
+                    parent = parent,
+                    props =
+                        listOf(
+                            shared[0],
+                            Prop("message"),
+                            shared[1],
+                            shared[2],
+                        ),
                     overrides = sharedNames,
                 ),
             ).build(),
-        dataClass("Item", Prop("id")),
+        dataClass(
+            name = "Item",
+            Prop("id"),
+        ),
     )
 }

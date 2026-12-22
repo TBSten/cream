@@ -52,31 +52,35 @@ internal class CopyMappingSnapshotTest :
     FreeSpec({
         "UseCase" - {
             "GetItemApiResponse Item to domain Item mapping" {
-                runCompileSnapshotTest(inputs = layerModelMappingUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = layerModelMappingUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
         }
 
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sourceKind" case sourceKindScenarios()
-                        "targetKind" case targetKindScenarios()
-                        "nesting" case nestingScenarios()
-                        "generics" case genericsScenarios()
-                        "constructor" case constructorScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "matching" case matchingScenarios()
-                        "map" case mapScenarios()
-                        "canReverse" case canReverseScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "funName" case funNameScenarios()
-                        "repeatable" case repeatableScenarios()
-                        "excludes" case excludesScenarios()
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sourceKind" case sourceKindScenarios()
+                            "targetKind" case targetKindScenarios()
+                            "nesting" case nestingScenarios()
+                            "generics" case genericsScenarios()
+                            "constructor" case constructorScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "matching" case matchingScenarios()
+                            "map" case mapScenarios()
+                            "canReverse" case canReverseScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "funName" case funNameScenarios()
+                            "repeatable" case repeatableScenarios()
+                            "excludes" case excludesScenarios()
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .plus(
@@ -86,15 +90,18 @@ internal class CopyMappingSnapshotTest :
                     // echoed options, the generated name and its visibility modifier — each already
                     // pinned by this suite's own funName / visibility family.
                     cartesian(
-                        union { "14--valueClassMapping" case valueClassMappingScenarios() },
-                        Generator.valueClassMappingEnabledOnly(),
+                        a = union { "14--valueClassMapping" case valueClassMappingScenarios() },
+                        b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
                 ).forEach { (testCaseName, value) ->
                     val (scenario, creamOptions) = value
 
                     testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

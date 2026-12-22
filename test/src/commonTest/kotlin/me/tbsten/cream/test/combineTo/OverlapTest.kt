@@ -6,8 +6,16 @@ import io.kotest.matchers.shouldBe
 class OverlapTest :
     FreeSpec({
         "combineWithOverlappingProperties" {
-            val sourceA = OverlapSourceA(sharedProperty = "from A", uniqueA = 42)
-            val sourceB = OverlapSourceB(sharedProperty = "from B", uniqueB = true)
+            val sourceA =
+                OverlapSourceA(
+                    sharedProperty = "from A",
+                    uniqueA = 42,
+                )
+            val sourceB =
+                OverlapSourceB(
+                    sharedProperty = "from B",
+                    uniqueB = true,
+                )
 
             // When called from sourceA, sourceB's sharedProperty should be prioritized
             val result: OverlapTarget =
@@ -26,8 +34,16 @@ class OverlapTest :
         }
 
         "combineWithOverlappingPropertiesWithOverrides" {
-            val sourceA = OverlapSourceA(sharedProperty = "from A", uniqueA = 42)
-            val sourceB = OverlapSourceB(sharedProperty = "from B", uniqueB = true)
+            val sourceA =
+                OverlapSourceA(
+                    sharedProperty = "from A",
+                    uniqueA = 42,
+                )
+            val sourceB =
+                OverlapSourceB(
+                    sharedProperty = "from B",
+                    uniqueB = true,
+                )
 
             // When called from sourceA, sourceB's sharedProperty should be prioritized
             val result =

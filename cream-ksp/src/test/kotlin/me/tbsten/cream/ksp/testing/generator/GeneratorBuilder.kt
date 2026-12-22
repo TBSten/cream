@@ -38,10 +38,18 @@ private class GeneratorBuilderImpl<Value> : GeneratorBuilder<Value> {
     val collected = mutableListOf<GeneratorValue<Value>>()
 
     override fun case(value: Value) {
-        collected += GeneratorValue(label = null, value = value)
+        collected +=
+            GeneratorValue(
+                label = null,
+                value = value,
+            )
     }
 
     override infix fun String.case(value: Value) {
-        collected += GeneratorValue(label = this, value = value)
+        collected +=
+            GeneratorValue(
+                label = this,
+                value = value,
+            )
     }
 }

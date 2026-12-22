@@ -34,7 +34,11 @@ internal class ChildOptionalsInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "is not sealed"
             }
             assertMatchesSnapshot(name = "ChildOptionalsInvalidUsageTest.childOptionalsOnNonSealed.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
@@ -62,7 +66,11 @@ internal class ChildOptionalsInvalidUsageTest :
                 output shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ChildOptionalsInvalidUsageTest.mergedLeafTypeMismatch.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

@@ -11,19 +11,79 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun nestingScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
-    val target = dataClass("Target", Prop("name"), Prop("extra", INT))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
+    val target =
+        dataClass(
+            name = "Target",
+            Prop("name"),
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        )
     return Generator.snapshotScenarios(
-        "targetNestedInSource" to SnapshotScenario(source.withCopyTo(classNameOf("Source", "Target")).containing(target)),
+        "targetNestedInSource" to
+            SnapshotScenario(
+                source
+                    .withCopyTo(
+                        classNameOf(
+                            "Source",
+                            "Target",
+                        ),
+                    ).containing(target),
+            ),
         "sourceNestedInTarget" to SnapshotScenario(target.containing(source.withCopyTo(classNameOf("Target")))),
-        "bothNestedInOuter" to SnapshotScenario(classWithNested("Outer", source.withCopyTo(classNameOf("Outer", "Target")), target)),
+        "bothNestedInOuter" to
+            SnapshotScenario(
+                classWithNested(
+                    name = "Outer",
+                    source.withCopyTo(
+                        classNameOf(
+                            "Outer",
+                            "Target",
+                        ),
+                    ),
+                    target,
+                ),
+            ),
         "targetNestedTwoLevelsInSource" to
-            SnapshotScenario(source.withCopyTo(classNameOf("Source", "Middle", "Target")).containing(classWithNested("Middle", target))),
+            SnapshotScenario(
+                source
+                    .withCopyTo(
+                        classNameOf(
+                            "Source",
+                            "Middle",
+                            "Target",
+                        ),
+                    ).containing(
+                        classWithNested(
+                            name = "Middle",
+                            target,
+                        ),
+                    ),
+            ),
         "targetNestedTwoLevelsInNestedSource" to
             SnapshotScenario(
                 classWithNested(
-                    "Parent",
-                    source.withCopyTo(classNameOf("Parent", "Source", "Middle", "Target")).containing(classWithNested("Middle", target)),
+                    name = "Parent",
+                    source
+                        .withCopyTo(
+                            classNameOf(
+                                "Parent",
+                                "Source",
+                                "Middle",
+                                "Target",
+                            ),
+                        ).containing(
+                            classWithNested(
+                                name = "Middle",
+                                target,
+                            ),
+                        ),
                 ),
             ),
     )

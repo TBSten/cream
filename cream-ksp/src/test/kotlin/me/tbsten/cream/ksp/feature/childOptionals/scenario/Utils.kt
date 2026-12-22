@@ -29,9 +29,28 @@ internal fun TypeSpec.withChildOptionals(
             AnnotationSpec
                 .builder(ChildOptionals::class)
                 .apply {
-                    if (propertyNameCode != null) addMember("%L = %L", ChildOptionals::propertyName.name, propertyNameCode)
-                    if (visibility != null) addMember("%L = %T.%L", ChildOptionals::visibility.name, CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", ChildOptionals::kdoc.name, kdoc)
+                    if (propertyNameCode != null) {
+                        addMember(
+                            "%L = %L",
+                            ChildOptionals::propertyName.name,
+                            propertyNameCode,
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            "%L = %T.%L",
+                            ChildOptionals::visibility.name,
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            ChildOptionals::kdoc.name,
+                            kdoc,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -44,14 +63,23 @@ internal fun childOptionals(
     propertyNameCode: CodeBlock? = null,
 ): SnapshotScenario =
     SnapshotScenario(
-        listOf(sealedParent.withChildOptionals(visibility, kdoc, propertyNameCode)) + additionalTopLevel,
+        listOf(
+            sealedParent.withChildOptionals(
+                visibility = visibility,
+                kdoc = kdoc,
+                propertyNameCode = propertyNameCode,
+            ),
+        ) + additionalTopLevel,
     )
 
 /** `DefaultAccessorPropertyName + "<[suffix]>"` を描画する式（sweep 全体のリネームテンプレート）。 */
 internal fun defaultAccessorPropertyNamePlus(suffix: String): CodeBlock =
     CodeBlock.of(
         "%M + %S",
-        MemberName("me.tbsten.cream", "DefaultAccessorPropertyName"),
+        MemberName(
+            "me.tbsten.cream",
+            "DefaultAccessorPropertyName",
+        ),
         suffix,
     )
 
@@ -64,8 +92,17 @@ internal fun sealedInterfaceParent(
     TypeSpec
         .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .apply { abstractProps.forEach { addProperty(PropertySpec.builder(it.name, it.type).build()) } }
-        .apply { children.forEach { addType(it) } }
+        .apply {
+            abstractProps.forEach {
+                addProperty(
+                    PropertySpec
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).build(),
+                )
+            }
+        }.apply { children.forEach { addType(it) } }
         .build()
 
 /**
@@ -83,7 +120,12 @@ internal fun childClass(
     val constructor = FunSpec.constructorBuilder()
     (overrides + props).forEach { p ->
         constructor.addParameter(
-            ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
+            ParameterSpec
+                .builder(
+                    p.name,
+                    p.type,
+                ).apply { p.paramAnnotation?.let { addAnnotation(it) } }
+                .build(),
         )
     }
     return TypeSpec
@@ -95,8 +137,10 @@ internal fun childClass(
             overrides.forEach {
                 addProperty(
                     PropertySpec
-                        .builder(it.name, it.type)
-                        .addModifiers(OVERRIDE)
+                        .builder(
+                            it.name,
+                            it.type,
+                        ).addModifiers(OVERRIDE)
                         .initializer(it.name)
                         .build(),
                 )
@@ -104,8 +148,10 @@ internal fun childClass(
             props.forEach { p ->
                 addProperty(
                     PropertySpec
-                        .builder(p.name, p.type)
-                        .apply { p.visibility?.let { addModifiers(it) } }
+                        .builder(
+                            p.name,
+                            p.type,
+                        ).apply { p.visibility?.let { addModifiers(it) } }
                         .initializer(p.name)
                         .build(),
                 )

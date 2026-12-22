@@ -22,10 +22,14 @@ private fun overridingObject(
         .addSuperinterface(parent)
         .addProperty(
             PropertySpec
-                .builder("name", STRING)
-                .addModifiers(OVERRIDE)
-                .initializer("%S", "empty")
-                .build(),
+                .builder(
+                    "name",
+                    STRING,
+                ).addModifiers(OVERRIDE)
+                .initializer(
+                    "%S",
+                    "empty",
+                ).build(),
         ).build()
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> =
@@ -33,23 +37,61 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> =
         "stackedVariants" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                            overridingObject("Empty", classNameOf("Source")),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                            overridingObject(
+                                name = "Empty",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
-                ).withSealedCopy(nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS, funName = CodeBlock.of("%S", "withUpdated"))
-                    .withSealedCopy(nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL, funName = CodeBlock.of("%S", "withUpdatedOrNull")),
+                ).withSealedCopy(
+                    nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
+                    funName =
+                        CodeBlock.of(
+                            "%S",
+                            "withUpdated",
+                        ),
+                ).withSealedCopy(
+                    nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
+                    funName =
+                        CodeBlock.of(
+                            "%S",
+                            "withUpdatedOrNull",
+                        ),
+                ),
             ),
         "duplicateFunNameRejected" to
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
-                    children = listOf(childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name")))),
-                ).withSealedCopy(funName = CodeBlock.of("%S", "snapshot"))
-                    .withSealedCopy(funName = CodeBlock.of("%S", "snapshot")),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                        ),
+                ).withSealedCopy(
+                    funName =
+                        CodeBlock.of(
+                            "%S",
+                            "snapshot",
+                        ),
+                ).withSealedCopy(
+                    funName =
+                        CodeBlock.of(
+                            "%S",
+                            "snapshot",
+                        ),
+                ),
             ),
     )

@@ -16,25 +16,82 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 private fun matchedPropsScenario(vararg props: Prop): SnapshotScenario =
     copyToChildren(
         sealedInterfaceParent(
-            "Source",
+            name = "Source",
             abstractProps = props.toList(),
-            children = listOf(childClass("Child", classNameOf("Source"), overrides = props.toList())),
+            children =
+                listOf(
+                    childClass(
+                        name = "Child",
+                        parent = classNameOf("Source"),
+                        overrides = props.toList(),
+                    ),
+                ),
         ),
     )
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "zeroProps" to matchedPropsScenario(),
-        "mixedPrimitives" to matchedPropsScenario(Prop("name"), Prop("age", INT), Prop("active", BOOLEAN), Prop("score", DOUBLE)),
-        "nullableProp" to matchedPropsScenario(Prop("name", STRING.copy(nullable = true))),
-        "collectionProp" to matchedPropsScenario(Prop("tags", LIST.parameterizedBy(STRING))),
+        "mixedPrimitives" to
+            matchedPropsScenario(
+                Prop("name"),
+                Prop(
+                    name = "age",
+                    type = INT,
+                ),
+                Prop(
+                    name = "active",
+                    type = BOOLEAN,
+                ),
+                Prop(
+                    name = "score",
+                    type = DOUBLE,
+                ),
+            ),
+        "nullableProp" to
+            matchedPropsScenario(
+                Prop(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" to
+            matchedPropsScenario(
+                Prop(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
         "customTypeProp" to
             copyToChildren(
-                sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("data", classNameOf("Data"))),
-                    children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("data", classNameOf("Data"))))),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        abstractProps =
+                            listOf(
+                                Prop(
+                                    name = "data",
+                                    type = classNameOf("Data"),
+                                ),
+                            ),
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Child",
+                                    parent = classNameOf("Source"),
+                                    overrides =
+                                        listOf(
+                                            Prop(
+                                                name = "data",
+                                                type = classNameOf("Data"),
+                                            ),
+                                        ),
+                                ),
+                            ),
+                    ),
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
                 ),
-                dataClass("Data", Prop("value")),
             ),
     )

@@ -20,11 +20,31 @@ internal fun TypeSpec.withCopyTo(
         .addAnnotation(
             AnnotationSpec
                 .builder(CopyTo::class)
-                .addMember("%T::class", target)
-                .apply {
-                    if (visibility != null) addMember("${CopyTo::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CopyTo::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CopyTo::funName.name, funName)
+                .addMember(
+                    "%T::class",
+                    target,
+                ).apply {
+                    if (visibility != null) {
+                        addMember(
+                            "${CopyTo::visibility.name} = %T.%L",
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyTo::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            "%L = %L",
+                            CopyTo::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -38,4 +58,13 @@ internal fun copyTo(
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
     funName: CodeBlock? = null,
-): SnapshotScenario = SnapshotScenario(source.withCopyTo(classNameOf(target.name!!), visibility, kdoc, funName), target)
+): SnapshotScenario =
+    SnapshotScenario(
+        source.withCopyTo(
+            target = classNameOf(target.name!!),
+            visibility = visibility,
+            kdoc = kdoc,
+            funName = funName,
+        ),
+        target,
+    )

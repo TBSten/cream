@@ -31,11 +31,19 @@ internal fun Generator.Companion.classSpec(
     properties: Generator<List<PropertySpec>> = Generator.constant(emptyList()),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> =
-    combine(name, constructors, properties, functions.combineToList()) { className, ctors, props, funs ->
+    combine(
+        a = name,
+        b = constructors,
+        properties,
+        functions.combineToList(),
+    ) { className, ctors, props, funs ->
         TypeSpec
             .classBuilder(className)
-            .withMembers(ctors, props, funs)
-            .addDerivedTypeVariables(ctors.flatMap { ctor -> ctor.parameters.map { it.type } } + props.map { it.type })
+            .withMembers(
+                constructors = ctors,
+                bodyProperties = props,
+                functions = funs,
+            ).addDerivedTypeVariables(ctors.flatMap { ctor -> ctor.parameters.map { it.type } } + props.map { it.type })
             .build()
     }
 
@@ -63,7 +71,11 @@ internal fun Generator.Companion.objectSpec(
     properties: Generator<List<PropertySpec>> = Generator.properties(),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> =
-    combine(name, properties, functions.combineToList()) { objectName, props, funs ->
+    combine(
+        a = name,
+        b = properties,
+        functions.combineToList(),
+    ) { objectName, props, funs ->
         TypeSpec
             .objectBuilder(objectName)
             .withBodyProperties(props)
@@ -81,8 +93,17 @@ internal fun Generator<List<PropertySpec>>.asPrimaryConstructor(): Generator<Lis
         listOf(
             FunSpec
                 .constructorBuilder()
-                .apply { props.forEach { addParameter(ParameterSpec.builder(it.name, it.type).build()) } }
-                .build(),
+                .apply {
+                    props.forEach {
+                        addParameter(
+                            ParameterSpec
+                                .builder(
+                                    it.name,
+                                    it.type,
+                                ).build(),
+                        )
+                    }
+                }.build(),
         )
     }
 
@@ -94,7 +115,14 @@ internal fun TypeSpec.Builder.withMembers(
 ): TypeSpec.Builder {
     constructors.firstOrNull()?.let { primary ->
         withPrimaryConstructor(primary)
-        constructors.drop(1).forEach { addFunction(it.asSecondaryConstructor(primary.parameters.size, secondaryConstructorModifiers)) }
+        constructors.drop(1).forEach {
+            addFunction(
+                it.asSecondaryConstructor(
+                    primaryParamCount = primary.parameters.size,
+                    modifiers = secondaryConstructorModifiers,
+                ),
+            )
+        }
     }
     withBodyProperties(bodyProperties)
     addFunctions(functions)
@@ -103,7 +131,18 @@ internal fun TypeSpec.Builder.withMembers(
 
 private fun TypeSpec.Builder.withPrimaryConstructor(constructor: FunSpec): TypeSpec.Builder {
     primaryConstructor(constructor)
-    constructor.parameters.forEach { addProperty(PropertySpec.builder(it.name, it.type).initializer("%N", it.name).build()) }
+    constructor.parameters.forEach {
+        addProperty(
+            PropertySpec
+                .builder(
+                    it.name,
+                    it.type,
+                ).initializer(
+                    "%N",
+                    it.name,
+                ).build(),
+        )
+    }
     return this
 }
 
