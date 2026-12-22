@@ -18,7 +18,7 @@ import me.tbsten.cream.ksp.testing.compile.generatedSourceText
  */
 internal class CombineFromEdgeUsageTest :
     FreeSpec({
-        "stacked @CombineFrom sharing a primary source generates one overload per occurrence" {
+        "先頭のソースが同じ @CombineFrom を重ねて付けたとき、付けた数だけオーバーロードが生成される" {
             // Both occurrences share the receiver (Loading) but combine a different second source, so
             // they emit two `copyToState` overloads distinguished by their leading parameter type.
             // Compiling proves they coexist (a redeclaration would fail to compile).
@@ -55,7 +55,7 @@ internal class CombineFromEdgeUsageTest :
             }
         }
 
-        "stacked @CombineFrom with distinct funNames generates each separately named function" {
+        "funName の違う @CombineFrom を重ねて付けたとき、それぞれの名前の関数が生成される" {
             val result =
                 compileWithCream(
                     """

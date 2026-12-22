@@ -19,7 +19,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class SealedCopyInvalidUsageTest :
     FreeSpec({
-        "viaMissingAbstractProperty" {
+        "@SealedCopy.Via の関数が受け取らない抽象プロパティがあるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -56,7 +56,7 @@ internal class SealedCopyInvalidUsageTest :
             }
         }
 
-        "viaUnmappedParameterWithoutDefault" {
+        "@SealedCopy.Via の関数に、対応するプロパティもデフォルト値も無い引数があるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -91,7 +91,7 @@ internal class SealedCopyInvalidUsageTest :
             }
         }
 
-        "viaReturnTypeNotAssignable" {
+        "@SealedCopy.Via の関数の戻り値の型が子の型に代入できないとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -126,7 +126,7 @@ internal class SealedCopyInvalidUsageTest :
             }
         }
 
-        "multipleViaFunctions" {
+        "1 つの子に @SealedCopy.Via の関数が複数あるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -164,7 +164,7 @@ internal class SealedCopyInvalidUsageTest :
             }
         }
 
-        "viaErrorReportedOncePerSealedClass" {
+        "@SealedCopy を重ねて付けたとき、@SealedCopy.Via のエラーは sealed 型ごとに 1 回だけ報告される" {
             val source =
                 """
                 package sealed.diag

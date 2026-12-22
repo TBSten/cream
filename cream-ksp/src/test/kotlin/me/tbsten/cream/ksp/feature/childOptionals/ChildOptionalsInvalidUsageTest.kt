@@ -17,7 +17,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class ChildOptionalsInvalidUsageTest :
     FreeSpec({
-        "childOptionalsOnNonSealed" {
+        "sealed でないクラスに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.co
@@ -43,7 +43,7 @@ internal class ChildOptionalsInvalidUsageTest :
             }
         }
 
-        "mergedLeafTypeMismatch" {
+        "同じ名前のプロパティの型が leaf ごとに違うとき、@ChildOptionals が原因だと分かるコンパイルエラーになる" {
             val source =
                 """
                 package diag.co

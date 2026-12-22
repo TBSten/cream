@@ -20,7 +20,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class ParentOptionalInvalidUsageTest :
     FreeSpec({
-        "noSealedParent" {
+        "sealed な親を持たないクラスのプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -45,7 +45,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "privateProperty" {
+        "private なプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -76,7 +76,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "privateChildClass" {
+        "private な子クラスのプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -107,7 +107,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "mergedTypeMismatch" {
+        "同じ名前のプロパティの型が子ごとに違うとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -136,7 +136,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "parentAlreadyHasMember" {
+        "accessor と同じ名前のメンバーが親にあるとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -172,7 +172,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "sameChildMergedIntoOneAccessor" {
+        "1 つの子の複数のプロパティが同じ accessor 名になるとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -203,7 +203,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "typeParameterNotPinnedByParent" {
+        "プロパティの型が親から決まらない型パラメータのとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -231,7 +231,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "extensionProperty" {
+        "拡張プロパティに付けたとき、コンパイルエラーになる" {
             // A member extension property has no readable value on the child instance alone; a
             // bare `ext` in the generated getter would even resolve to the accessor itself
             // (infinite recursion), so this must be rejected up front.
@@ -265,7 +265,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "mergedNullableVsNonNullable" {
+        "同じ名前のプロパティの型が nullable かどうかだけ子ごとに違うとき、コンパイルエラーになる" {
             // `String` vs `String?` is a type mismatch like any other — the accessor type must be
             // a single denotable type, and the message spells out both spellings.
             val source =
@@ -295,7 +295,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "mergedTypealiasVsExpandedType" {
+        "同じ名前のプロパティの型が typealias とその展開後の型に分かれているとき、コンパイルエラーになる" {
             // Typealiases are preserved in the generated signature (see the propertyShape
             // `typealiasPreserved` snapshot), so an aliased and a non-aliased spelling of the
             // same type do not merge — the message shows both spellings.
@@ -328,7 +328,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "forcedPublicOnInternalParent" {
+        "internal な親に対して visibility に PUBLIC を指定したとき、コンパイルエラーになる" {
             // `visibility = PUBLIC` on an internal sealed parent would emit `'public' member
             // exposes its 'internal' receiver type` in the generated file — rejected up front.
             val source =
@@ -361,7 +361,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "forcedPublicExposesInternalPropertyType" {
+        "プロパティの型が internal で visibility に PUBLIC を指定したとき、コンパイルエラーになる" {
             // The receiver is public here, but the accessor's *type* (`Detail?`) is internal —
             // a public accessor would emit `'public' property exposes its 'internal' type`.
             val source =
@@ -397,7 +397,7 @@ internal class ParentOptionalInvalidUsageTest :
             }
         }
 
-        "optionDefaultVisibilityPublicOnInternalParent" {
+        "internal な親に対して cream.defaultVisibility に PUBLIC を設定したとき、コンパイルエラーになる" {
             // The same exposure rejection when public is forced by cream.defaultVisibility=PUBLIC
             // instead of the annotation — the message names the option as the culprit.
             val source =
@@ -413,7 +413,7 @@ internal class ParentOptionalInvalidUsageTest :
                 """.trimIndent()
             val result =
                 compileWithCream(
-                    source,
+                    source = source,
                     options = mapOf("cream.defaultVisibility" to "PUBLIC"),
                 )
 

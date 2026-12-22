@@ -18,7 +18,7 @@ import me.tbsten.cream.ksp.testing.compile.generatedSourceText
  */
 internal class ParentOptionalBasicUsageTest :
     FreeSpec({
-        "sealedParentAccessor" {
+        "子のプロパティに付けたとき、sealed な親に nullable な accessor が生成される" {
             val source =
                 """
                 package basic.po
@@ -41,7 +41,7 @@ internal class ParentOptionalBasicUsageTest :
             }
         }
 
-        "mergedAccessorAcrossChildren" {
+        "同じ名前のプロパティが複数の子にあるとき、1 つの accessor にまとまる" {
             val source =
                 """
                 package basic.po.merge
@@ -65,7 +65,7 @@ internal class ParentOptionalBasicUsageTest :
             }
         }
 
-        "propertyNameOverride" {
+        "propertyName を指定したとき、その名前の accessor が生成される" {
             val source =
                 """
                 package basic.po.rename
@@ -87,7 +87,7 @@ internal class ParentOptionalBasicUsageTest :
             }
         }
 
-        "intermediateSealedGetsOwnAccessor" {
+        "中間の sealed 型があるとき、root と中間型の両方に accessor が生成される" {
             val source =
                 """
                 package basic.po.mid
@@ -111,7 +111,7 @@ internal class ParentOptionalBasicUsageTest :
             }
         }
 
-        "nullablePropertyKeepsSingleQuestionMark" {
+        "プロパティの型がすでに nullable のとき、accessor の型の ? は 1 つのままになる" {
             val source =
                 """
                 package basic.po.nullable
@@ -133,7 +133,7 @@ internal class ParentOptionalBasicUsageTest :
             }
         }
 
-        "childOptionalsOwnedParentGeneratesOnlyOnce" {
+        "親に @ChildOptionals も付いているとき、accessor は 1 つだけ生成される" {
             // Ownership rule: when the sealed parent itself carries @ChildOptionals, the
             // @ParentOptional feature must NOT emit a second (conflicting) accessor for it.
             val source =

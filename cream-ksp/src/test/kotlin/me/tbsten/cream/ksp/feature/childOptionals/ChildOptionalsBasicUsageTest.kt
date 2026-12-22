@@ -17,7 +17,7 @@ import me.tbsten.cream.ksp.testing.compile.generatedSourceText
  */
 internal class ChildOptionalsBasicUsageTest :
     FreeSpec({
-        "generatesAccessorsForLeafProperties" {
+        "sealed な親に付けたとき、leaf のプロパティごとに nullable な accessor が親に生成される" {
             val source =
                 """
                 package basic.co
@@ -43,7 +43,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "skipsPropertiesVisibleOnParent" {
+        "親から見えるプロパティがあるとき、そのプロパティの accessor は生成されない" {
             val source =
                 """
                 package basic.co.parentprop
@@ -70,7 +70,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "skipsPrivatePropertiesSilently" {
+        "leaf に private なプロパティがあるとき、エラーにならず、その accessor も生成されない" {
             val source =
                 """
                 package basic.co.priv
@@ -95,7 +95,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "respectsParentOptionalOverridesInMerge" {
+        "leaf のプロパティに @ParentOptional の propertyName があるとき、その名前の accessor が生成される" {
             val source =
                 """
                 package basic.co.interop
@@ -119,7 +119,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "overrideWithRenameGeneratesRenamedAccessor" {
+        "親のプロパティの override を @ParentOptional で改名したとき、改名後の名前の accessor だけが生成される" {
             val source =
                 """
                 package basic.co.rename
@@ -151,7 +151,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "sweepsIntermediateSealedOwnProperties" {
+        "中間の sealed 型が @ParentOptional のプロパティを宣言しているとき、中間型と leaf の両方のプロパティの accessor が生成される" {
             val source =
                 """
                 package basic.co.mid
@@ -183,7 +183,7 @@ internal class ChildOptionalsBasicUsageTest :
             }
         }
 
-        "recursesThroughIntermediateSealed" {
+        "leaf が中間の sealed 型の下にあるとき、root に accessor が生成される" {
             val source =
                 """
                 package basic.co.nested
