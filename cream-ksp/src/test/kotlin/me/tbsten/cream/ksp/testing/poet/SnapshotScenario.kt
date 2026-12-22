@@ -31,7 +31,7 @@ internal fun SnapshotScenario(declarations: List<TypeSpec>): SnapshotScenario =
         listOf(
             inputFileSpec(
                 packageName = GeneratedPackage,
-                declarations,
+                declarations = declarations,
             ),
         ),
     )
@@ -50,9 +50,9 @@ internal fun inputFileSpec(
     val fileName = declarations.firstOrNull()?.name?.let { "$packageName.$it" } ?: packageName
     return FileSpec
         .builder(
-            packageName,
-            fileName,
-        ).apply { declarations.forEach { addType(it) } }
+            packageName = packageName,
+            fileName = fileName,
+        ).addTypes(declarations)
         .build()
 }
 
@@ -62,7 +62,7 @@ internal fun inputFileSpec(
 ): FileSpec =
     inputFileSpec(
         packageName = packageName,
-        declarations.toList(),
+        declarations = declarations.toList(),
     )
 
 /**
@@ -76,7 +76,7 @@ internal fun SnapshotScenario.plusDeclarations(vararg declarations: TypeSpec): S
         files.map { file ->
             file
                 .toBuilder()
-                .apply { declarations.forEach { addType(it) } }
+                .addTypes(declarations.asList())
                 .build()
         },
     )

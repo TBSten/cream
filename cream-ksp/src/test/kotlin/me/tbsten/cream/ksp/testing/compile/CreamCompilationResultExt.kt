@@ -10,7 +10,7 @@ internal fun CreamCompilationResult.generatedSourceText(): String =
     generatedSources()
         .sortedBy { it.name }
         .joinToString(separator = "\n\n// ----- next file -----\n\n") { file ->
-            "// file: ${file.name}\n" + file.readText().trimEnd()
+            "// file: ${file.name}\n${file.readText().trimEnd()}"
         }
 
 internal fun CreamCompilationResult.kspSourcesDir(): File = compilation.kspSourcesDir
@@ -38,13 +38,13 @@ internal fun CreamCompilationResult.normalizedCompilerOutput(): String {
         )
     return compilerOutput
         .replace(
-            tmpDir,
-            "<TMPDIR>",
+            oldValue = tmpDir,
+            newValue = "<TMPDIR>",
         ).replace(
-            Regex("Kotlin-Compilation\\d+"),
-            "Kotlin-Compilation<N>",
+            regex = Regex("Kotlin-Compilation\\d+"),
+            replacement = "Kotlin-Compilation<N>",
         ).replace(
-            Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"),
-            "\n\t<stack trace omitted>",
+            regex = Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"),
+            replacement = "\n\t<stack trace omitted>",
         ).trimEnd() + if (compilerOutput.isEmpty()) "" else "\n"
 }

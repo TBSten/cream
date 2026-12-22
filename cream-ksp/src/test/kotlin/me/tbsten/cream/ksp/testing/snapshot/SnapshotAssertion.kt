@@ -13,15 +13,11 @@ import java.io.File
 private val updateSnapshots: Boolean
     get() =
         System.getProperty("cream.snapshot.update")?.equals(
-            "true",
+            other = "true",
             ignoreCase = true,
         ) == true
 
-private val snapshotRoot: File by lazy {
-    val dir = File("src/test/resources/snapshots")
-    if (!dir.exists()) dir.mkdirs()
-    dir
-}
+private val snapshotRoot: File by lazy { File("src/test/resources/snapshots").apply { mkdirs() } }
 
 /**
  * Map a dotted snapshot [name] to its golden file path relative to [snapshotRoot].
@@ -42,7 +38,14 @@ private val snapshotRoot: File by lazy {
  * (`replaceFirst` here is the literal `String` overload, so the `.` is a literal dot,
  * not a regex wildcard.)
  */
-private fun snapshotRelativePath(name: String): String = "${name.replaceFirst(".", "/")}.md"
+private fun snapshotRelativePath(name: String): String {
+    val path =
+        name.replaceFirst(
+            oldValue = ".",
+            newValue = "/",
+        )
+    return "$path.md"
+}
 
 /**
  * Compare a Markdown golden snapshot against the facets declared in [block].
@@ -77,52 +80,61 @@ internal fun assertMatchesSnapshot(
     name: String,
     block: SnapshotFacetBuilder.() -> Unit,
 ) {
-    val builder = SnapshotFacetBuilderImpl()
-    builder.block()
-    val facets = builder.build()
-    require(facets.isNotEmpty()) {
-        "assertMatchesSnapshot(\"$name\") requires at least one facet inside its block."
-    }
+    val facets = SnapshotFacetBuilderImpl().apply(block).build()
+    if (facets.isEmpty()) throw SnapshotWithoutFacetException(snapshotName = name)
 
     val file =
         File(
             snapshotRoot,
             snapshotRelativePath(name),
         )
-    val normalizedActual = renderFacets(facets)
-
-    if (!file.exists()) {
-        if (updateSnapshots) {
-            file.parentFile.mkdirs()
-            file.writeText(
-                normalizedActual,
-                Charsets.UTF_8,
-            )
-            return
-        }
-        fail(
-            "Snapshot file not found: ${file.path}\n" +
-                "Run with -Dcream.snapshot.update=true to create it.\n" +
-                "Actual content:\n" +
-                normalizedActual,
+    val actual = renderFacets(facets)
+    if (updateSnapshots) {
+        updateSnapshotFile(
+            file = file,
+            actual = actual,
+        )
+    } else {
+        compareWithSnapshotFile(
+            file = file,
+            actual = actual,
         )
     }
+}
 
-    val expected = file.readText(Charsets.UTF_8)
-    if (expected != normalizedActual) {
-        if (updateSnapshots) {
-            file.writeText(
-                normalizedActual,
-                Charsets.UTF_8,
-            )
-            return
-        }
+private fun updateSnapshotFile(
+    file: File,
+    actual: String,
+) {
+    // An unchanged golden is left alone, so an update run only touches the files it really changes.
+    if (file.exists() && file.readText() == actual) return
+
+    file.parentFile.mkdirs()
+    file.writeText(actual)
+}
+
+private fun compareWithSnapshotFile(
+    file: File,
+    actual: String,
+) {
+    if (file.exists()) {
         withClue(
-            "Snapshot mismatch for ${file.path}\n" +
-                "Run with -Dcream.snapshot.update=true to update.",
+            """
+            Snapshot mismatch for ${file.path}
+            Run with -Dcream.snapshot.update=true to update.
+            """.trimIndent(),
         ) {
-            normalizedActual shouldBe expected
+            actual shouldBe file.readText()
         }
+    } else {
+        fail(
+            buildString {
+                appendLine("Snapshot file not found: ${file.path}")
+                appendLine("Run with -Dcream.snapshot.update=true to create it.")
+                appendLine("Actual content:")
+                append(actual)
+            },
+        )
     }
 }
 
@@ -141,7 +153,7 @@ internal fun TestScope.assertMatchesSnapshot(
 ) {
     val specName =
         "${testCase.spec::class.simpleName ?: "Unknown Test Spec"}/" +
-            testCase.parents().joinToString("/") { it.name.name }
+            testCase.parents().joinToString(separator = "/") { it.name.name }
     assertMatchesSnapshot(
         name = "$specName/${testCase.name.name}${nameSuffix?.let { "/$it" } ?: ""}",
         block = block,
@@ -204,7 +216,7 @@ private data class Facet(
 private fun renderFacets(facets: List<Facet>): String =
     buildString {
         for ((index, facet) in facets.withIndex()) {
-            if (index > 0) append('\n')
+            if (0 < index) append('\n')
             append("## ").append(facet.name).append("\n\n")
             append(
                 renderFencedBlock(
@@ -228,13 +240,7 @@ private fun renderFencedBlock(
     val trimmed = content.trimEnd()
     val longestInternalRun =
         Regex("`+").findAll(trimmed).maxOfOrNull { it.value.length } ?: 0
-    val fence =
-        "`".repeat(
-            maxOf(
-                3,
-                longestInternalRun + 1,
-            ),
-        )
+    val fence = "`".repeat((longestInternalRun + 1).coerceAtLeast(3))
     return buildString {
         append(fence)
         append(lang)

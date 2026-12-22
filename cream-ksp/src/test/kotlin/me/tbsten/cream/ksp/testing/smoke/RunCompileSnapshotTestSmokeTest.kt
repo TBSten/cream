@@ -5,8 +5,6 @@ import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.INT
 import com.squareup.kotlinpoet.KModifier
-import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
 import com.tschuchort.compiletesting.KotlinCompilation
 import io.kotest.assertions.withClue
@@ -18,7 +16,9 @@ import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.testing.compile.CreamCompilationResult
 import me.tbsten.cream.ksp.testing.compile.generatedSourceText
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
-import com.squareup.kotlinpoet.FunSpec as PoetFunSpec
+import me.tbsten.cream.ksp.testing.poet.Prop
+import me.tbsten.cream.ksp.testing.poet.clazz
+import me.tbsten.cream.ksp.testing.poet.dataClass
 
 /**
  * Smoke test for [runCompileSnapshotTest]: proves the snapshot wrapper actually compiles a KotlinPoet
@@ -52,71 +52,42 @@ internal class RunCompileSnapshotTestSmokeTest :
         }
     })
 
-private fun copyToInput(): FileSpec {
-    val packageName = "smoke.compile"
-    val target =
-        ClassName(
-            packageName,
-            "Target",
-        )
-    return FileSpec
+private const val InputPackage = "smoke.compile"
+
+private fun copyToInput(): FileSpec =
+    FileSpec
         .builder(
-            packageName,
-            "Input",
-        ).addType(
-            TypeSpec
-                .classBuilder("Source")
-                .addModifiers(KModifier.DATA)
-                .addAnnotation(
-                    AnnotationSpec
-                        .builder(CopyTo::class)
-                        .addMember(
-                            "%T::class",
-                            target,
-                        ).build(),
-                ).primaryConstructor(
-                    PoetFunSpec
-                        .constructorBuilder()
-                        .addParameter(
-                            "shared",
-                            STRING,
-                        ).build(),
-                ).addProperty(
-                    PropertySpec
-                        .builder(
-                            "shared",
-                            STRING,
-                        ).initializer("shared")
-                        .build(),
-                ).build(),
-        ).addType(
-            TypeSpec
-                .classBuilder("Target")
-                .addModifiers(KModifier.DATA)
-                .primaryConstructor(
-                    PoetFunSpec
-                        .constructorBuilder()
-                        .addParameter(
-                            "shared",
-                            STRING,
-                        ).addParameter(
-                            "extra",
-                            INT,
-                        ).build(),
-                ).addProperty(
-                    PropertySpec
-                        .builder(
-                            "shared",
-                            STRING,
-                        ).initializer("shared")
-                        .build(),
-                ).addProperty(
-                    PropertySpec
-                        .builder(
-                            "extra",
-                            INT,
-                        ).initializer("extra")
-                        .build(),
-                ).build(),
-        ).build()
-}
+            packageName = InputPackage,
+            fileName = "Input",
+        ).addType(sourceClass())
+        .addType(targetClass())
+        .build()
+
+private fun sourceClass(): TypeSpec =
+    clazz(
+        name = "Source",
+        Prop("shared"),
+        modifiers = listOf(KModifier.DATA),
+        annotations =
+            listOf(
+                AnnotationSpec
+                    .builder(CopyTo::class)
+                    .addMember(
+                        "%T::class",
+                        ClassName(
+                            packageName = InputPackage,
+                            "Target",
+                        ),
+                    ).build(),
+            ),
+    )
+
+private fun targetClass(): TypeSpec =
+    dataClass(
+        name = "Target",
+        Prop("shared"),
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )

@@ -28,8 +28,8 @@ internal class CreamSourcesBuilder {
     ) {
         sources +=
             SourceFile.kotlin(
-                this,
-                code,
+                name = this,
+                contents = code,
             )
     }
 
@@ -67,11 +67,12 @@ internal fun compileWithCream(
  *
  * ```kt
  * compileWithCream(
- *     """
+ *     source =
+ *         """
  *         @CopyTo(Target::class)
  *         data class Source(...)
- *     """,
- *     options,
+ *         """.trimIndent(),
+ *     options = options,
  * )
  * ```
  */
@@ -118,13 +119,10 @@ private val creamCompilationClasspath: List<File> =
     listOf(
         CopyTo::class.java, // cream-runtime
         Unit::class.java, // kotlin-stdlib
-    ).map { it.classpathRoot() }.distinct()
+    ).map(Class<*>::classpathRoot).distinct()
 
 private fun Class<*>.classpathRoot(): File {
-    val location =
-        checkNotNull(protectionDomain?.codeSource?.location) {
-            "Cannot locate the classpath root for $name (codeSource is null)."
-        }
+    val location = protectionDomain?.codeSource?.location ?: throw ClasspathRootNotFoundException(className = name)
     return File(location.toURI())
 }
 
