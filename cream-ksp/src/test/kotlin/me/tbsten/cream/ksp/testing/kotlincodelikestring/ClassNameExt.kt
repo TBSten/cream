@@ -2,13 +2,13 @@ package me.tbsten.cream.ksp.testing.kotlincodelikestring
 
 import kotlin.reflect.jvm.jvmName
 
-val Any.underPackageClassName: String
+internal val Any.underPackageClassName: String
     get() =
         this::class
             .qualifiedName
             ?.replace(
-                "${this.javaClass.`package`?.name}.",
-                "",
+                oldValue = "${this.javaClass.`package`?.name}.",
+                newValue = "",
             )
             ?: this::class.simpleName
             ?: this::class.jvmName

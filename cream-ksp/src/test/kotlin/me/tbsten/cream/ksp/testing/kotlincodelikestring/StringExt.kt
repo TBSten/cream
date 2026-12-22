@@ -3,23 +3,23 @@ package me.tbsten.cream.ksp.testing.kotlincodelikestring
 internal fun escapeString(value: String): String =
     value
         .replace(
-            "\\",
-            "\\\\",
+            oldValue = "\\",
+            newValue = "\\\\",
         ).replace(
-            "\"",
-            "\\\"",
+            oldValue = "\"",
+            newValue = "\\\"",
         ).replace(
-            "\n",
-            "\\n",
+            oldValue = "\n",
+            newValue = "\\n",
         ).replace(
-            "\r",
-            "\\r",
+            oldValue = "\r",
+            newValue = "\\r",
         ).replace(
-            "\t",
-            "\\t",
+            oldValue = "\t",
+            newValue = "\\t",
         ).replace(
-            "$",
-            "\\$",
+            oldValue = "$",
+            newValue = "\\$",
         )
 
 internal fun escapeChar(value: Char): String =
@@ -35,7 +35,7 @@ internal fun escapeChar(value: Char): String =
 internal fun String.withPrefixEachLines(prefix: String) =
     this
         .lines()
-        .joinToString("\n") { "$prefix$it" }
+        .joinToString(separator = "\n") { "$prefix$it" }
 
 private val KOTLIN_HARD_KEYWORDS =
     setOf(
@@ -76,4 +76,9 @@ private val VALID_KOTLIN_IDENTIFIER = Regex("[A-Za-z_][A-Za-z0-9_]*")
  * 対象: hard keyword（`is` / `object` …）/ 識別子に使えない文字を含む（`under-package` のハイフンなど）/
  * 数字始まり / 空文字。enum 定数名や data class のプロパティ名をコードに埋め込むときに使う。
  */
-internal fun String.escapeKotlinIdentifierIfNeeded(): String = if (matches(VALID_KOTLIN_IDENTIFIER) && this !in KOTLIN_HARD_KEYWORDS && !contains(Regex("\\s"))) this else "`$this`"
+internal fun String.escapeKotlinIdentifier(): String =
+    when {
+        this in KOTLIN_HARD_KEYWORDS -> "`$this`"
+        matches(VALID_KOTLIN_IDENTIFIER) -> this
+        else -> "`$this`"
+    }
