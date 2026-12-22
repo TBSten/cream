@@ -65,6 +65,40 @@ public annotation class CombineTo(
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
+    /**
+     * Bind a source property to differently-named constructor parameters of the target
+     * (**name mapping**).
+     *
+     * Place this annotation on a **source-class property** and list the target-side parameter
+     * name(s) it should supply. Those parameters receive the `= this.<property>` (or
+     * `= sourceParam.<property>`) auto-copy default even though the names differ.
+     *
+     * # Example
+     *
+     * ```kt
+     * @CombineTo(TargetState::class)
+     * data class SourceA(
+     *     @CombineTo.Map("targetProperty") val sourceProperty: String,
+     * )
+     *
+     * @CombineTo(TargetState::class)
+     * data class SourceB(val otherProperty: Int)
+     *
+     * data class TargetState(val targetProperty: String, val otherProperty: Int)
+     *
+     * // Generated:
+     * fun SourceA.copyToTargetState(
+     *     sourceB: SourceB,
+     *     targetProperty: String = this.sourceProperty,  // sourceProperty is mapped to targetProperty
+     *     otherProperty: Int = sourceB.otherProperty,
+     * ): TargetState = TargetState(...)
+     * ```
+     *
+     * @property propertyNames The target-side constructor parameter name(s) this source property
+     *   maps to.
+     * @see CombineTo
+     * @see CombineTo.Exclude
+     */
     @Target(
         AnnotationTarget.PROPERTY,
         AnnotationTarget.TYPE_PARAMETER,

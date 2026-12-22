@@ -151,7 +151,7 @@ public annotation class CopyMapping(
      *
      * This allows you to map properties with different names when generating copy functions.
      *
-     * ## Example
+     * # Example
      *
      * ```kt
      * @CopyMapping(
@@ -162,10 +162,11 @@ public annotation class CopyMapping(
      *         CopyMapping.Map(source = "emailAddr", target = "email")
      *     ]
      * )
+     * private object Mapping
+     * ```
      *
      * @param source The property name in the source class
      * @param target The property name in the target class
-     * ```
      */
     @Target()
     public annotation class Map(

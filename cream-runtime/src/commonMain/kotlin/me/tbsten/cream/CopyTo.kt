@@ -57,6 +57,35 @@ public annotation class CopyTo(
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
+    /**
+     * Bind a source property to differently-named constructor parameters of the target
+     * (**name mapping**).
+     *
+     * Place this annotation on a **source-class constructor parameter** and list the target-side
+     * parameter name(s) it should supply. Those parameters receive the `= this.<property>`
+     * auto-copy default even though the names differ.
+     *
+     * # Example
+     *
+     * ```kt
+     * @CopyTo(DataModel::class)
+     * data class DomainModel(
+     *     @CopyTo.Map("dataId") val domainId: String,
+     * )
+     *
+     * data class DataModel(val dataId: String)
+     *
+     * // Generated:
+     * fun DomainModel.copyToDataModel(
+     *     dataId: String = this.domainId,  // domainId is mapped to dataId
+     * ): DataModel = DataModel(dataId = dataId)
+     * ```
+     *
+     * @property propertyNames The target-side constructor parameter name(s) this source property
+     *   maps to.
+     * @see CopyTo
+     * @see CopyTo.Exclude
+     */
     @Target(
         AnnotationTarget.VALUE_PARAMETER,
         AnnotationTarget.TYPE_PARAMETER,

@@ -67,6 +67,43 @@ public annotation class CombineFrom(
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
+    /**
+     * Bind a target constructor parameter to a differently-named property of one of the sources
+     * (**name mapping**).
+     *
+     * Place this annotation on a **target-class constructor parameter** and list the source-side
+     * property name(s) that can supply it. The parameter receives the `= this.<property>` (or
+     * `= sourceParam.<property>`) auto-copy default even though the names differ.
+     *
+     * It may also be placed on a **source-class constructor parameter**, in which case it lists the
+     * target-side parameter name(s) instead. The target-side placement takes precedence.
+     *
+     * # Example
+     *
+     * ```kt
+     * data class SourceA(val sourceProperty: String)
+     *
+     * data class SourceB(val otherProperty: Int)
+     *
+     * @CombineFrom(SourceA::class, SourceB::class)
+     * data class TargetState(
+     *     @CombineFrom.Map("sourceProperty") val targetProperty: String,
+     *     val otherProperty: Int,
+     * )
+     *
+     * // Generated:
+     * fun SourceA.copyToTargetState(
+     *     sourceB: SourceB,
+     *     targetProperty: String = this.sourceProperty,  // sourceProperty is mapped to targetProperty
+     *     otherProperty: Int = sourceB.otherProperty,
+     * ): TargetState = TargetState(...)
+     * ```
+     *
+     * @property propertyNames The name(s) on the other side of the mapping: source-side property
+     *   names when placed on the target, target-side parameter names when placed on a source.
+     * @see CombineFrom
+     * @see CombineFrom.Exclude
+     */
     @Target(
         AnnotationTarget.VALUE_PARAMETER,
         AnnotationTarget.TYPE_PARAMETER,

@@ -143,10 +143,7 @@ public annotation class CombineMapping(
      *
      * This allows you to map properties with different names when generating combine copy functions.
      *
-     * @param source The property name in one of the source classes
-     * @param target The property name in the target class
-     *
-     * ## Example Usage
+     * # Example
      *
      * ```kt
      * @CombineMapping(
@@ -157,7 +154,11 @@ public annotation class CombineMapping(
      *         CombineMapping.Map(source = "streetAddr", target = "street")
      *     ]
      * )
+     * private object Mapping
      * ```
+     *
+     * @param source The property name in one of the source classes
+     * @param target The property name in the target class
      */
     @Target()
     public annotation class Map(
