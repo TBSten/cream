@@ -56,11 +56,14 @@ internal fun KSClassDeclaration.viaFunctions(): Sequence<KSFunctionDeclaration> 
 /** The abstract property this parameter binds to: its [SealedCopy.Map] `value`, or the parameter name. */
 internal fun KSValueParameter.mappedAbstractPropertyName(): String? {
     val paramName = name?.asString() ?: return null
-    return annotationsOf(SealedCopy.Map::class)
-        .firstOrNull()
-        ?.getArgument<String>("value")
-        ?: paramName
+    return sealedCopyMapValueOrNull() ?: paramName
 }
+
+/** The `value` of this parameter's [SealedCopy.Map], or `null` when it carries none. */
+internal fun KSValueParameter.sealedCopyMapValueOrNull(): String? =
+    annotationsOf(SealedCopy.Map::class)
+        .firstOrNull()
+        ?.getArgument(SealedCopy.Map::value)
 
 /**
  * A leaf is classified purely by whether it is **copyable** — whether there is a
@@ -136,31 +139,32 @@ private fun List<KSPropertyDeclaration>.identityBindings(): List<ArgumentBinding
  *    diverges from the abstract properties, giving a clear use-site diagnostic
  *  - otherwise a `copy(...)` must actually be declared and accept every abstract property
  */
-private fun KSClassDeclaration.hasDelegatableCopy(abstractProperties: List<KSPropertyDeclaration>): Boolean {
-    if (classKind == ClassKind.OBJECT) return false
-    if (modifiers.contains(Modifier.DATA) && classKind == ClassKind.CLASS) return true
-    return findCompatibleCopyFunction(
-        funName = "copy",
-        abstractProperties = abstractProperties,
-    ) != null
-}
+private fun KSClassDeclaration.hasDelegatableCopy(abstractProperties: List<KSPropertyDeclaration>): Boolean =
+    when (classKind) {
+        ClassKind.OBJECT -> false
 
-private fun KSClassDeclaration.findCompatibleCopyFunction(
-    funName: String,
-    abstractProperties: List<KSPropertyDeclaration>,
-): KSFunctionDeclaration? =
-    getAllFunctions()
-        .firstOrNull { func ->
-            if (func.simpleName.asString() != funName) return@firstOrNull false
-            abstractProperties.all { absProp ->
-                val propName = absProp.simpleName.asString()
-                val propType = absProp.type.resolve()
-                func.parameters.any { param ->
-                    param.name?.asString() == propName &&
-                        isParameterAssignableFromProperty(
-                            propertyType = propType,
-                            parameterType = param.type.resolve(),
-                        )
+        ClassKind.CLASS,
+        ClassKind.INTERFACE,
+        ClassKind.ENUM_CLASS,
+        ClassKind.ENUM_ENTRY,
+        ClassKind.ANNOTATION_CLASS,
+        ->
+            modifiers.contains(Modifier.DATA) ||
+                getAllFunctions().any { function ->
+                    function.simpleName.asString() == "copy" && function.acceptsAll(abstractProperties)
                 }
-            }
+    }
+
+/** Whether every one of [abstractProperties] can be passed to a parameter of the same name. */
+private fun KSFunctionDeclaration.acceptsAll(abstractProperties: List<KSPropertyDeclaration>): Boolean =
+    abstractProperties.all { property ->
+        val propertyName = property.simpleName.asString()
+        val propertyType = property.type.resolve()
+        parameters.any { parameter ->
+            parameter.name?.asString() == propertyName &&
+                isParameterAssignableFromProperty(
+                    propertyType = propertyType,
+                    parameterType = parameter.type.resolve(),
+                )
         }
+    }

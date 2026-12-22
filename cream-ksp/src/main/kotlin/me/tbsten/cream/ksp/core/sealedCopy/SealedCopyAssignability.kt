@@ -15,10 +15,7 @@ internal fun isParameterAssignableFromProperty(
     if (parameterType.isAssignableFrom(propertyType)) return true
     // Cover the generic case where both sides are unresolved type parameters
     // sharing the same name (e.g. Result<T> → Success<T>'s ctor takes T).
-    val propDecl = propertyType.declaration
-    val paramDecl = parameterType.declaration
-    if (propDecl is KSTypeParameter && paramDecl is KSTypeParameter) {
-        return propDecl.name.asString() == paramDecl.name.asString()
-    }
-    return false
+    val propertyTypeParameter = propertyType.declaration as? KSTypeParameter ?: return false
+    val parameterTypeParameter = parameterType.declaration as? KSTypeParameter ?: return false
+    return propertyTypeParameter.name.asString() == parameterTypeParameter.name.asString()
 }
