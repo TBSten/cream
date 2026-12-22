@@ -13,217 +13,142 @@ import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import me.tbsten.cream.ksp.testing.generator.Generator
+import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun genericHierarchy(t: TypeVariableName): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Filled")
-            .addModifiers(DATA)
-            .addTypeVariable(t)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "item",
-                        t,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "item",
-                        t,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("item")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Source")
-        .addModifiers(SEALED)
-        .addTypeVariable(t)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "item",
-                    t,
-                ).build(),
-        ).addType(child)
-        .build()
+private fun genericHierarchy(typeVariable: TypeVariableName): TypeSpec {
+    val item =
+        Prop(
+            name = "item",
+            type = typeVariable,
+        )
+    return sealedInterfaceParent(
+        name = "Source",
+        abstractProps = listOf(item),
+        children =
+            listOf(
+                childClass(
+                    name = "Filled",
+                    parent = classNameOf("Source").parameterizedBy(typeVariable),
+                    overrides = listOf(item),
+                    typeVariables = listOf(typeVariable),
+                ),
+            ),
+        typeVariables = listOf(typeVariable),
+    )
 }
 
 private fun extraTypeParamHierarchy(): TypeSpec {
     val t = TypeVariableName("T")
     val m = TypeVariableName("M")
-    val tagged =
-        TypeSpec
-            .classBuilder("Tagged")
-            .addModifiers(DATA)
-            .addTypeVariable(t)
-            .addTypeVariable(m)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "item",
-                        t,
-                    ).addParameter(
-                        "meta",
-                        m,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "item",
-                        t,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("item")
-                    .build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "meta",
-                        m,
-                    ).initializer("meta")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Source")
-        .addModifiers(SEALED)
-        .addTypeVariable(t)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "item",
-                    t,
-                ).build(),
-        ).addType(tagged)
-        .build()
+    val item =
+        Prop(
+            name = "item",
+            type = t,
+        )
+    return sealedInterfaceParent(
+        name = "Source",
+        abstractProps = listOf(item),
+        children =
+            listOf(
+                childClass(
+                    name = "Tagged",
+                    parent = classNameOf("Source").parameterizedBy(t),
+                    overrides = listOf(item),
+                    extras =
+                        listOf(
+                            Prop(
+                                name = "meta",
+                                type = m,
+                            ),
+                        ),
+                    typeVariables =
+                        listOf(
+                            t,
+                            m,
+                        ),
+                ),
+            ),
+        typeVariables = listOf(t),
+    )
 }
 
 private fun concreteFixedHierarchy(): TypeSpec {
     val t = TypeVariableName("T")
-    val genericChild =
-        TypeSpec
-            .classBuilder("Box")
-            .addModifiers(DATA)
-            .addTypeVariable(t)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "item",
-                        t,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "item",
-                        t,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("item")
-                    .build(),
-            ).build()
-    val concreteChild =
-        TypeSpec
-            .classBuilder("IntBox")
-            .addModifiers(DATA)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(INT))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "item",
-                        INT,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "item",
-                        INT,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("item")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Source")
-        .addModifiers(SEALED)
-        .addTypeVariable(t)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "item",
-                    t,
-                ).build(),
-        ).addType(genericChild)
-        .addType(concreteChild)
-        .build()
+    val item =
+        Prop(
+            name = "item",
+            type = t,
+        )
+    return sealedInterfaceParent(
+        name = "Source",
+        abstractProps = listOf(item),
+        children =
+            listOf(
+                childClass(
+                    name = "Box",
+                    parent = classNameOf("Source").parameterizedBy(t),
+                    overrides = listOf(item),
+                    typeVariables = listOf(t),
+                ),
+                childClass(
+                    name = "IntBox",
+                    parent = classNameOf("Source").parameterizedBy(INT),
+                    overrides =
+                        listOf(
+                            Prop(
+                                name = "item",
+                                type = INT,
+                            ),
+                        ),
+                ),
+            ),
+        typeVariables = listOf(t),
+    )
 }
 
 private fun multiTypeParamHierarchy(): TypeSpec {
     val k = TypeVariableName("K")
     val v = TypeVariableName("V")
-    val child =
-        TypeSpec
-            .classBuilder("Pair2")
-            .addModifiers(DATA)
-            .addTypeVariable(k)
-            .addTypeVariable(v)
-            .addSuperinterface(
-                classNameOf("Source").parameterizedBy(
-                    k,
-                    v,
+    val keyAndValue =
+        listOf(
+            Prop(
+                name = "key",
+                type = k,
+            ),
+            Prop(
+                name = "value",
+                type = v,
+            ),
+        )
+    return sealedInterfaceParent(
+        name = "Source",
+        abstractProps = keyAndValue,
+        children =
+            listOf(
+                childClass(
+                    name = "Pair2",
+                    parent =
+                        classNameOf("Source").parameterizedBy(
+                            k,
+                            v,
+                        ),
+                    overrides = keyAndValue,
+                    typeVariables =
+                        listOf(
+                            k,
+                            v,
+                        ),
                 ),
-            ).primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "key",
-                        k,
-                    ).addParameter(
-                        "value",
-                        v,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "key",
-                        k,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("key")
-                    .build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "value",
-                        v,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("value")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Source")
-        .addModifiers(SEALED)
-        .addTypeVariable(k)
-        .addTypeVariable(v)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "key",
-                    k,
-                ).build(),
-        ).addProperty(
-            PropertySpec
-                .builder(
-                    "value",
-                    v,
-                ).build(),
-        ).addType(child)
-        .build()
+            ),
+        typeVariables =
+            listOf(
+                k,
+                v,
+            ),
+    )
 }
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
@@ -233,7 +158,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
-                        "T",
+                        name = "T",
                         COMPARABLE.parameterizedBy(TypeVariableName("T")),
                     ),
                 ),
@@ -243,7 +168,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
-                        "T",
+                        name = "T",
                         variance = OUT,
                     ),
                 ),
@@ -252,7 +177,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
-                        "T",
+                        name = "T",
                         COMPARABLE.parameterizedBy(TypeVariableName("T")),
                         CHAR_SEQUENCE,
                     ),

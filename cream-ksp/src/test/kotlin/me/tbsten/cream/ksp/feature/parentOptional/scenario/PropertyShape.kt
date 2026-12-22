@@ -28,7 +28,7 @@ private fun singleChildScenario(vararg props: Prop): SnapshotScenario =
                     childClass(
                         name = "Child",
                         parent = classNameOf("Source"),
-                        props = props.toList(),
+                        props = props.asList(),
                     ),
                     objectChild(
                         name = "Empty",
@@ -48,7 +48,7 @@ private fun bodyPropChildScenario(vararg bodyProps: PropertySpec): SnapshotScena
                     TypeSpec
                         .classBuilder("Child")
                         .addSuperinterface(classNameOf("Source"))
-                        .apply { bodyProps.forEach { addProperty(it) } }
+                        .addProperties(bodyProps.asList())
                         .build(),
                     objectChild(
                         name = "Empty",
@@ -60,21 +60,21 @@ private fun bodyPropChildScenario(vararg bodyProps: PropertySpec): SnapshotScena
 
 /**
  * `typealias UserId = String` as the property type: the alias must be *preserved* in the
- * generated signature (not expanded to `String`) — see the merge-mismatch counterpart in
- * `ParentOptionalInvalidUsageTest.mergedTypealiasVsExpandedType`.
+ * generated signature (not expanded to `String`) — see the merge-mismatch counterpart in the
+ * golden `ParentOptionalInvalidUsageTest/mergedTypealiasVsExpandedType.output.md`.
  */
 private fun typealiasScenario(): SnapshotScenario =
     SnapshotScenario(
         listOf(
             FileSpec
                 .builder(
-                    GeneratedPackage,
-                    "$GeneratedPackage.Source",
+                    packageName = GeneratedPackage,
+                    fileName = "$GeneratedPackage.Source",
                 ).addTypeAlias(
                     TypeAliasSpec
                         .builder(
-                            "UserId",
-                            STRING,
+                            name = "UserId",
+                            type = STRING,
                         ).build(),
                 ).addType(
                     sealedInterfaceParent(
@@ -115,11 +115,11 @@ private fun objectChildPropertyScenario(): SnapshotScenario =
                         .addProperty(
                             PropertySpec
                                 .builder(
-                                    "note",
-                                    STRING,
+                                    name = "note",
+                                    type = STRING,
                                 ).addAnnotation(parentOptional())
                                 .initializer(
-                                    "%S",
+                                    format = "%S",
                                     "memo",
                                 ).build(),
                         ).build(),
@@ -192,8 +192,8 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
             bodyPropChildScenario(
                 PropertySpec
                     .builder(
-                        "token",
-                        STRING,
+                        name = "token",
+                        type = STRING,
                     ).mutable()
                     .addModifiers(LATEINIT)
                     .addAnnotation(parentOptional())
@@ -203,8 +203,8 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
             bodyPropChildScenario(
                 PropertySpec
                     .builder(
-                        "lazyValue",
-                        INT,
+                        name = "lazyValue",
+                        type = INT,
                     ).delegate("lazy { 42 }")
                     .addAnnotation(parentOptional())
                     .build(),

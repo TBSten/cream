@@ -16,19 +16,19 @@ private fun kdocValue(
     CodeBlock
         .builder()
         .add(
-            "%T(%L = %S",
+            format = "%T(%L = %S",
             KDoc::class,
             KDoc::description.name,
             description,
         ).apply {
             if (examples.isNotEmpty()) {
                 add(
-                    ", %L = [",
+                    format = ", %L = [",
                     KDoc::examples.name,
                 )
                 examples.forEachIndexed { index, example ->
                     add(
-                        if (index == 0) "%S" else ", %S",
+                        format = if (index == 0) "%S" else ", %S",
                         example,
                     )
                 }
@@ -36,20 +36,6 @@ private fun kdocValue(
             }
         }.add(")")
         .build()
-
-private fun singleChildParent(): TypeSpec =
-    sealedInterfaceParent(
-        name = "Source",
-        abstractProps = listOf(Prop("name")),
-        children =
-            listOf(
-                childClass(
-                    name = "Child",
-                    parent = classNameOf("Source"),
-                    overrides = listOf(Prop("name")),
-                ),
-            ),
-    )
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(

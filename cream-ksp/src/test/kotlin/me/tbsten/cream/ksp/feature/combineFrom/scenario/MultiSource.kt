@@ -12,20 +12,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CombineFrom.Exclude::class).build()
-
-private fun mapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec
-        .builder(CombineFrom.Map::class)
-        .apply {
-            sourcePropertyNames.forEach {
-                addMember(
-                    "%S",
-                    it,
-                )
-            }
-        }.build()
-
 internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     val u = TypeVariableName("U")

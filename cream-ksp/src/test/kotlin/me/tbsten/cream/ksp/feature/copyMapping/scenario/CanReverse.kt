@@ -2,6 +2,7 @@ package me.tbsten.cream.ksp.feature.copyMapping.scenario
 
 import com.squareup.kotlinpoet.BOOLEAN
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CopyMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
@@ -49,6 +50,12 @@ internal fun canReverseScenarios(): Generator<SnapshotScenario> =
                         Prop("shared"),
                     ),
                 canReverse = true,
-                properties = listOf("sourceName" to "targetName"),
+                properties =
+                    listOf(
+                        CopyMapping.Map(
+                            source = "sourceName",
+                            target = "targetName",
+                        ),
+                    ),
             ),
     )

@@ -64,7 +64,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
             ),
         // A public accessor may *read* an internal property (the getter body is not part of the
         // signature); only signature exposure (internal receiver / property type) is rejected —
-        // see ParentOptionalInvalidUsageTest.forcedPublic*.
+        // see the goldens ParentOptionalInvalidUsageTest/forcedPublic*.output.md.
         "visibilityOverridePublicOnInternalProperty" to
             childScenario(
                 propVisibility = INTERNAL,

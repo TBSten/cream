@@ -29,16 +29,16 @@ private fun feedLoadingObject(parent: ClassName): TypeSpec =
         .addProperty(
             PropertySpec
                 .builder(
-                    "isRefreshing",
-                    BOOLEAN,
+                    name = "isRefreshing",
+                    type = BOOLEAN,
                 ).addModifiers(OVERRIDE)
                 .getter(FunSpec.getterBuilder().addStatement("return false").build())
                 .build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    "bannerMessage",
-                    NULLABLE_STRING,
+                    name = "bannerMessage",
+                    type = NULLABLE_STRING,
                 ).addModifiers(OVERRIDE)
                 .getter(FunSpec.getterBuilder().addStatement("return null").build())
                 .build(),

@@ -14,7 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun nestedBranch(
+private fun nestedSealed(
     name: String,
     parent: ClassName,
     vararg leaves: TypeSpec,
@@ -23,53 +23,40 @@ private fun nestedBranch(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()
 
+/** `data class` ではないが、[prop] を受け取る `copy` を自分で宣言している child。 */
 private fun copyableNonDataChild(
     parent: ClassName,
     self: ClassName,
     prop: Prop,
-): TypeSpec {
-    val copyFun =
-        FunSpec
-            .builder("copy")
-            .addParameter(
-                ParameterSpec
-                    .builder(
-                        prop.name,
-                        prop.type,
-                    ).defaultValue(
-                        "this.%N",
-                        prop.name,
-                    ).build(),
-            ).returns(self)
-            .addStatement(
-                "return %T(%N)",
-                self,
-                prop.name,
-            ).build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides = listOf(prop),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
             FunSpec
-                .constructorBuilder()
+                .builder("copy")
                 .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = prop.name,
+                            type = prop.type,
+                        ).defaultValue(
+                            format = "this.%N",
+                            prop.name,
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N)",
+                    self,
                     prop.name,
-                    prop.type,
                 ).build(),
-        ).addProperty(
-            PropertySpec
-                .builder(
-                    prop.name,
-                    prop.type,
-                ).addModifiers(OVERRIDE)
-                .initializer(prop.name)
-                .build(),
-        ).addFunction(copyFun)
-        .build()
-}
+        ).build()
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -112,7 +99,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                                 parent = classNameOf("Source"),
                                 overrides = listOf(Prop("id")),
                             ),
-                            nestedBranch(
+                            nestedSealed(
                                 name = "Branch",
                                 parent = classNameOf("Source"),
                                 childClass(

@@ -6,6 +6,7 @@ import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier.DATA
 import com.squareup.kotlinpoet.KModifier.OVERRIDE
 import com.squareup.kotlinpoet.KModifier.SEALED
+import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
@@ -14,77 +15,77 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 
-private val NULLABLE_STRING = STRING.copy(nullable = true)
+private val itemId = Prop("itemId")
+private val isBookmarked =
+    Prop(
+        name = "isBookmarked",
+        type = BOOLEAN,
+    )
+private val snackbarMessage =
+    Prop(
+        name = "snackbarMessage",
+        type = STRING.copy(nullable = true),
+    )
+private val sharedProps =
+    listOf(
+        itemId,
+        isBookmarked,
+        snackbarMessage,
+    )
 
+/** [parent] の子。[props] のうち [sharedProps] は親のプロパティの override にする。 */
 private fun uiStateChild(
     name: String,
     parent: ClassName,
     props: List<Prop>,
-    overrides: Set<String>,
-): TypeSpec {
-    val constructor = FunSpec.constructorBuilder()
-    props.forEach {
-        constructor.addParameter(
-            it.name,
-            it.type,
-        )
-    }
-    return TypeSpec
+): TypeSpec =
+    TypeSpec
         .classBuilder(name)
         .addModifiers(DATA)
         .addSuperinterface(parent)
-        .primaryConstructor(constructor.build())
-        .apply {
-            props.forEach { p ->
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            p.name,
-                            p.type,
-                        ).apply { if (p.name in overrides) addModifiers(OVERRIDE) }
-                        .initializer(p.name)
-                        .build(),
-                )
-            }
-        }.build()
-}
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameters(
+                    props.map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).build()
+                    },
+                ).build(),
+        ).addProperties(
+            props.map { prop ->
+                PropertySpec
+                    .builder(
+                        name = prop.name,
+                        type = prop.type,
+                    ).apply { if (prop in sharedProps) addModifiers(OVERRIDE) }
+                    .initializer(prop.name)
+                    .build()
+            },
+        ).build()
 
 internal fun itemDetailTransitionsFromTargetsUseCase(): SnapshotScenario {
     val parent = classNameOf("ItemDetailUiState")
-    val loading = parent.nestedClass("Loading")
-    val shared =
-        listOf(
-            Prop("itemId"),
-            Prop(
-                name = "isBookmarked",
-                type = BOOLEAN,
-            ),
-            Prop(
-                name = "snackbarMessage",
-                type = NULLABLE_STRING,
-            ),
-        )
-    val sharedNames = shared.map { it.name }.toSet()
     return SnapshotScenario(
         TypeSpec
             .interfaceBuilder("ItemDetailUiState")
             .addModifiers(SEALED)
-            .apply {
-                shared.forEach {
-                    addProperty(
-                        PropertySpec
-                            .builder(
-                                it.name,
-                                it.type,
-                            ).build(),
-                    )
-                }
-            }.addType(
+            .addProperties(
+                sharedProps.map {
+                    PropertySpec
+                        .builder(
+                            name = it.name,
+                            type = it.type,
+                        ).build()
+                },
+            ).addType(
                 uiStateChild(
                     name = "Loading",
                     parent = parent,
-                    props = shared,
-                    overrides = sharedNames,
+                    props = sharedProps,
                 ),
             ).addType(
                 uiStateChild(
@@ -92,29 +93,27 @@ internal fun itemDetailTransitionsFromTargetsUseCase(): SnapshotScenario {
                     parent = parent,
                     props =
                         listOf(
-                            shared[0],
+                            itemId,
                             Prop(
                                 name = "item",
                                 type = classNameOf("Item"),
                             ),
-                            shared[1],
-                            shared[2],
+                            isBookmarked,
+                            snackbarMessage,
                         ),
-                    overrides = sharedNames,
-                ).withCopyFrom(loading),
+                ).withCopyFrom(parent.nestedClass("Loading")),
             ).addType(
                 uiStateChild(
                     name = "Error",
                     parent = parent,
                     props =
                         listOf(
-                            shared[0],
+                            itemId,
                             Prop("message"),
-                            shared[1],
-                            shared[2],
+                            isBookmarked,
+                            snackbarMessage,
                         ),
-                    overrides = sharedNames,
-                ).withCopyFrom(loading),
+                ).withCopyFrom(parent.nestedClass("Loading")),
             ).build(),
         dataClass(
             name = "Item",

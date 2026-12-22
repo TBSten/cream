@@ -11,9 +11,10 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun shapeScenario(vararg props: Prop): SnapshotScenario =
+private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
     combineMapping(
         holder = mappingHolder(),
         sources =
@@ -43,9 +44,9 @@ private fun shapeScenario(vararg props: Prop): SnapshotScenario =
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "stringProp" to shapeScenario(Prop("name")),
+        "stringProp" to samePropsScenario(Prop("name")),
         "mixedPrimitives" to
-            shapeScenario(
+            samePropsScenario(
                 Prop("name"),
                 Prop(
                     name = "age",
@@ -61,44 +62,40 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         "nullableProp" to
-            shapeScenario(
+            samePropsScenario(
                 Prop(
                     name = "name",
                     type = STRING.copy(nullable = true),
                 ),
             ),
         "collectionProp" to
-            shapeScenario(
+            samePropsScenario(
                 Prop(
                     name = "tags",
                     type = LIST.parameterizedBy(STRING),
                 ),
             ),
         "customTypeProp" to
-            SnapshotScenario(
-                listOf(
-                    mappingHolder().withCombineMapping(
-                        sources =
-                            listOf(
-                                classNameOf("SourceA"),
-                                classNameOf("SourceB"),
+            combineMapping(
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop(
+                                name = "data",
+                                type = classNameOf("Data"),
                             ),
-                        target = classNameOf("Target"),
-                    ),
-                    dataClass(
-                        name = "SourceA",
-                        Prop(
-                            name = "data",
-                            type = classNameOf("Data"),
+                        ),
+                        dataClass(
+                            name = "SourceB",
+                            Prop(
+                                name = "partner",
+                                type = INT,
+                            ),
                         ),
                     ),
-                    dataClass(
-                        name = "SourceB",
-                        Prop(
-                            name = "partner",
-                            type = INT,
-                        ),
-                    ),
+                target =
                     dataClass(
                         name = "Target",
                         Prop(
@@ -110,10 +107,10 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                    dataClass(
-                        name = "Data",
-                        Prop("value"),
-                    ),
+            ).plusDeclarations(
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
                 ),
             ),
     )

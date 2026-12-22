@@ -39,14 +39,14 @@ private fun childWithRawParam(
             FunSpec
                 .constructorBuilder()
                 .addParameter(
-                    paramName,
-                    paramType,
+                    name = paramName,
+                    type = paramType,
                 ).build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    paramName,
-                    overrideType,
+                    name = paramName,
+                    type = overrideType,
                 ).addModifiers(KModifier.OVERRIDE)
                 .initializer(overrideInitializer)
                 .build(),
@@ -146,7 +146,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                             listOf(
                                 Prop(
                                     name = "id",
-                                    paramAnnotation = AnnotationSpec.builder(CopyToChildren.Exclude::class).build(),
+                                    paramAnnotation = EXCLUDE,
                                 ),
                             ),
                         children =

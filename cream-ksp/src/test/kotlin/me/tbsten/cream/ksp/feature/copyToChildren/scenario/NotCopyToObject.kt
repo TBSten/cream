@@ -7,23 +7,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun dataAndObjectParent(): TypeSpec =
-    sealedInterfaceParent(
-        name = "Source",
-        children =
-            listOf(
-                childClass(
-                    name = "DataChild",
-                    parent = classNameOf("Source"),
-                    extras = listOf(Prop("a")),
-                ),
-                objectChild(
-                    name = "ObjectChild",
-                    parent = classNameOf("Source"),
-                ),
-            ),
-    )
-
 private fun allObjectsParent(): TypeSpec =
     sealedInterfaceParent(
         name = "Source",

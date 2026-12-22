@@ -3,6 +3,7 @@ package me.tbsten.cream.ksp.feature.combineMapping.scenario
 import com.squareup.kotlinpoet.BOOLEAN
 import com.squareup.kotlinpoet.DOUBLE
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
@@ -148,6 +149,12 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                properties = listOf("originalB" to "renamed"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "originalB",
+                            target = "renamed",
+                        ),
+                    ),
             ),
     )

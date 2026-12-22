@@ -15,19 +15,19 @@ private fun kdocValue(
     CodeBlock
         .builder()
         .add(
-            "%T(%L = %S",
+            format = "%T(%L = %S",
             KDoc::class,
             KDoc::description.name,
             description,
         ).apply {
             if (examples.isNotEmpty()) {
                 add(
-                    ", %L = [",
+                    format = ", %L = [",
                     KDoc::examples.name,
                 )
                 examples.forEachIndexed { index, example ->
                     add(
-                        if (index == 0) "%S" else ", %S",
+                        format = if (index == 0) "%S" else ", %S",
                         example,
                     )
                 }

@@ -17,45 +17,19 @@ import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val EXCLUDE = AnnotationSpec.builder(ChildOptionals.Exclude::class).build()
-private val PARENT_OPTIONAL = AnnotationSpec.builder(ParentOptional::class).build()
 
 /**
  * A leaf property carrying BOTH `@ParentOptional` and `@ChildOptionals.Exclude`: the explicit
  * opt-in wins over the sweep opt-out, so the `amount` accessor is still generated (and the exclude
  * emits no warning, because the property is deliberately generated — not an unmatched mistake).
  */
-private fun parentOptionalOverridesExcludeScenario(): SnapshotScenario {
-    val paid =
-        TypeSpec
-            .classBuilder("Paid")
-            .addModifiers(DATA)
-            .addSuperinterface(classNameOf("Source"))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        ParameterSpec
-                            .builder(
-                                "amount",
-                                INT,
-                            ).addAnnotation(PARENT_OPTIONAL)
-                            .addAnnotation(EXCLUDE)
-                            .build(),
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "amount",
-                        INT,
-                    ).initializer("amount")
-                    .build(),
-            ).build()
-    return childOptionals(
+private fun parentOptionalOverridesExcludeScenario(): SnapshotScenario =
+    childOptionals(
         sealedInterfaceParent(
             name = "Source",
             children =
                 listOf(
-                    paid,
+                    paidWithBothAnnotations(),
                     objectChild(
                         name = "Unpaid",
                         parent = classNameOf("Source"),
@@ -63,7 +37,32 @@ private fun parentOptionalOverridesExcludeScenario(): SnapshotScenario {
                 ),
         ),
     )
-}
+
+private fun paidWithBothAnnotations(): TypeSpec =
+    TypeSpec
+        .classBuilder("Paid")
+        .addModifiers(DATA)
+        .addSuperinterface(classNameOf("Source"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = "amount",
+                            type = INT,
+                        ).addAnnotation(parentOptional())
+                        .addAnnotation(EXCLUDE)
+                        .build(),
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "amount",
+                    type = INT,
+                ).initializer("amount")
+                .build(),
+        ).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(

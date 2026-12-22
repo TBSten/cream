@@ -12,25 +12,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun overridingObject(
-    name: String,
-    parent: ClassName,
-): TypeSpec =
-    TypeSpec
-        .objectBuilder(name)
-        .addSuperinterface(parent)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "name",
-                    STRING,
-                ).addModifiers(OVERRIDE)
-                .initializer(
-                    "%S",
-                    "empty",
-                ).build(),
-        ).build()
-
 private fun objectHierarchy(): TypeSpec =
     sealedInterfaceParent(
         name = "Source",

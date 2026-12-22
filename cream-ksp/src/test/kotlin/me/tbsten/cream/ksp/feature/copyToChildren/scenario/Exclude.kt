@@ -14,8 +14,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()
-
 private fun noEffectParent(): TypeSpec =
     TypeSpec
         .interfaceBuilder("Source")
@@ -23,14 +21,14 @@ private fun noEffectParent(): TypeSpec =
         .addProperty(
             PropertySpec
                 .builder(
-                    "tag",
-                    STRING,
+                    name = "tag",
+                    type = STRING,
                 ).addAnnotation(EXCLUDE)
                 .getter(
                     FunSpec
                         .getterBuilder()
                         .addStatement(
-                            "return %S",
+                            format = "return %S",
                             "tag",
                         ).build(),
                 ).build(),

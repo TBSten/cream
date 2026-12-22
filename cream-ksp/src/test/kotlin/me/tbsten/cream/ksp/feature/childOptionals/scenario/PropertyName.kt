@@ -11,38 +11,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun parentOptional(
-    propertyName: String? = null,
-    visibility: CopyVisibility? = null,
-    kdoc: CodeBlock? = null,
-): AnnotationSpec =
-    AnnotationSpec
-        .builder(ParentOptional::class)
-        .apply {
-            if (propertyName != null) {
-                addMember(
-                    "%L = %S",
-                    ParentOptional::propertyName.name,
-                    propertyName,
-                )
-            }
-            if (visibility != null) {
-                addMember(
-                    "%L = %T.%L",
-                    ParentOptional::visibility.name,
-                    CopyVisibility::class,
-                    visibility.name,
-                )
-            }
-            if (kdoc != null) {
-                addMember(
-                    "%L = %L",
-                    ParentOptional::kdoc.name,
-                    kdoc,
-                )
-            }
-        }.build()
-
 /**
  * `@ChildOptionals(propertyName = ...)` — the sweep-wide accessor-name template — and how a
  * property's own `@ParentOptional` layers over it (most specific wins per argument).
@@ -81,7 +49,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                 ),
                             ),
                     ),
-                propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                propertyName = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // A property's own propertyName wins over the sweep-wide template.
         "propertyOverridesSweepTemplate" to
@@ -110,7 +78,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                 ),
                             ),
                     ),
-                propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                propertyName = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // A bare @ParentOptional inside a sweep leaves every argument unset, so the sweep's
         // template AND its visibility both still apply to that property's accessor.
@@ -139,7 +107,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                             ),
                     ),
                 visibility = CopyVisibility.INTERNAL,
-                propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                propertyName = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // The parent-visible filter compares the RESOLVED name: a swept override normally gets no
         // accessor (the member wins), but the template renames it away from the member, so it does.
@@ -163,6 +131,6 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                 ),
                             ),
                     ),
-                propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                propertyName = defaultAccessorPropertyNamePlus("OrNull"),
             ),
     )

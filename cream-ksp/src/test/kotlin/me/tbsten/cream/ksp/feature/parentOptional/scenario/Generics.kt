@@ -38,23 +38,19 @@ private fun pinnedHierarchy(
     )
 
 private fun chainedHierarchy(): List<TypeSpec> {
-    val t = TypeVariableName("T")
     val e = TypeVariableName("E")
     val x = TypeVariableName("X")
-    val root =
-        TypeSpec
-            .interfaceBuilder("Root")
-            .addModifiers(SEALED)
-            .addTypeVariable(t)
-            .build()
-    val middle =
-        TypeSpec
-            .interfaceBuilder("Middle")
-            .addModifiers(SEALED)
-            .addTypeVariable(e)
+    return listOf(
+        sealedInterfaceParent(
+            name = "Root",
+            typeVariables = listOf(TypeVariableName("T")),
+        ),
+        sealedInterfaceParent(
+            name = "Middle",
+            typeVariables = listOf(e),
+        ).toBuilder()
             .addSuperinterface(classNameOf("Root").parameterizedBy(e))
-            .build()
-    val leaf =
+            .build(),
         childClass(
             name = "Leaf",
             parent = classNameOf("Middle").parameterizedBy(x),
@@ -65,13 +61,8 @@ private fun chainedHierarchy(): List<TypeSpec> {
                         type = x,
                     ),
                 ),
-            modifiers = listOf(DATA),
             typeVariables = listOf(x),
-        )
-    return listOf(
-        root,
-        middle,
-        leaf,
+        ),
     )
 }
 
@@ -83,18 +74,12 @@ private fun chainedHierarchy(): List<TypeSpec> {
  */
 private fun genericLeafUnderIndirectAncestorHierarchy(): List<TypeSpec> {
     val t = TypeVariableName("T")
-    val root =
-        TypeSpec
-            .interfaceBuilder("Root")
-            .addModifiers(SEALED)
-            .build()
-    val mid =
-        TypeSpec
-            .interfaceBuilder("Mid")
-            .addModifiers(SEALED)
+    return listOf(
+        sealedInterfaceParent(name = "Root"),
+        sealedInterfaceParent(name = "Mid")
+            .toBuilder()
             .addSuperinterface(classNameOf("Root"))
-            .build()
-    val leaf =
+            .build(),
         childClass(
             name = "Leaf",
             parent = classNameOf("Mid"),
@@ -107,11 +92,7 @@ private fun genericLeafUnderIndirectAncestorHierarchy(): List<TypeSpec> {
                     ),
                 ),
             typeVariables = listOf(t),
-        )
-    return listOf(
-        root,
-        mid,
-        leaf,
+        ),
     )
 }
 
@@ -129,12 +110,12 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                 pinnedHierarchy(
                     parentParam =
                         TypeVariableName(
-                            "T",
+                            name = "T",
                             COMPARABLE.parameterizedBy(TypeVariableName("T")),
                         ),
                     childParam =
                         TypeVariableName(
-                            "E",
+                            name = "E",
                             COMPARABLE.parameterizedBy(TypeVariableName("E")),
                         ),
                 ),
@@ -147,13 +128,13 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                 pinnedHierarchy(
                     parentParam =
                         TypeVariableName(
-                            "T",
+                            name = "T",
                             COMPARABLE.parameterizedBy(TypeVariableName("T")),
                             CHAR_SEQUENCE,
                         ),
                     childParam =
                         TypeVariableName(
-                            "E",
+                            name = "E",
                             COMPARABLE.parameterizedBy(TypeVariableName("E")),
                             CHAR_SEQUENCE,
                         ),

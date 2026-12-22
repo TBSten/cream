@@ -64,14 +64,14 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                     classNameOf("SourceA"),
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "toTarget",
                         ),
                 ).withCombineFrom(
                     classNameOf("SourceB"),
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "toTarget",
                         ),
                 ),
@@ -99,7 +99,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                     classNameOf("SourceB"),
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "toFoo",
                         ),
                 ).withCombineFrom(
@@ -107,7 +107,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                     classNameOf("SourceD"),
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "toBar",
                         ),
                 ),

@@ -15,6 +15,7 @@ import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ChildOptionals
 import me.tbsten.cream.CopyVisibility
+import me.tbsten.cream.ParentOptional
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 
@@ -22,23 +23,23 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 internal fun TypeSpec.withChildOptionals(
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
-    propertyNameCode: CodeBlock? = null,
+    propertyName: CodeBlock? = null,
 ): TypeSpec =
     toBuilder()
         .addAnnotation(
             AnnotationSpec
                 .builder(ChildOptionals::class)
                 .apply {
-                    if (propertyNameCode != null) {
+                    if (propertyName != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             ChildOptionals::propertyName.name,
-                            propertyNameCode,
+                            propertyName,
                         )
                     }
                     if (visibility != null) {
                         addMember(
-                            "%L = %T.%L",
+                            format = "%L = %T.%L",
                             ChildOptionals::visibility.name,
                             CopyVisibility::class,
                             visibility.name,
@@ -46,7 +47,7 @@ internal fun TypeSpec.withChildOptionals(
                     }
                     if (kdoc != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             ChildOptionals::kdoc.name,
                             kdoc,
                         )
@@ -60,14 +61,14 @@ internal fun childOptionals(
     vararg additionalTopLevel: TypeSpec,
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
-    propertyNameCode: CodeBlock? = null,
+    propertyName: CodeBlock? = null,
 ): SnapshotScenario =
     SnapshotScenario(
         listOf(
             sealedParent.withChildOptionals(
                 visibility = visibility,
                 kdoc = kdoc,
-                propertyNameCode = propertyNameCode,
+                propertyName = propertyName,
             ),
         ) + additionalTopLevel,
     )
@@ -75,13 +76,27 @@ internal fun childOptionals(
 /** `DefaultAccessorPropertyName + "<[suffix]>"` を描画する式（sweep 全体のリネームテンプレート）。 */
 internal fun defaultAccessorPropertyNamePlus(suffix: String): CodeBlock =
     CodeBlock.of(
-        "%M + %S",
+        format = "%M + %S",
         MemberName(
-            "me.tbsten.cream",
-            "DefaultAccessorPropertyName",
+            packageName = "me.tbsten.cream",
+            simpleName = "DefaultAccessorPropertyName",
         ),
         suffix,
     )
+
+/** `@ParentOptional`（任意で `propertyName`）の [AnnotationSpec]。 */
+internal fun parentOptional(propertyName: String? = null): AnnotationSpec =
+    AnnotationSpec
+        .builder(ParentOptional::class)
+        .apply {
+            if (propertyName != null) {
+                addMember(
+                    format = "%L = %S",
+                    ParentOptional::propertyName.name,
+                    propertyName,
+                )
+            }
+        }.build()
 
 /** [abstractProps] を持ち [children] を入れ子にした sealed interface。 */
 internal fun sealedInterfaceParent(
@@ -92,17 +107,15 @@ internal fun sealedInterfaceParent(
     TypeSpec
         .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .apply {
-            abstractProps.forEach {
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            it.name,
-                            it.type,
-                        ).build(),
-                )
-            }
-        }.apply { children.forEach { addType(it) } }
+        .addProperties(
+            abstractProps.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).build()
+            },
+        ).addTypes(children)
         .build()
 
 /**
@@ -116,49 +129,46 @@ internal fun childClass(
     overrides: List<Prop> = emptyList(),
     modifiers: List<KModifier> = listOf(DATA),
     bodyProps: List<PropertySpec> = emptyList(),
-): TypeSpec {
-    val constructor = FunSpec.constructorBuilder()
-    (overrides + props).forEach { p ->
-        constructor.addParameter(
-            ParameterSpec
-                .builder(
-                    p.name,
-                    p.type,
-                ).apply { p.paramAnnotation?.let { addAnnotation(it) } }
-                .build(),
-        )
-    }
-    return TypeSpec
+): TypeSpec =
+    TypeSpec
         .classBuilder(name)
         .addModifiers(modifiers)
         .addSuperinterface(parent)
-        .primaryConstructor(constructor.build())
-        .apply {
-            overrides.forEach {
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            it.name,
-                            it.type,
-                        ).addModifiers(OVERRIDE)
-                        .initializer(it.name)
-                        .build(),
-                )
-            }
-            props.forEach { p ->
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            p.name,
-                            p.type,
-                        ).apply { p.visibility?.let { addModifiers(it) } }
-                        .initializer(p.name)
-                        .build(),
-                )
-            }
-            bodyProps.forEach { addProperty(it) }
-        }.build()
-}
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameters(
+                    (overrides + props).map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).addAnnotations(listOfNotNull(it.paramAnnotation))
+                            .build()
+                    },
+                ).build(),
+        ).addProperties(
+            overrides.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).addModifiers(OVERRIDE)
+                    .initializer(it.name)
+                    .build()
+            },
+        ).addProperties(
+            props.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).addModifiers(listOfNotNull(it.visibility))
+                    .initializer(it.name)
+                    .build()
+            },
+        ).addProperties(bodyProps)
+        .build()
 
 /** [parent] を実装する（プロパティを持たない）object child。 */
 internal fun objectChild(
@@ -180,5 +190,5 @@ internal fun nestedSealed(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()

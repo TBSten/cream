@@ -18,65 +18,20 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 
-private fun phaseInterface(
-    name: String,
-    parent: ClassName,
-    abstractProps: List<Prop>,
-    vararg leaves: TypeSpec,
-): TypeSpec =
-    TypeSpec
-        .interfaceBuilder(name)
-        .addModifiers(SEALED)
-        .addSuperinterface(parent)
-        .apply {
-            abstractProps.forEach {
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            it.name,
-                            it.type,
-                        ).build(),
-                )
-            }
-        }.apply { leaves.forEach { addType(it) } }
-        .build()
-
-private fun idleObject(parent: ClassName): TypeSpec =
-    TypeSpec
-        .objectBuilder("Idle")
-        .addModifiers(DATA)
-        .addSuperinterface(parent)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "sessionId",
-                    STRING,
-                ).addModifiers(OVERRIDE)
-                .getter(
-                    FunSpec
-                        .getterBuilder()
-                        .addStatement(
-                            "return %S",
-                            "",
-                        ).build(),
-                ).build(),
-        ).build()
+private val sessionId = Prop("sessionId")
+private val items =
+    Prop(
+        name = "items",
+        type = LIST.parameterizedBy(classNameOf("CartItem")),
+    )
+private val address =
+    Prop(
+        name = "address",
+        type = classNameOf("Address"),
+    )
 
 internal fun checkoutStateMachineUseCase(): SnapshotScenario {
     val root = classNameOf("CheckoutUiState")
-    val cart = root.nestedClass("Cart")
-    val payment = root.nestedClass("Payment")
-    val sessionId = Prop("sessionId")
-    val items =
-        Prop(
-            name = "items",
-            type = LIST.parameterizedBy(classNameOf("CartItem")),
-        )
-    val address =
-        Prop(
-            name = "address",
-            type = classNameOf("Address"),
-        )
     return copyToChildren(
         sealedParent =
             sealedInterfaceParent(
@@ -84,77 +39,9 @@ internal fun checkoutStateMachineUseCase(): SnapshotScenario {
                 abstractProps = listOf(sessionId),
                 children =
                     listOf(
-                        idleObject(root),
-                        phaseInterface(
-                            name = "Cart",
-                            parent = root,
-                            abstractProps = listOf(items),
-                            childClass(
-                                name = "Editing",
-                                parent = cart,
-                                overrides =
-                                    listOf(
-                                        sessionId,
-                                        items,
-                                    ),
-                            ),
-                            childClass(
-                                name = "Validating",
-                                parent = cart,
-                                overrides =
-                                    listOf(
-                                        sessionId,
-                                        items,
-                                    ),
-                            ),
-                        ),
-                        phaseInterface(
-                            name = "Payment",
-                            parent = root,
-                            abstractProps =
-                                listOf(
-                                    items,
-                                    address,
-                                ),
-                            childClass(
-                                name = "SelectingMethod",
-                                parent = payment,
-                                overrides =
-                                    listOf(
-                                        sessionId,
-                                        items,
-                                        address,
-                                    ),
-                            ),
-                            childClass(
-                                name = "Processing",
-                                parent = payment,
-                                overrides =
-                                    listOf(
-                                        sessionId,
-                                        items,
-                                        address,
-                                    ),
-                                extras =
-                                    listOf(
-                                        Prop(
-                                            name = "method",
-                                            type = classNameOf("PaymentMethod"),
-                                        ),
-                                    ),
-                            ),
-                            childClass(
-                                name = "Completed",
-                                parent = payment,
-                                overrides =
-                                    listOf(
-                                        sessionId,
-                                        items,
-                                        address,
-                                    ),
-                                extras = listOf(Prop("orderId")),
-                            ),
-                        ),
+                        idleObject(parent = root),
+                        cartPhase(parent = root),
+                        paymentPhase(parent = root),
                     ),
             ),
         dataClass(
@@ -169,6 +56,105 @@ internal fun checkoutStateMachineUseCase(): SnapshotScenario {
             name = "PaymentMethod",
             Prop("name"),
         ),
+    )
+}
+
+private fun idleObject(parent: ClassName): TypeSpec =
+    TypeSpec
+        .objectBuilder("Idle")
+        .addModifiers(DATA)
+        .addSuperinterface(parent)
+        .addProperty(
+            PropertySpec
+                .builder(
+                    name = "sessionId",
+                    type = STRING,
+                ).addModifiers(OVERRIDE)
+                .getter(
+                    FunSpec
+                        .getterBuilder()
+                        .addStatement(
+                            format = "return %S",
+                            "",
+                        ).build(),
+                ).build(),
+        ).build()
+
+private fun cartPhase(parent: ClassName): TypeSpec {
+    val cart = parent.nestedClass("Cart")
+    return nestedSealed(
+        name = "Cart",
+        parent = parent,
+        childClass(
+            name = "Editing",
+            parent = cart,
+            overrides =
+                listOf(
+                    sessionId,
+                    items,
+                ),
+        ),
+        childClass(
+            name = "Validating",
+            parent = cart,
+            overrides =
+                listOf(
+                    sessionId,
+                    items,
+                ),
+        ),
+        abstractProps = listOf(items),
+    )
+}
+
+private fun paymentPhase(parent: ClassName): TypeSpec {
+    val payment = parent.nestedClass("Payment")
+    return nestedSealed(
+        name = "Payment",
+        parent = parent,
+        childClass(
+            name = "SelectingMethod",
+            parent = payment,
+            overrides =
+                listOf(
+                    sessionId,
+                    items,
+                    address,
+                ),
+        ),
+        childClass(
+            name = "Processing",
+            parent = payment,
+            overrides =
+                listOf(
+                    sessionId,
+                    items,
+                    address,
+                ),
+            extras =
+                listOf(
+                    Prop(
+                        name = "method",
+                        type = classNameOf("PaymentMethod"),
+                    ),
+                ),
+        ),
+        childClass(
+            name = "Completed",
+            parent = payment,
+            overrides =
+                listOf(
+                    sessionId,
+                    items,
+                    address,
+                ),
+            extras = listOf(Prop("orderId")),
+        ),
+        abstractProps =
+            listOf(
+                items,
+                address,
+            ),
     )
 }
 
@@ -235,7 +221,7 @@ internal fun komaSearchStateUseCase(): SnapshotScenario {
                 name = "searchedAt",
                 type =
                     ClassName(
-                        "java.time",
+                        packageName = "java.time",
                         "Instant",
                     ).copy(nullable = true),
             ),

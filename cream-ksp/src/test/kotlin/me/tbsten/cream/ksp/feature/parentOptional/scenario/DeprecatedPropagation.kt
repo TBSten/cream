@@ -11,27 +11,21 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-/**
- * `@Deprecated` on a merged child class / property is propagated onto the generated accessor
- * (issue #103 precedent for copy functions): callers reading the deprecated state through the
- * accessor keep seeing the deprecation, and a `DeprecationLevel.ERROR` source stays compilable
- * inside the equally-deprecated accessor.
- */
-private fun deprecatedAnnotation(
+private fun deprecated(
     message: String,
-    level: String? = null,
+    level: DeprecationLevel? = null,
 ): AnnotationSpec =
     AnnotationSpec
         .builder(Deprecated::class)
         .addMember(
-            "%S",
+            format = "%S",
             message,
         ).apply {
             if (level != null) {
                 addMember(
-                    "level = %T.%L",
+                    format = "level = %T.%L",
                     DeprecationLevel::class,
-                    level,
+                    level.name,
                 )
             }
         }.build()
@@ -45,7 +39,7 @@ private fun childWithDeprecatedProp(
 ): TypeSpec =
     TypeSpec
         .classBuilder(name)
-        .apply { classDeprecation?.let { addAnnotation(it) } }
+        .addAnnotations(listOfNotNull(classDeprecation))
         .addSuperinterface(classNameOf("Source"))
         .primaryConstructor(
             FunSpec
@@ -53,17 +47,20 @@ private fun childWithDeprecatedProp(
                 .addParameter(
                     ParameterSpec
                         .builder(
-                            propName,
-                            STRING,
-                        ).addAnnotation(parentOptional())
-                        .apply { propertyDeprecation?.let { addAnnotation(it) } }
-                        .build(),
+                            name = propName,
+                            type = STRING,
+                        ).addAnnotations(
+                            listOfNotNull(
+                                parentOptional(),
+                                propertyDeprecation,
+                            ),
+                        ).build(),
                 ).build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    propName,
-                    STRING,
+                    name = propName,
+                    type = STRING,
                 ).initializer(propName)
                 .build(),
         ).build()
@@ -73,7 +70,7 @@ private fun deprecatedScenario(vararg children: TypeSpec): SnapshotScenario =
         sealedInterfaceParent(
             name = "Source",
             children =
-                children.toList() +
+                children.asList() +
                     objectChild(
                         name = "Empty",
                         parent = classNameOf("Source"),
@@ -81,6 +78,12 @@ private fun deprecatedScenario(vararg children: TypeSpec): SnapshotScenario =
         ),
     )
 
+/**
+ * `@Deprecated` on a merged child class / property is propagated onto the generated accessor
+ * (issue #103 precedent for copy functions): callers reading the deprecated state through the
+ * accessor keep seeing the deprecation, and a `DeprecationLevel.ERROR` source stays compilable
+ * inside the equally-deprecated accessor.
+ */
 internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "deprecatedProperty" to
@@ -88,7 +91,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                 childWithDeprecatedProp(
                     name = "Child",
                     propName = "old",
-                    propertyDeprecation = deprecatedAnnotation("use new instead"),
+                    propertyDeprecation = deprecated("use new instead"),
                 ),
             ),
         "deprecatedChildClass" to
@@ -96,7 +99,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                 childWithDeprecatedProp(
                     name = "Legacy",
                     propName = "value",
-                    classDeprecation = deprecatedAnnotation("legacy state"),
+                    classDeprecation = deprecated("legacy state"),
                 ),
             ),
         "deprecatedLevelError" to
@@ -105,9 +108,9 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                     name = "Child",
                     propName = "old",
                     propertyDeprecation =
-                        deprecatedAnnotation(
+                        deprecated(
                             message = "gone",
-                            level = "ERROR",
+                            level = DeprecationLevel.ERROR,
                         ),
                 ),
             ),
@@ -122,7 +125,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                 childWithDeprecatedProp(
                     name = "Child2",
                     propName = "message",
-                    propertyDeprecation = deprecatedAnnotation("second contributor deprecated"),
+                    propertyDeprecation = deprecated("second contributor deprecated"),
                 ),
             ),
     )

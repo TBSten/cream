@@ -17,12 +17,12 @@ private fun deprecated(
     AnnotationSpec
         .builder(Deprecated::class)
         .addMember(
-            "%S",
+            format = "%S",
             message,
         ).apply {
             if (level != null) {
                 addMember(
-                    "level = %T.%L",
+                    format = "level = %T.%L",
                     DeprecationLevel::class,
                     level.name,
                 )

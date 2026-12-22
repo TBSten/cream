@@ -1,20 +1,12 @@
 package me.tbsten.cream.ksp.feature.combineMapping.scenario
 
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val partnerSource =
-    dataClass(
-        name = "SourceB",
-        Prop(
-            name = "extra",
-            type = INT,
-        ),
-    )
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -40,7 +32,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                properties = listOf("sourceName" to "targetName"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "sourceName",
+                            target = "targetName",
+                        ),
+                    ),
             ),
         "multipleMappings" to
             combineMapping(
@@ -72,8 +70,14 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                     ),
                 properties =
                     listOf(
-                        "firstSource" to "firstTarget",
-                        "secondSource" to "secondTarget",
+                        CombineMapping.Map(
+                            source = "firstSource",
+                            target = "firstTarget",
+                        ),
+                        CombineMapping.Map(
+                            source = "secondSource",
+                            target = "secondTarget",
+                        ),
                     ),
             ),
         "mapToNonexistentProperty" to
@@ -98,7 +102,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                properties = listOf("missing" to "targetName"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "missing",
+                            target = "targetName",
+                        ),
+                    ),
             ),
         "mapOverridesNameMatch" to
             combineMapping(
@@ -121,6 +131,12 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                properties = listOf("beta" to "alpha"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "beta",
+                            target = "alpha",
+                        ),
+                    ),
             ),
     )

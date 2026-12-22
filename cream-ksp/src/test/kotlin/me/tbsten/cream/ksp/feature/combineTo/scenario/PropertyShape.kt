@@ -12,14 +12,15 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun axisScenario(axis: Prop): SnapshotScenario =
+private fun singlePropScenario(prop: Prop): SnapshotScenario =
     combinedInto(
         target =
             dataClass(
                 name = "Target",
-                axis,
+                prop,
                 Prop(
                     name = "extra",
                     type = INT,
@@ -27,7 +28,7 @@ private fun axisScenario(axis: Prop): SnapshotScenario =
             ),
         dataClass(
             name = "SourceA",
-            axis,
+            prop,
         ),
         dataClass(
             name = "SourceB",
@@ -46,7 +47,7 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                 clazz("SourceA"),
                 clazz("SourceB"),
             ),
-        "stringProp" to axisScenario(Prop("name")),
+        "stringProp" to singlePropScenario(Prop("name")),
         "mixedPrimitives" to
             combinedInto(
                 target =
@@ -87,46 +88,48 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         "nullableProp" to
-            axisScenario(
+            singlePropScenario(
                 Prop(
                     name = "name",
                     type = STRING.copy(nullable = true),
                 ),
             ),
         "collectionProp" to
-            axisScenario(
+            singlePropScenario(
                 Prop(
                     name = "tags",
                     type = LIST.parameterizedBy(STRING),
                 ),
             ),
         "customTypeProp" to
-            SnapshotScenario(
+            combinedInto(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "data",
+                            type = classNameOf("Data"),
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 dataClass(
                     name = "SourceA",
                     Prop(
                         name = "data",
                         type = classNameOf("Data"),
                     ),
-                ).withCombineTo(classNameOf("Target")),
+                ),
                 dataClass(
                     name = "SourceB",
                     Prop(
                         name = "extra",
                         type = INT,
                     ),
-                ).withCombineTo(classNameOf("Target")),
-                dataClass(
-                    name = "Target",
-                    Prop(
-                        name = "data",
-                        type = classNameOf("Data"),
-                    ),
-                    Prop(
-                        name = "extra",
-                        type = INT,
-                    ),
                 ),
+            ).plusDeclarations(
                 dataClass(
                     name = "Data",
                     Prop("value"),

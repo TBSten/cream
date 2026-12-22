@@ -12,20 +12,6 @@ import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
-private fun combineToMapAnno(vararg targetPropertyNames: String): AnnotationSpec =
-    AnnotationSpec
-        .builder(CombineTo.Map::class)
-        .apply {
-            targetPropertyNames.forEach {
-                addMember(
-                    "%S",
-                    it,
-                )
-            }
-        }.build()
-
-private val COMBINE_TO_EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
-
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) in the N→1 combine path: the wrap /
  * unwrap default must pick the right source qualifier (`this.` for the receiver source,
@@ -120,7 +106,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     name = "SourceA",
                     Prop(
                         name = "rawId",
-                        paramAnnotation = combineToMapAnno("id"),
+                        paramAnnotation = mapAnno("id"),
                     ),
                 ),
                 dataClass(
@@ -145,7 +131,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     name = "SourceA",
                     Prop(
                         name = "id",
-                        paramAnnotation = COMBINE_TO_EXCLUDE,
+                        paramAnnotation = EXCLUDE,
                     ),
                 ),
                 dataClass(

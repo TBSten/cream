@@ -8,6 +8,7 @@ import com.squareup.kotlinpoet.KModifier.DATA
 import com.squareup.kotlinpoet.KModifier.OVERRIDE
 import com.squareup.kotlinpoet.KModifier.PRIVATE
 import com.squareup.kotlinpoet.KModifier.SEALED
+import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
@@ -18,77 +19,39 @@ import me.tbsten.cream.ksp.testing.poet.asInner
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
+import me.tbsten.cream.ksp.testing.poet.containing
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun sealedInterfaceTarget(): TypeSpec {
-    fun leaf(
-        name: String,
-        superInterface: ClassName,
-        vararg extra: Prop,
-    ): TypeSpec =
-        TypeSpec
-            .classBuilder(name)
-            .addModifiers(DATA)
-            .addSuperinterface(superInterface)
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "name",
-                        STRING,
-                    ).apply {
-                        extra.forEach {
-                            addParameter(
-                                it.name,
-                                it.type,
-                            )
-                        }
-                    }.build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "name",
-                        STRING,
-                    ).addModifiers(OVERRIDE)
-                    .initializer("name")
-                    .build(),
-            ).apply {
-                extra.forEach {
-                    addProperty(
-                        PropertySpec
-                            .builder(
-                                it.name,
-                                it.type,
-                            ).initializer(it.name)
-                            .build(),
-                    )
-                }
-            }.build()
-
-    val second =
-        TypeSpec
-            .interfaceBuilder("Second")
-            .addModifiers(SEALED)
-            .addSuperinterface(
-                classNameOf(
-                    "Target",
-                    "First",
-                ),
-            ).addType(
-                leaf(
+/** `Target` > `First` > `Second` と sealed interface が続き、leaf は `Second` の下にだけある target。 */
+private fun sealedInterfaceTarget(): TypeSpec =
+    sealedInterface(
+        name = "Target",
+        "name",
+    ).containing(
+        nestedSealed(
+            name = "First",
+            parent = classNameOf("Target"),
+            nestedSealed(
+                name = "Second",
+                parent =
+                    classNameOf(
+                        "Target",
+                        "First",
+                    ),
+                sealedTargetLeaf(
                     name = "Done",
-                    superInterface =
+                    parent =
                         classNameOf(
                             "Target",
                             "First",
                             "Second",
                         ),
                 ),
-            ).addType(
-                leaf(
+                sealedTargetLeaf(
                     name = "Refreshing",
-                    superInterface =
+                    parent =
                         classNameOf(
                             "Target",
                             "First",
@@ -99,26 +62,65 @@ private fun sealedInterfaceTarget(): TypeSpec {
                         type = INT,
                     ),
                 ),
-            ).build()
-    val first =
-        TypeSpec
-            .interfaceBuilder("First")
-            .addModifiers(SEALED)
-            .addSuperinterface(classNameOf("Target"))
-            .addType(second)
-            .build()
-    return TypeSpec
-        .interfaceBuilder("Target")
+            ),
+        ),
+    )
+
+private fun nestedSealed(
+    name: String,
+    parent: ClassName,
+    vararg children: TypeSpec,
+): TypeSpec =
+    TypeSpec
+        .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .addProperty(
+        .addSuperinterface(parent)
+        .addTypes(children.asList())
+        .build()
+
+/** [parent] の `name` を override し、[extras] を追加で持つ data class。 */
+private fun sealedTargetLeaf(
+    name: String,
+    parent: ClassName,
+    vararg extras: Prop,
+): TypeSpec =
+    TypeSpec
+        .classBuilder(name)
+        .addModifiers(DATA)
+        .addSuperinterface(parent)
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = "name",
+                    type = STRING,
+                ).addParameters(
+                    extras.map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).build()
+                    },
+                ).build(),
+        ).addProperty(
             PropertySpec
                 .builder(
-                    "name",
-                    STRING,
-                ).build(),
-        ).addType(first)
-        .build()
-}
+                    name = "name",
+                    type = STRING,
+                ).addModifiers(OVERRIDE)
+                .initializer("name")
+                .build(),
+        ).addProperties(
+            extras.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).initializer(it.name)
+                    .build()
+            },
+        ).build()
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> {
     val source =
@@ -164,8 +166,8 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         .addProperty(
                             PropertySpec
                                 .builder(
-                                    "name",
-                                    STRING,
+                                    name = "name",
+                                    type = STRING,
                                 ).build(),
                         ).build(),
             ),

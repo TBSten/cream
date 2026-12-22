@@ -20,65 +20,62 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
  * `Leaf` and return `x` (wrong value) for `Leaf` instances. Declaration order intentionally
  * puts `Middle` first so discovery order alone would emit the shadowed (buggy) order.
  */
-private fun subtypeChildrenHierarchy(): List<TypeSpec> {
-    val source = TypeSpec.interfaceBuilder("Source").addModifiers(SEALED).build()
-    val middle =
-        TypeSpec
-            .classBuilder("Middle")
-            .addModifiers(SEALED)
-            .addSuperinterface(classNameOf("Source"))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        ParameterSpec
-                            .builder(
-                                "x",
-                                STRING,
-                            ).addAnnotation(parentOptional(propertyName = "acc"))
-                            .build(),
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "x",
-                        STRING,
-                    ).initializer("x")
-                    .build(),
-            ).build()
-    val leaf =
-        TypeSpec
-            .classBuilder("Leaf")
-            .superclass(classNameOf("Middle"))
-            .addSuperclassConstructorParameter("x")
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "x",
-                        STRING,
-                    ).addParameter(
-                        ParameterSpec
-                            .builder(
-                                "y",
-                                STRING,
-                            ).addAnnotation(parentOptional(propertyName = "acc"))
-                            .build(),
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "y",
-                        STRING,
-                    ).initializer("y")
-                    .build(),
-            ).build()
-    return listOf(
-        source,
-        middle,
-        leaf,
+private fun subtypeChildrenHierarchy(): List<TypeSpec> =
+    listOf(
+        sealedInterfaceParent(name = "Source"),
+        subtypeMiddle(),
+        subtypeLeaf(),
     )
-}
+
+private fun subtypeMiddle(): TypeSpec =
+    TypeSpec
+        .classBuilder("Middle")
+        .addModifiers(SEALED)
+        .addSuperinterface(classNameOf("Source"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(mergedParameter("x"))
+                .build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "x",
+                    type = STRING,
+                ).initializer("x")
+                .build(),
+        ).build()
+
+private fun subtypeLeaf(): TypeSpec =
+    TypeSpec
+        .classBuilder("Leaf")
+        .superclass(classNameOf("Middle"))
+        .addSuperclassConstructorParameter("x")
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = "x",
+                    type = STRING,
+                ).addParameter(mergedParameter("y"))
+                .build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "y",
+                    type = STRING,
+                ).initializer("y")
+                .build(),
+        ).build()
+
+/** `acc` という 1 つの accessor にまとめられる `@ParentOptional` 付きの引数。 */
+private fun mergedParameter(name: String): ParameterSpec =
+    ParameterSpec
+        .builder(
+            name = name,
+            type = STRING,
+        ).addAnnotation(parentOptional(propertyName = literalPropertyName("acc")))
+        .build()
 
 /**
  * Diamond-ish hierarchy: `Leaf` implements TWO sealed interfaces (`MidA`, `MidB`), both of which
@@ -86,50 +83,49 @@ private fun subtypeChildrenHierarchy(): List<TypeSpec> {
  * the two *unrelated* contributions (`is MidA` / `is MidB` in discovery order — neither shadows
  * the other, and a `Leaf` matches the first branch); `Leaf`'s single override serves both.
  */
-private fun diamondHierarchy(): List<TypeSpec> {
-    val root = TypeSpec.interfaceBuilder("Root").addModifiers(SEALED).build()
-
-    fun mid(name: String): TypeSpec =
-        TypeSpec
-            .interfaceBuilder(name)
-            .addModifiers(SEALED)
-            .addSuperinterface(classNameOf("Root"))
-            .addProperty(
-                PropertySpec
-                    .builder(
-                        "x",
-                        STRING,
-                    ).addAnnotation(parentOptional())
-                    .build(),
-            ).build()
-    val leaf =
-        TypeSpec
-            .classBuilder("Leaf")
-            .addSuperinterface(classNameOf("MidA"))
-            .addSuperinterface(classNameOf("MidB"))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(
-                        "x",
-                        STRING,
-                    ).build(),
-            ).addProperty(
-                PropertySpec
-                    .builder(
-                        "x",
-                        STRING,
-                    ).addModifiers(KModifier.OVERRIDE)
-                    .initializer("x")
-                    .build(),
-            ).build()
-    return listOf(
-        root,
-        mid("MidA"),
-        mid("MidB"),
-        leaf,
+private fun diamondHierarchy(): List<TypeSpec> =
+    listOf(
+        sealedInterfaceParent(name = "Root"),
+        diamondMiddle("MidA"),
+        diamondMiddle("MidB"),
+        diamondLeaf(),
     )
-}
+
+private fun diamondMiddle(name: String): TypeSpec =
+    TypeSpec
+        .interfaceBuilder(name)
+        .addModifiers(SEALED)
+        .addSuperinterface(classNameOf("Root"))
+        .addProperty(
+            PropertySpec
+                .builder(
+                    name = "x",
+                    type = STRING,
+                ).addAnnotation(parentOptional())
+                .build(),
+        ).build()
+
+private fun diamondLeaf(): TypeSpec =
+    TypeSpec
+        .classBuilder("Leaf")
+        .addSuperinterface(classNameOf("MidA"))
+        .addSuperinterface(classNameOf("MidB"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = "x",
+                    type = STRING,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "x",
+                    type = STRING,
+                ).addModifiers(KModifier.OVERRIDE)
+                .initializer("x")
+                .build(),
+        ).build()
 
 internal fun mergeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(

@@ -21,7 +21,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                     listOf(
                                         parentOptionalProp(
                                             name = "data",
-                                            propertyName = "dataOrNull",
+                                            propertyName = literalPropertyName("dataOrNull"),
                                         ),
                                     ),
                             ),
@@ -50,7 +50,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                     listOf(
                                         parentOptionalProp(
                                             name = "message",
-                                            propertyName = "failureMessage",
+                                            propertyName = literalPropertyName("failureMessage"),
                                         ),
                                     ),
                             ),
@@ -72,12 +72,12 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                                     listOf(
                                         parentOptionalProp(
                                             name = "data",
-                                            propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                                            propertyName = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                         parentOptionalProp(
                                             name = "count",
                                             type = INT,
-                                            propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                                            propertyName = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                     ),
                             ),

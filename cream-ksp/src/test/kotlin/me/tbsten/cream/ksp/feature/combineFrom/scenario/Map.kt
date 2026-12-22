@@ -9,18 +9,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun mapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec
-        .builder(CombineFrom.Map::class)
-        .apply {
-            sourcePropertyNames.forEach {
-                addMember(
-                    "%S",
-                    it,
-                )
-            }
-        }.build()
-
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "singleMapping" to

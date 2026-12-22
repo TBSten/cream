@@ -10,19 +10,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun publicChildParent(): TypeSpec =
-    sealedInterfaceParent(
-        name = "Source",
-        children =
-            listOf(
-                childClass(
-                    name = "Child",
-                    parent = classNameOf("Source"),
-                    extras = listOf(Prop("name")),
-                ),
-            ),
-    )
-
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalChildClass" to
@@ -41,12 +28,12 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
             ),
         "visibilityOverridePublic" to
             copyToChildren(
-                sealedParent = publicChildParent(),
+                sealedParent = singleChildParent(),
                 visibility = CopyVisibility.PUBLIC,
             ),
         "visibilityOverrideInternal" to
             copyToChildren(
-                sealedParent = publicChildParent(),
+                sealedParent = singleChildParent(),
                 visibility = CopyVisibility.INTERNAL,
             ),
     )

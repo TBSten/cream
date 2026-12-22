@@ -6,8 +6,8 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CombineTo
 import me.tbsten.cream.CopyVisibility
+import me.tbsten.cream.ksp.feature.topLevelClassNameOrThrow
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
 
 /** [this] を source として `@CombineTo([targets]…)`（任意で `visibility` / `kdoc` / `funName`）を付与する。 */
 internal fun TypeSpec.withCombineTo(
@@ -23,28 +23,28 @@ internal fun TypeSpec.withCombineTo(
                 .apply {
                     targets.forEach {
                         addMember(
-                            "%T::class",
+                            format = "%T::class",
                             it,
                         )
                     }
-                }.apply {
                     if (visibility != null) {
                         addMember(
-                            "${CombineTo::visibility.name} = %T.%L",
+                            format = "%L = %T.%L",
+                            CombineTo::visibility.name,
                             CopyVisibility::class,
                             visibility.name,
                         )
                     }
                     if (kdoc != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CombineTo::kdoc.name,
                             kdoc,
                         )
                     }
                     if (funName != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CombineTo::funName.name,
                             funName,
                         )
@@ -65,7 +65,7 @@ internal fun combineTo(
 ): SnapshotScenario =
     SnapshotScenario(
         source.withCombineTo(
-            classNameOf(target.name!!),
+            target.topLevelClassNameOrThrow(),
             visibility = visibility,
             kdoc = kdoc,
             funName = funName,
@@ -88,10 +88,25 @@ internal fun combinedInto(
     SnapshotScenario(
         sources.map {
             it.withCombineTo(
-                classNameOf(target.name!!),
+                target.topLevelClassNameOrThrow(),
                 visibility = visibility,
                 kdoc = kdoc,
                 funName = funName,
             )
         } + target,
     )
+
+internal val EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
+
+/** `@CombineTo.Map([targetPropertyNames]…)`。 */
+internal fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
+    AnnotationSpec
+        .builder(CombineTo.Map::class)
+        .apply {
+            targetPropertyNames.forEach {
+                addMember(
+                    format = "%S",
+                    it,
+                )
+            }
+        }.build()

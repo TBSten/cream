@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
@@ -67,21 +68,24 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         "customTypeProp" to
-            SnapshotScenario(
-                dataClass(
-                    name = "Target",
-                    Prop(
-                        name = "data",
-                        type = classNameOf("Data"),
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "data",
+                            type = classNameOf("Data"),
+                        ),
                     ),
-                ).withCopyFrom(classNameOf("Source")),
-                dataClass(
-                    name = "Source",
-                    Prop(
-                        name = "data",
-                        type = classNameOf("Data"),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "data",
+                            type = classNameOf("Data"),
+                        ),
                     ),
-                ),
+            ).plusDeclarations(
                 dataClass(
                     name = "Data",
                     Prop("value"),

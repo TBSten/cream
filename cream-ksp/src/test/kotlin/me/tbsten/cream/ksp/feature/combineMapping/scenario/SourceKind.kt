@@ -14,24 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val JVM_INLINE =
-    AnnotationSpec
-        .builder(
-            ClassName(
-                "kotlin.jvm",
-                "JvmInline",
-            ),
-        ).build()
-
-private val sourceB =
-    dataClass(
-        name = "SourceB",
-        Prop(
-            name = "extra",
-            type = INT,
-        ),
-    )
+import me.tbsten.cream.ksp.testing.poet.valueClass
 
 private fun annotationClassSource(
     name: String,
@@ -43,14 +26,14 @@ private fun annotationClassSource(
             FunSpec
                 .constructorBuilder()
                 .addParameter(
-                    prop,
-                    STRING,
+                    name = prop,
+                    type = STRING,
                 ).build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    prop,
-                    STRING,
+                    name = prop,
+                    type = STRING,
                 ).initializer(prop)
                 .build(),
         ).build()
@@ -62,13 +45,8 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                 holder = mappingHolder(),
                 sources =
                     listOf(
-                        clazz(
-                            name = "SourceA",
-                            Prop("value"),
-                            modifiers = listOf(VALUE),
-                            annotations = listOf(JVM_INLINE),
-                        ),
-                        sourceB,
+                        valueClass("SourceA"),
+                        partnerSource,
                     ),
                 target =
                     dataClass(
@@ -89,7 +67,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                             name = "SourceA",
                             Prop("name"),
                         ),
-                        sourceB,
+                        partnerSource,
                     ),
                 target =
                     dataClass(
@@ -110,7 +88,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                             name = "SourceA",
                             prop = "value",
                         ),
-                        sourceB,
+                        partnerSource,
                     ),
                 target =
                     dataClass(

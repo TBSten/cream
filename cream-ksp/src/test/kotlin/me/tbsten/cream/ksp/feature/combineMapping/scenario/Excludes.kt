@@ -1,20 +1,12 @@
 package me.tbsten.cream.ksp.feature.combineMapping.scenario
 
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val excludePartnerSource =
-    dataClass(
-        name = "SourceB",
-        Prop(
-            name = "extra",
-            type = INT,
-        ),
-    )
 
 internal fun excludesScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -31,7 +23,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                                 type = INT,
                             ),
                         ),
-                        excludePartnerSource,
+                        partnerSource,
                     ),
                 target =
                     dataClass(
@@ -58,7 +50,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                             Prop("sourceName"),
                             Prop("shared"),
                         ),
-                        excludePartnerSource,
+                        partnerSource,
                     ),
                 target =
                     dataClass(
@@ -70,7 +62,13 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                             type = INT,
                         ),
                     ),
-                properties = listOf("sourceName" to "targetName"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "sourceName",
+                            target = "targetName",
+                        ),
+                    ),
                 excludes = listOf("targetName"),
             ),
         "excludeUnmatchedName" to
@@ -82,7 +80,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                             name = "SourceA",
                             Prop("shared"),
                         ),
-                        excludePartnerSource,
+                        partnerSource,
                     ),
                 target =
                     dataClass(

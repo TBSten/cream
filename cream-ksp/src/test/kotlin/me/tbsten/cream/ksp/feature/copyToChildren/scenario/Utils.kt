@@ -10,11 +10,14 @@ import com.squareup.kotlinpoet.KModifier.OVERRIDE
 import com.squareup.kotlinpoet.KModifier.SEALED
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.PropertySpec
+import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
+import com.squareup.kotlinpoet.TypeVariableName
 import me.tbsten.cream.CopyToChildren
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
+import me.tbsten.cream.ksp.testing.poet.classNameOf
 
 /** [this] を sealed parent として `@CopyToChildren`（任意で `notCopyToObject` / `visibility` / `kdoc` / `funName`）を付与する。 */
 internal fun TypeSpec.withCopyToChildren(
@@ -30,14 +33,14 @@ internal fun TypeSpec.withCopyToChildren(
                 .apply {
                     if (notCopyToObject != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyToChildren::notCopyToObject.name,
                             notCopyToObject,
                         )
                     }
                     if (visibility != null) {
                         addMember(
-                            "%L = %T.%L",
+                            format = "%L = %T.%L",
                             CopyToChildren::visibility.name,
                             CopyVisibility::class,
                             visibility.name,
@@ -45,14 +48,14 @@ internal fun TypeSpec.withCopyToChildren(
                     }
                     if (kdoc != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyToChildren::kdoc.name,
                             kdoc,
                         )
                     }
                     if (funName != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyToChildren::funName.name,
                             funName,
                         )
@@ -88,73 +91,71 @@ internal fun sealedInterfaceParent(
     name: String,
     abstractProps: List<Prop> = emptyList(),
     children: List<TypeSpec> = emptyList(),
+    typeVariables: List<TypeVariableName> = emptyList(),
 ): TypeSpec =
     TypeSpec
         .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .apply {
-            abstractProps.forEach { p ->
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            p.name,
-                            p.type,
-                        ).apply {
-                            p.visibility?.let { addModifiers(it) }
-                            p.paramAnnotation?.let { addAnnotation(it) }
-                        }.build(),
-                )
-            }
-        }.apply { children.forEach { addType(it) } }
+        .addTypeVariables(typeVariables)
+        .addProperties(
+            abstractProps.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).addModifiers(listOfNotNull(it.visibility))
+                    .addAnnotations(listOfNotNull(it.paramAnnotation))
+                    .build()
+            },
+        ).addTypes(children)
         .build()
 
 /** [parent] の data class child。[overrides] を `override`、[extras] を追加プロパティにする。 */
 internal fun childClass(
     name: String,
-    parent: ClassName,
+    parent: TypeName,
     overrides: List<Prop> = emptyList(),
     extras: List<Prop> = emptyList(),
     modifiers: List<KModifier> = listOf(DATA),
-): TypeSpec {
-    val constructor = FunSpec.constructorBuilder()
-    (overrides + extras).forEach {
-        constructor.addParameter(
-            ParameterSpec
-                .builder(
-                    it.name,
-                    it.type,
-                ).build(),
-        )
-    }
-    return TypeSpec
+    typeVariables: List<TypeVariableName> = emptyList(),
+): TypeSpec =
+    TypeSpec
         .classBuilder(name)
         .addModifiers(modifiers)
+        .addTypeVariables(typeVariables)
         .addSuperinterface(parent)
-        .primaryConstructor(constructor.build())
-        .apply {
-            overrides.forEach {
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            it.name,
-                            it.type,
-                        ).addModifiers(OVERRIDE)
-                        .initializer(it.name)
-                        .build(),
-                )
-            }
-            extras.forEach {
-                addProperty(
-                    PropertySpec
-                        .builder(
-                            it.name,
-                            it.type,
-                        ).initializer(it.name)
-                        .build(),
-                )
-            }
-        }.build()
-}
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameters(
+                    (overrides + extras).map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).build()
+                    },
+                ).build(),
+        ).addProperties(
+            overrides.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).addModifiers(OVERRIDE)
+                    .initializer(it.name)
+                    .build()
+            },
+        ).addProperties(
+            extras.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).initializer(it.name)
+                    .build()
+            },
+        ).build()
 
 /** [parent] を実装する（プロパティを持たない）object child。 */
 internal fun objectChild(
@@ -165,3 +166,59 @@ internal fun objectChild(
         .objectBuilder(name)
         .addSuperinterface(parent)
         .build()
+
+/** [parent] を実装し、[abstractProps] を持ち [leaves] を入れ子にする中間 sealed interface。 */
+internal fun nestedSealed(
+    name: String,
+    parent: ClassName,
+    vararg leaves: TypeSpec,
+    abstractProps: List<Prop> = emptyList(),
+): TypeSpec =
+    TypeSpec
+        .interfaceBuilder(name)
+        .addModifiers(SEALED)
+        .addSuperinterface(parent)
+        .addProperties(
+            abstractProps.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).build()
+            },
+        ).addTypes(leaves.asList())
+        .build()
+
+/** data class の leaf が 1 つだけの sealed parent。 */
+internal fun singleChildParent(): TypeSpec =
+    sealedInterfaceParent(
+        name = "Source",
+        children =
+            listOf(
+                childClass(
+                    name = "Child",
+                    parent = classNameOf("Source"),
+                    extras = listOf(Prop("name")),
+                ),
+            ),
+    )
+
+/** data class の leaf と object の leaf が 1 つずつの sealed parent。 */
+internal fun dataAndObjectParent(): TypeSpec =
+    sealedInterfaceParent(
+        name = "Source",
+        children =
+            listOf(
+                childClass(
+                    name = "DataChild",
+                    parent = classNameOf("Source"),
+                    extras = listOf(Prop("a")),
+                ),
+                objectChild(
+                    name = "ObjectChild",
+                    parent = classNameOf("Source"),
+                ),
+            ),
+    )
+
+internal val EXCLUDE = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()

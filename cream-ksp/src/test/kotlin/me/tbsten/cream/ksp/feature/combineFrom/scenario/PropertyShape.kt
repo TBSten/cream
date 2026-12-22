@@ -12,14 +12,15 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun singlePropScenario(axisProp: Prop): SnapshotScenario =
+private fun singlePropScenario(prop: Prop): SnapshotScenario =
     combineFrom(
         target =
             dataClass(
                 name = "Target",
-                axisProp,
+                prop,
                 Prop(
                     name = "extra",
                     type = INT,
@@ -27,7 +28,7 @@ private fun singlePropScenario(axisProp: Prop): SnapshotScenario =
             ),
         dataClass(
             name = "SourceA",
-            axisProp,
+            prop,
         ),
         dataClass(
             name = "SourceB",
@@ -101,21 +102,19 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         "customTypeProp" to
-            SnapshotScenario(
-                dataClass(
-                    name = "Target",
-                    Prop(
-                        name = "data",
-                        type = classNameOf("Data"),
+            combineFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "data",
+                            type = classNameOf("Data"),
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
                     ),
-                    Prop(
-                        name = "extra",
-                        type = INT,
-                    ),
-                ).withCombineFrom(
-                    classNameOf("SourceA"),
-                    classNameOf("SourceB"),
-                ),
                 dataClass(
                     name = "SourceA",
                     Prop(
@@ -130,6 +129,7 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                         type = INT,
                     ),
                 ),
+            ).plusDeclarations(
                 dataClass(
                     name = "Data",
                     Prop("value"),

@@ -1,5 +1,6 @@
 package me.tbsten.cream.ksp.feature.combineMapping.scenario
 
+import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
@@ -91,6 +92,12 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                         ),
                         Prop("name"),
                     ),
-                properties = listOf("rawId" to "id"),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "rawId",
+                            target = "id",
+                        ),
+                    ),
             ).plusDeclarations(valueClass("DomainId")),
     )

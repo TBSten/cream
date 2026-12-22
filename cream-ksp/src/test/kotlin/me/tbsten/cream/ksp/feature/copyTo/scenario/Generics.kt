@@ -13,7 +13,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     val boundedT =
         TypeVariableName(
-            "T",
+            name = "T",
             COMPARABLE.parameterizedBy(TypeVariableName("T")),
         )
     return Generator.snapshotScenarios(

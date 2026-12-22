@@ -10,18 +10,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun nestedBranch(
-    name: String,
-    parent: ClassName,
-    vararg leaves: TypeSpec,
-): TypeSpec =
-    TypeSpec
-        .interfaceBuilder(name)
-        .addModifiers(SEALED)
-        .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
-        .build()
-
 private fun enumLeaf(): TypeSpec =
     TypeSpec
         .enumBuilder("Child")
@@ -92,7 +80,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                     abstractProps = listOf(Prop("id")),
                     children =
                         listOf(
-                            nestedBranch(
+                            nestedSealed(
                                 name = "Branch",
                                 parent = classNameOf("Source"),
                                 childClass(
@@ -128,7 +116,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                     name = "Source",
                     children =
                         listOf(
-                            nestedBranch(
+                            nestedSealed(
                                 name = "Branch",
                                 parent = classNameOf("Source"),
                                 childClass(
@@ -174,7 +162,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                                 name = "ObjectChild",
                                 parent = classNameOf("Source"),
                             ),
-                            nestedBranch(
+                            nestedSealed(
                                 name = "Branch",
                                 parent = classNameOf("Source"),
                                 childClass(

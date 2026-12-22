@@ -14,31 +14,31 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val copyTargetSimpleName =
     MemberName(
-        "me.tbsten.cream",
-        "CopyTargetSimpleName",
+        packageName = "me.tbsten.cream",
+        simpleName = "CopyTargetSimpleName",
     )
 private val defaultCopyFunctionName =
     MemberName(
-        "me.tbsten.cream",
-        "DefaultCopyFunctionName",
+        packageName = "me.tbsten.cream",
+        simpleName = "DefaultCopyFunctionName",
     )
 
 private fun literal(name: String): CodeBlock =
     CodeBlock.of(
-        "%S",
+        format = "%S",
         name,
     )
 
 private fun prefixedToken(prefix: String): CodeBlock =
     CodeBlock.of(
-        "%S + %M",
+        format = "%S + %M",
         prefix,
         copyTargetSimpleName,
     )
 
 private fun suffixedDefault(suffix: String): CodeBlock =
     CodeBlock.of(
-        "%M + %S",
+        format = "%M + %S",
         defaultCopyFunctionName,
         suffix,
     )
@@ -85,19 +85,6 @@ private fun singleLeafParent(): TypeSpec =
             ),
     )
 
-/** sealed branch (itself sealed) under [parent], holding [leaves]. */
-private fun nestedSealedBranch(
-    name: String,
-    parent: ClassName,
-    vararg leaves: TypeSpec,
-): TypeSpec =
-    TypeSpec
-        .interfaceBuilder(name)
-        .addModifiers(SEALED)
-        .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
-        .build()
-
 /**
  * sealed parent whose only direct child is itself sealed and has a single concrete leaf
  * (Source -> Source.Branch -> Source.Branch.Only). Only one function is generated, so a plain
@@ -110,7 +97,7 @@ private fun singleTransitiveLeafParent(): TypeSpec =
         abstractProps = listOf(Prop("id")),
         children =
             listOf(
-                nestedSealedBranch(
+                nestedSealed(
                     name = "Branch",
                     parent = classNameOf("Source"),
                     childClass(
@@ -122,24 +109,6 @@ private fun singleTransitiveLeafParent(): TypeSpec =
                             ),
                         overrides = listOf(Prop("id")),
                     ),
-                ),
-            ),
-    )
-
-/** sealed parent with one data leaf and one object leaf; notCopyToObject suppresses the object leaf. */
-private fun dataPlusObjectParent(): TypeSpec =
-    sealedInterfaceParent(
-        name = "Source",
-        children =
-            listOf(
-                childClass(
-                    name = "DataChild",
-                    parent = classNameOf("Source"),
-                    extras = listOf(Prop("a")),
-                ),
-                objectChild(
-                    name = "ObjectChild",
-                    parent = classNameOf("Source"),
                 ),
             ),
     )
@@ -181,7 +150,7 @@ internal fun funNameScenarios(): Generator<SnapshotScenario> =
         // literal funName is fine even though two leaves exist.
         "notCopyToObjectSingleLeafLiteralFunName" to
             copyToChildren(
-                sealedParent = dataPlusObjectParent(),
+                sealedParent = dataAndObjectParent(),
                 funName = literal("toState"),
                 notCopyToObject = true,
             ),

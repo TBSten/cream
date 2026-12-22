@@ -16,7 +16,41 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val EXCLUDE = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
+/** 同じプロパティに `@CopyFrom.Map` と `@CopyFrom.Exclude` の両方が付いた `Target`。 */
+private fun mapAndExcludeOwner(): TypeSpec =
+    TypeSpec
+        .classBuilder("Target")
+        .addModifiers(DATA)
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = "targetName",
+                            type = STRING,
+                        ).addAnnotation(mapAnno("sourceName"))
+                        .addAnnotation(EXCLUDE)
+                        .build(),
+                ).addParameter(
+                    name = "shared",
+                    type = STRING,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "targetName",
+                    type = STRING,
+                ).initializer("targetName")
+                .build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "shared",
+                    type = STRING,
+                ).initializer("shared")
+                .build(),
+        ).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -61,51 +95,13 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                     ),
             ),
         "mapAndExclude" to
-            SnapshotScenario(
-                TypeSpec
-                    .classBuilder("Target")
-                    .addModifiers(DATA)
-                    .primaryConstructor(
-                        FunSpec
-                            .constructorBuilder()
-                            .addParameter(
-                                ParameterSpec
-                                    .builder(
-                                        "targetName",
-                                        STRING,
-                                    ).addAnnotation(
-                                        AnnotationSpec
-                                            .builder(CopyFrom.Map::class)
-                                            .addMember(
-                                                "%S",
-                                                "sourceName",
-                                            ).build(),
-                                    ).addAnnotation(EXCLUDE)
-                                    .build(),
-                            ).addParameter(
-                                "shared",
-                                STRING,
-                            ).build(),
-                    ).addProperty(
-                        PropertySpec
-                            .builder(
-                                "targetName",
-                                STRING,
-                            ).initializer("targetName")
-                            .build(),
-                    ).addProperty(
-                        PropertySpec
-                            .builder(
-                                "shared",
-                                STRING,
-                            ).initializer("shared")
-                            .build(),
-                    ).build()
-                    .withCopyFrom(classNameOf("Source")),
-                dataClass(
-                    name = "Source",
-                    Prop("sourceName"),
-                    Prop("shared"),
-                ),
+            copyFrom(
+                target = mapAndExcludeOwner(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("sourceName"),
+                        Prop("shared"),
+                    ),
             ),
     )

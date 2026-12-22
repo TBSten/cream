@@ -11,15 +11,7 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val JVM_INLINE =
-    AnnotationSpec
-        .builder(
-            ClassName(
-                "kotlin.jvm",
-                "JvmInline",
-            ),
-        ).build()
+import me.tbsten.cream.ksp.testing.poet.valueClass
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -27,12 +19,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
             copyMapping(
                 holder = mappingHolder(),
                 source =
-                    clazz(
-                        name = "Source",
-                        Prop("value"),
-                        modifiers = listOf(VALUE),
-                        annotations = listOf(JVM_INLINE),
-                    ),
+                    valueClass("Source"),
                 target =
                     dataClass(
                         name = "Target",

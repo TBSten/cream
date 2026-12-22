@@ -23,14 +23,14 @@ private fun noEffectParent(): TypeSpec =
         .addProperty(
             PropertySpec
                 .builder(
-                    "tag",
-                    STRING,
+                    name = "tag",
+                    type = STRING,
                 ).addAnnotation(EXCLUDE)
                 .getter(
                     FunSpec
                         .getterBuilder()
                         .addStatement(
-                            "return %S",
+                            format = "return %S",
                             "tag",
                         ).build(),
                 ).build(),

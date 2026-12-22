@@ -11,19 +11,19 @@ import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val copyTargetSimpleName =
     MemberName(
-        "me.tbsten.cream",
-        "CopyTargetSimpleName",
+        packageName = "me.tbsten.cream",
+        simpleName = "CopyTargetSimpleName",
     )
 
 private fun literal(name: String): CodeBlock =
     CodeBlock.of(
-        "%S",
+        format = "%S",
         name,
     )
 
 private fun prefixedToken(prefix: String): CodeBlock =
     CodeBlock.of(
-        "%S + %M",
+        format = "%S + %M",
         prefix,
         copyTargetSimpleName,
     )
@@ -34,14 +34,9 @@ private val sources =
             name = "SourceA",
             Prop("name"),
         ),
-        dataClass(
-            name = "SourceB",
-            Prop(
-                name = "extra",
-                type = INT,
-            ),
-        ),
+        partnerSource,
     )
+
 private val target =
     dataClass(
         name = "Target",

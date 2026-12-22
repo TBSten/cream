@@ -13,15 +13,6 @@ import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val partnerSource =
-    dataClass(
-        name = "SourceB",
-        Prop(
-            name = "extra",
-            type = INT,
-        ),
-    )
-
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "internalTargetClass" to

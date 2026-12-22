@@ -22,14 +22,6 @@ private val sourceA =
         name = "SourceA",
         Prop("name"),
     )
-private val sourceB =
-    dataClass(
-        name = "SourceB",
-        Prop(
-            name = "extra",
-            type = INT,
-        ),
-    )
 
 private fun toTarget(target: TypeSpec): SnapshotScenario =
     combineMapping(
@@ -37,7 +29,7 @@ private fun toTarget(target: TypeSpec): SnapshotScenario =
         sources =
             listOf(
                 sourceA,
-                sourceB,
+                partnerSource,
             ),
         target = target,
     )
@@ -74,8 +66,8 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                     .addProperty(
                         PropertySpec
                             .builder(
-                                "name",
-                                STRING,
+                                name = "name",
+                                type = STRING,
                             ).build(),
                     ).build(),
             ),
@@ -103,7 +95,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                             ),
                     ),
                     sourceA,
-                    sourceB,
+                    partnerSource,
                     classWithNested(
                         name = "Outer",
                         clazz(

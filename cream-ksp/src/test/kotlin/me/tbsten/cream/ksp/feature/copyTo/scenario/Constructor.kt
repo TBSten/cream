@@ -28,22 +28,22 @@ private fun varargTarget(
             FunSpec
                 .constructorBuilder()
                 .addParameter(
-                    "name",
-                    STRING,
+                    name = "name",
+                    type = STRING,
                 ).addParameter(
                     ParameterSpec
                         .builder(
-                            varargName,
-                            elementType,
+                            name = varargName,
+                            type = elementType,
                             VARARG,
                         ).build(),
-                ).apply { extra?.let { addParameter(it) } }
+                ).addParameters(listOfNotNull(extra))
                 .build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    "name",
-                    STRING,
+                    name = "name",
+                    type = STRING,
                 ).initializer("name")
                 .build(),
         ).build()
@@ -70,8 +70,8 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                                 FunSpec
                                     .constructorBuilder()
                                     .addParameter(
-                                        "name",
-                                        STRING,
+                                        name = "name",
+                                        type = STRING,
                                     ).callThisConstructor(
                                         "name",
                                         "0",
@@ -104,7 +104,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                             name = "values",
                             type =
                                 ClassName(
-                                    "kotlin",
+                                    packageName = "kotlin",
                                     "IntArray",
                                 ),
                         ),
@@ -138,7 +138,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                             name = "values",
                             type =
                                 ClassName(
-                                    "kotlin",
+                                    packageName = "kotlin",
                                     "IntArray",
                                 ).copy(nullable = true),
                         ),
@@ -155,7 +155,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                             name = "values",
                             type =
                                 ClassName(
-                                    "kotlin",
+                                    packageName = "kotlin",
                                     "IntArray",
                                 ),
                         ),
@@ -171,8 +171,8 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                         extra =
                             ParameterSpec
                                 .builder(
-                                    "extra",
-                                    INT,
+                                    name = "extra",
+                                    type = INT,
                                 ).build(),
                     ),
             ),

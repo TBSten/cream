@@ -64,8 +64,8 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         .addProperty(
                             PropertySpec
                                 .builder(
-                                    "name",
-                                    STRING,
+                                    name = "name",
+                                    type = STRING,
                                 ).build(),
                         ).build(),
             ),

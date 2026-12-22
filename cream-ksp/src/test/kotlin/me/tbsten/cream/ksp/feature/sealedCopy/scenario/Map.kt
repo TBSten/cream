@@ -19,47 +19,33 @@ private fun mappedChild(
     parent: ClassName,
     self: ClassName,
     prop: Prop,
-): TypeSpec {
-    val cloneWith =
-        FunSpec
-            .builder("cloneWith")
-            .addAnnotation(AnnotationSpec.builder(SealedCopy.Via::class).build())
-            .addParameter(
-                ParameterSpec
-                    .builder(
-                        prop.name,
-                        prop.type,
-                    ).defaultValue(
-                        "this.%N",
-                        prop.name,
-                    ).build(),
-            ).returns(self)
-            .addStatement(
-                "return %T(%N)",
-                self,
-                prop.name,
-            ).build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides = listOf(prop),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
             FunSpec
-                .constructorBuilder()
+                .builder("cloneWith")
+                .addAnnotation(SealedCopy.Via::class)
                 .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = prop.name,
+                            type = prop.type,
+                        ).defaultValue(
+                            format = "this.%N",
+                            prop.name,
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N)",
+                    self,
                     prop.name,
-                    prop.type,
                 ).build(),
-        ).addProperty(
-            PropertySpec
-                .builder(
-                    prop.name,
-                    prop.type,
-                ).addModifiers(OVERRIDE)
-                .initializer(prop.name)
-                .build(),
-        ).addFunction(cloneWith)
-        .build()
-}
+        ).build()
 
 /**
  * A non-`data class` child whose `@SealedCopy.Via` delegate takes [renamedProp] under a different parameter name
@@ -73,72 +59,47 @@ private fun mappedRenamedChild(
     matchedProp: Prop,
     renamedProp: Prop,
     renamedParamName: String,
-): TypeSpec {
-    val renamedParam =
-        ParameterSpec
-            .builder(
-                renamedParamName,
-                renamedProp.type,
-            ).addAnnotation(
-                AnnotationSpec
-                    .builder(SealedCopy.Map::class)
-                    .addMember(
-                        "%S",
-                        renamedProp.name,
-                    ).build(),
-            ).build()
-    val cloneWith =
-        FunSpec
-            .builder("cloneWith")
-            .addAnnotation(AnnotationSpec.builder(SealedCopy.Via::class).build())
-            .addParameter(
-                ParameterSpec
-                    .builder(
-                        matchedProp.name,
-                        matchedProp.type,
-                    ).build(),
-            ).addParameter(renamedParam)
-            .returns(self)
-            .addStatement(
-                "return %T(%N = %N, %N = %N)",
-                self,
-                matchedProp.name,
-                matchedProp.name,
-                renamedProp.name,
-                renamedParamName,
-            ).build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides =
+            listOf(
+                matchedProp,
+                renamedProp,
+            ),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
             FunSpec
-                .constructorBuilder()
+                .builder("cloneWith")
+                .addAnnotation(SealedCopy.Via::class)
                 .addParameter(
-                    matchedProp.name,
-                    matchedProp.type,
+                    name = matchedProp.name,
+                    type = matchedProp.type,
                 ).addParameter(
-                    renamedProp.name,
-                    renamedProp.type,
-                ).build(),
-        ).addProperty(
-            PropertySpec
-                .builder(
+                    ParameterSpec
+                        .builder(
+                            name = renamedParamName,
+                            type = renamedProp.type,
+                        ).addAnnotation(
+                            AnnotationSpec
+                                .builder(SealedCopy.Map::class)
+                                .addMember(
+                                    format = "%S",
+                                    renamedProp.name,
+                                ).build(),
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N = %N, %N = %N)",
+                    self,
                     matchedProp.name,
-                    matchedProp.type,
-                ).addModifiers(OVERRIDE)
-                .initializer(matchedProp.name)
-                .build(),
-        ).addProperty(
-            PropertySpec
-                .builder(
+                    matchedProp.name,
                     renamedProp.name,
-                    renamedProp.type,
-                ).addModifiers(OVERRIDE)
-                .initializer(renamedProp.name)
-                .build(),
-        ).addFunction(cloneWith)
-        .build()
-}
+                    renamedParamName,
+                ).build(),
+        ).build()
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
@@ -150,12 +111,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                     children =
                         listOf(
                             mappedChild(
-                                classNameOf("Source"),
-                                classNameOf(
-                                    "Source",
-                                    "Custom",
-                                ),
-                                Prop("name"),
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Custom",
+                                    ),
+                                prop = Prop("name"),
                             ),
                         ),
                 ),
@@ -173,12 +135,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                                 overrides = listOf(Prop("name")),
                             ),
                             mappedChild(
-                                classNameOf("Source"),
-                                classNameOf(
-                                    "Source",
-                                    "Custom",
-                                ),
-                                Prop("name"),
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Custom",
+                                    ),
+                                prop = Prop("name"),
                             ),
                         ),
                 ),

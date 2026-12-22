@@ -11,18 +11,6 @@ import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
-private fun combineFromMapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec
-        .builder(CombineFrom.Map::class)
-        .apply {
-            sourcePropertyNames.forEach {
-                addMember(
-                    "%S",
-                    it,
-                )
-            }
-        }.build()
-
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) through `@CombineFrom` (target-annotated
  * N→1 combine): the same combine emission path as `@CombineTo`, so this family only pins the
@@ -64,7 +52,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                         Prop(
                             name = "id",
                             type = classNameOf("DomainId"),
-                            paramAnnotation = combineFromMapAnno("rawId"),
+                            paramAnnotation = mapAnno("rawId"),
                         ),
                         Prop("name"),
                     ),

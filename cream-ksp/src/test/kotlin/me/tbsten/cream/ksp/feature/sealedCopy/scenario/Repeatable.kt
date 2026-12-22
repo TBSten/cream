@@ -13,25 +13,6 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun overridingObject(
-    name: String,
-    parent: ClassName,
-): TypeSpec =
-    TypeSpec
-        .objectBuilder(name)
-        .addSuperinterface(parent)
-        .addProperty(
-            PropertySpec
-                .builder(
-                    "name",
-                    STRING,
-                ).addModifiers(OVERRIDE)
-                .initializer(
-                    "%S",
-                    "empty",
-                ).build(),
-        ).build()
-
 internal fun repeatableScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         "stackedVariants" to
@@ -55,14 +36,14 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> =
                     nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "withUpdated",
                         ),
                 ).withSealedCopy(
                     nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "withUpdatedOrNull",
                         ),
                 ),
@@ -83,13 +64,13 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> =
                 ).withSealedCopy(
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "snapshot",
                         ),
                 ).withSealedCopy(
                     funName =
                         CodeBlock.of(
-                            "%S",
+                            format = "%S",
                             "snapshot",
                         ),
                 ),

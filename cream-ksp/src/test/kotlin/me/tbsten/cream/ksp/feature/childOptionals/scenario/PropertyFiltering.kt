@@ -102,10 +102,10 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                                     listOf(
                                         PropertySpec
                                             .builder(
-                                                "note",
-                                                STRING,
+                                                name = "note",
+                                                type = STRING,
                                             ).initializer(
-                                                "%S",
+                                                format = "%S",
                                                 "memo",
                                             ).build(),
                                     ),
@@ -120,43 +120,27 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
         // `Tagged<M>`'s `meta: M` references a type parameter the parent does not pin: the sweep
         // skips it WITH a warning (pinned in the Console facet) while `label` still generates —
         // an explicit @ParentOptional on such a property errors instead (see
-        // ParentOptionalInvalidUsageTest.typeParameterNotPinnedByParent).
+        // the golden ParentOptionalInvalidUsageTest/typeParameterNotPinnedByParent.output.md).
         "unpinnedGenericPropertySkippedWithWarning" to
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
                     children =
                         listOf(
-                            TypeSpec
-                                .classBuilder("Tagged")
-                                .addModifiers(DATA)
+                            childClass(
+                                name = "Tagged",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "meta",
+                                            type = TypeVariableName("M"),
+                                        ),
+                                        Prop("label"),
+                                    ),
+                            ).toBuilder()
                                 .addTypeVariable(TypeVariableName("M"))
-                                .addSuperinterface(classNameOf("Source"))
-                                .primaryConstructor(
-                                    FunSpec
-                                        .constructorBuilder()
-                                        .addParameter(
-                                            "meta",
-                                            TypeVariableName("M"),
-                                        ).addParameter(
-                                            "label",
-                                            STRING,
-                                        ).build(),
-                                ).addProperty(
-                                    PropertySpec
-                                        .builder(
-                                            "meta",
-                                            TypeVariableName("M"),
-                                        ).initializer("meta")
-                                        .build(),
-                                ).addProperty(
-                                    PropertySpec
-                                        .builder(
-                                            "label",
-                                            STRING,
-                                        ).initializer("label")
-                                        .build(),
-                                ).build(),
+                                .build(),
                             objectChild(
                                 name = "Loading",
                                 parent = classNameOf("Source"),
@@ -180,8 +164,8 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                                     listOf(
                                         PropertySpec
                                             .builder(
-                                                "suffix",
-                                                STRING,
+                                                name = "suffix",
+                                                type = STRING,
                                             ).receiver(STRING)
                                             .getter(FunSpec.getterBuilder().addStatement("return takeLast(1)").build())
                                             .build(),

@@ -21,21 +21,21 @@ private fun varargTarget(): TypeSpec =
             FunSpec
                 .constructorBuilder()
                 .addParameter(
-                    "name",
-                    STRING,
+                    name = "name",
+                    type = STRING,
                 ).addParameter(
                     ParameterSpec
                         .builder(
-                            "values",
-                            INT,
+                            name = "values",
+                            type = INT,
                             VARARG,
                         ).build(),
                 ).build(),
         ).addProperty(
             PropertySpec
                 .builder(
-                    "name",
-                    STRING,
+                    name = "name",
+                    type = STRING,
                 ).initializer("name")
                 .build(),
         ).build()
@@ -63,8 +63,8 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                                 FunSpec
                                     .constructorBuilder()
                                     .addParameter(
-                                        "name",
-                                        STRING,
+                                        name = "name",
+                                        type = STRING,
                                     ).callThisConstructor(
                                         "name",
                                         "0",
@@ -99,7 +99,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                             name = "values",
                             type =
                                 ClassName(
-                                    "kotlin",
+                                    packageName = "kotlin",
                                     "IntArray",
                                 ),
                         ),

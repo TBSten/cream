@@ -14,7 +14,7 @@ private fun deprecated(message: String): AnnotationSpec =
     AnnotationSpec
         .builder(Deprecated::class)
         .addMember(
-            "%S",
+            format = "%S",
             message,
         ).build()
 

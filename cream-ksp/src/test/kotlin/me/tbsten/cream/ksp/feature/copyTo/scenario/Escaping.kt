@@ -22,7 +22,7 @@ private fun escapingScenario(propertyName: String): SnapshotScenario =
 
 internal fun escapingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "keywordProperty" to escapingScenario("in"),
-        "spaceInName" to escapingScenario("my value"),
-        "nonAsciiProperty" to escapingScenario("税込金額"),
+        "keywordProperty" to escapingScenario(propertyName = "in"),
+        "spaceInName" to escapingScenario(propertyName = "my value"),
+        "nonAsciiProperty" to escapingScenario(propertyName = "税込金額"),
     )

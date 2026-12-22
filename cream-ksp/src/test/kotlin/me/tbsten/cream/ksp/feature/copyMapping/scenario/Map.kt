@@ -1,6 +1,7 @@
 package me.tbsten.cream.ksp.feature.copyMapping.scenario
 
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CopyMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
@@ -24,7 +25,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("targetName"),
                         Prop("shared"),
                     ),
-                properties = listOf("sourceName" to "targetName"),
+                properties =
+                    listOf(
+                        CopyMapping.Map(
+                            source = "sourceName",
+                            target = "targetName",
+                        ),
+                    ),
             ),
         "multipleMappings" to
             copyMapping(
@@ -49,8 +56,14 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                     ),
                 properties =
                     listOf(
-                        "firstSource" to "firstTarget",
-                        "secondSource" to "secondTarget",
+                        CopyMapping.Map(
+                            source = "firstSource",
+                            target = "firstTarget",
+                        ),
+                        CopyMapping.Map(
+                            source = "secondSource",
+                            target = "secondTarget",
+                        ),
                     ),
             ),
         "mapToNonexistentProperty" to
@@ -68,7 +81,13 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("targetName"),
                         Prop("shared"),
                     ),
-                properties = listOf("missing" to "targetName"),
+                properties =
+                    listOf(
+                        CopyMapping.Map(
+                            source = "missing",
+                            target = "targetName",
+                        ),
+                    ),
             ),
         "mapOverridesNameMatch" to
             copyMapping(
@@ -84,6 +103,12 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         name = "Target",
                         Prop("alpha"),
                     ),
-                properties = listOf("beta" to "alpha"),
+                properties =
+                    listOf(
+                        CopyMapping.Map(
+                            source = "beta",
+                            target = "alpha",
+                        ),
+                    ),
             ),
     )

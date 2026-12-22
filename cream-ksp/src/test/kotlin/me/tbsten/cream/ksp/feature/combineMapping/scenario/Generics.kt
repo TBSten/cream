@@ -9,7 +9,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val partnerSource =
+private val taggedPartnerSource =
     dataClass(
         name = "SourceB",
         Prop("tag"),
@@ -19,7 +19,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     val boundedT =
         TypeVariableName(
-            "T",
+            name = "T",
             COMPARABLE.parameterizedBy(TypeVariableName("T")),
         )
     return Generator.snapshotScenarios(
@@ -32,7 +32,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                             name = "SourceA",
                             Prop("name"),
                         ),
-                        partnerSource,
+                        taggedPartnerSource,
                     ),
                 target =
                     dataClass(
@@ -59,7 +59,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                             ),
                             typeVariables = listOf(t),
                         ),
-                        partnerSource,
+                        taggedPartnerSource,
                     ),
                 target =
                     dataClass(
@@ -80,7 +80,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                             ),
                             typeVariables = listOf(t),
                         ),
-                        partnerSource,
+                        taggedPartnerSource,
                     ),
                 target =
                     dataClass(
@@ -106,7 +106,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                             ),
                             typeVariables = listOf(boundedT),
                         ),
-                        partnerSource,
+                        taggedPartnerSource,
                     ),
                 target =
                     dataClass(

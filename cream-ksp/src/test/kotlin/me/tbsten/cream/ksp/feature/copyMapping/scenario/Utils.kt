@@ -4,10 +4,11 @@ import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.TypeSpec
+import com.squareup.kotlinpoet.joinToCode
 import me.tbsten.cream.CopyMapping
 import me.tbsten.cream.CopyVisibility
+import me.tbsten.cream.ksp.feature.topLevelClassNameOrThrow
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
 
 /** `@CopyMapping` を載せる holder。生成関数の可視性は visibility 引数（無ければ target）に従う。 */
 internal fun mappingHolder(): TypeSpec = TypeSpec.objectBuilder("Mapping").build()
@@ -17,7 +18,7 @@ internal fun TypeSpec.withCopyMapping(
     source: ClassName,
     target: ClassName,
     canReverse: Boolean = false,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: List<CopyMapping.Map> = emptyList(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -28,50 +29,51 @@ internal fun TypeSpec.withCopyMapping(
             AnnotationSpec
                 .builder(CopyMapping::class)
                 .addMember(
-                    "%T::class",
+                    format = "%T::class",
                     source,
                 ).addMember(
-                    "%T::class",
+                    format = "%T::class",
                     target,
                 ).apply {
                     if (canReverse) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyMapping::canReverse.name,
                             true,
                         )
                     }
                     if (properties.isNotEmpty()) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyMapping::properties.name,
                             propertiesBlock(properties),
                         )
                     }
                     if (excludes.isNotEmpty()) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyMapping::excludes.name,
                             excludesBlock(excludes),
                         )
                     }
                     if (visibility != null) {
                         addMember(
-                            "${CopyMapping::visibility.name} = %T.%L",
+                            format = "%L = %T.%L",
+                            CopyMapping::visibility.name,
                             CopyVisibility::class,
                             visibility.name,
                         )
                     }
                     if (kdoc != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyMapping::kdoc.name,
                             kdoc,
                         )
                     }
                     if (funName != null) {
                         addMember(
-                            "%L = %L",
+                            format = "%L = %L",
                             CopyMapping::funName.name,
                             funName,
                         )
@@ -88,7 +90,7 @@ internal fun copyMapping(
     source: TypeSpec,
     target: TypeSpec,
     canReverse: Boolean = false,
-    properties: List<Pair<String, String>> = emptyList(),
+    properties: List<CopyMapping.Map> = emptyList(),
     excludes: List<String> = emptyList(),
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
@@ -96,8 +98,8 @@ internal fun copyMapping(
 ): SnapshotScenario =
     SnapshotScenario(
         holder.withCopyMapping(
-            source = classNameOf(source.name!!),
-            target = classNameOf(target.name!!),
+            source = source.topLevelClassNameOrThrow(),
+            target = target.topLevelClassNameOrThrow(),
             canReverse = canReverse,
             properties = properties,
             excludes = excludes,
@@ -109,34 +111,31 @@ internal fun copyMapping(
         target,
     )
 
-private fun propertiesBlock(properties: List<Pair<String, String>>): CodeBlock =
-    CodeBlock
-        .builder()
-        .add("[")
-        .apply {
-            properties.forEachIndexed { index, (source, target) ->
-                if (index > 0) add(", ")
-                add(
-                    "%T(source = %S, target = %S)",
-                    CopyMapping.Map::class,
-                    source,
-                    target,
-                )
-            }
-        }.add("]")
-        .build()
+private fun propertiesBlock(properties: List<CopyMapping.Map>): CodeBlock =
+    arrayBlock(
+        properties.map {
+            CodeBlock.of(
+                format = "%T(source = %S, target = %S)",
+                CopyMapping.Map::class,
+                it.source,
+                it.target,
+            )
+        },
+    )
 
 private fun excludesBlock(excludes: List<String>): CodeBlock =
-    CodeBlock
-        .builder()
-        .add("[")
-        .apply {
-            excludes.forEachIndexed { index, name ->
-                if (index > 0) add(", ")
-                add(
-                    "%S",
-                    name,
-                )
-            }
-        }.add("]")
-        .build()
+    arrayBlock(
+        excludes.map {
+            CodeBlock.of(
+                format = "%S",
+                it,
+            )
+        },
+    )
+
+/** アノテーションの配列引数 `[a, b]`。 */
+private fun arrayBlock(elements: List<CodeBlock>): CodeBlock =
+    elements.joinToCode(
+        prefix = "[",
+        suffix = "]",
+    )
