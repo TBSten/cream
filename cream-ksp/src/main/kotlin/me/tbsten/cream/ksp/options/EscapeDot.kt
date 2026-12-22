@@ -11,15 +11,14 @@ internal enum class EscapeDot(
             .replaceFirstChar { it.lowercase() }
     }),
     `replace-to-underscore`({
-        (
-            "_" +
-                it.replace(
-                    ".",
-                    "_",
-                )
-        ).replace(
-            Regex("_+"),
-            "_",
+        val underscored =
+            it.replace(
+                oldValue = ".",
+                newValue = "_",
+            )
+        "_$underscored".replace(
+            regex = Regex("_+"),
+            replacement = "_",
         )
     }),
     ;

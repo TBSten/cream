@@ -7,8 +7,7 @@ import kotlin.reflect.KProperty
 
 /**
  * Read the value of the annotation argument called [name], cast to [T]. Returns `null` when the
- * argument is absent or its value is not a [T]. Replaces the repeated
- * `arguments.firstOrNull { it.name?.asString() == name }?.value as? T` boilerplate.
+ * argument is absent or its value is not a [T].
  *
  * Prefer the property-reference overloads over a string literal where a concrete annotation property
  * exists, so a rename of the property is caught by the compiler.

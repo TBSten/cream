@@ -9,12 +9,13 @@ internal enum class CopyFunNamingStrategy(
 ) {
     `under-package`({ _, target ->
         target.fullName.replace(
-            target.packageName + ".",
-            "",
+            oldValue = target.packageName + ".",
+            newValue = "",
         )
     }),
     `diff`(
         { source, target ->
+            // target の名前から、source と共通する先頭部分を除いた残りを使う
             val sourceName = source.fullName
             val targetName = target.fullName
             var i = 0
@@ -24,12 +25,10 @@ internal enum class CopyFunNamingStrategy(
                     targetName.length,
                 )
 
-            // 共通部分をスキップ
             while (i < minLength && sourceName[i] == targetName[i]) {
                 i++
             }
 
-            // second だけにある差分
             targetName.substring(i)
         },
     ),
@@ -41,21 +40,13 @@ internal enum class CopyFunNamingStrategy(
     ),
     `inner-name`(
         { _, target ->
-            target.underPackageName
-                .split(".")
-                .let {
-                    if (it.size <= 1) {
-                        it
-                    } else {
-                        it.subList(
-                            minOf(
-                                it.size,
-                                1,
-                            ),
-                            it.size,
-                        )
-                    }
-                }.joinToString(".")
+            val nestedNames = target.underPackageName.split(".")
+            if (nestedNames.size <= 1) {
+                // A top-level class has no inner name, so its own name is used.
+                target.underPackageName
+            } else {
+                nestedNames.drop(1).joinToString(".")
+            }
         },
     ),
     ;
