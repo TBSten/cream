@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class PropertyMappingTest :
     FreeSpec({
-        "combineMappingWithPropertyNames" {
+        "CombineMapping.Map で対応付けた、名前の異なるプロパティに値が引き継がれる" {
             val libA =
                 LibAModel(
                     nameA = "SourceNameA",
@@ -35,7 +35,7 @@ class PropertyMappingTest :
             result shouldBe expected
         }
 
-        "combineMappingWithPropertyNamesAndOverride" {
+        "CombineMapping.Map で対応付けた引数でも、渡した値が優先される" {
             val libA =
                 LibAModel(
                     nameA = "SourceNameA",

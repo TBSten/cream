@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class VisibilityTest :
     FreeSpec({
-        "visibilityProperties" {
+        "public と internal のプロパティの値が、どちらも別の子へ引き継がれる" {
             val source =
                 VisibilityChild1(
                     publicProp = "public",

@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class OverlapTest :
     FreeSpec({
-        "combineMappingWithOverlap" {
+        "同名プロパティが複数のコピー元にあるとき、最後のコピー元の値が使われる" {
             val libD =
                 LibDModel(
                     sharedName = "FromD",
@@ -32,7 +32,7 @@ class OverlapTest :
             result shouldBe expected
         }
 
-        "combineMappingWithOverlapAndOverride" {
+        "同名プロパティが複数のコピー元にあっても、引数で渡した値が優先される" {
             val libD =
                 LibDModel(
                     sharedName = "FromD",

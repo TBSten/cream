@@ -6,13 +6,11 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class TypeAliasTest :
     FreeSpec({
-        "testCombineToWithTypeAliasSource" {
-            // Create instances using actual class constructors and assign them to variables with typealias types.
+        "typealias を指定しても、実際のクラス名の combine 関数が生成され、そのクラスのインスタンスが返る" {
             // Note: Typealiases are just alternative names for the same types.
             val sourceA: SourceAWithAlias = SourceA(propA = "value-a")
             val sourceB: SourceBWithAlias = SourceB(propB = 42)
 
-            // Call the generated combine function
             // Note: Function name and parameter names are based on the actual type (CombinedTarget, SourceB), not the alias
             val combined: CombinedTargetAlias =
                 sourceA.copyToCombinedTarget(
@@ -20,16 +18,14 @@ class TypeAliasTest :
                     extra = "extra-value",
                 )
 
-            // Verify all properties are copied correctly
             combined.propA shouldBe "value-a"
             combined.propB shouldBe 42
             combined.extra shouldBe "extra-value"
 
-            // Verify the result is actually a CombinedTarget instance
             combined.shouldBeInstanceOf<CombinedTarget>()
         }
 
-        "testCombineToPreservesAllProperties" {
+        "typealias 型の変数から combine しても、プロパティの値がそれぞれのコピー元と等しい" {
             val sourceA: SourceAWithAlias = SourceA(propA = "test-prop-a")
             val sourceB: SourceBWithAlias = SourceB(propB = 100)
 
@@ -39,7 +35,6 @@ class TypeAliasTest :
                     extra = "test-extra",
                 )
 
-            // Verify that all source properties are preserved
             combined.propA shouldBe sourceA.propA
             combined.propB shouldBe sourceB.propB
         }

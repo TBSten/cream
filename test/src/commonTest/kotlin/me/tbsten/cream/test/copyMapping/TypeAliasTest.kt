@@ -7,7 +7,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class TypeAliasTest :
     FreeSpec({
-        "copyMappingResolvesTypeAliasSourceAndTarget" {
+        "typealias を指定しても、実際のクラス名のコピー関数が生成され、そのクラスのインスタンスが返る" {
             // Source/target are declared via type aliases (LibAliasASource / LibAliasBTarget),
             // but the generated function is named after the resolved class (LibAliasBModel).
             val source: LibAliasASource =
@@ -25,7 +25,7 @@ class TypeAliasTest :
             }
         }
 
-        "copyMappingTypeAliasAllowsOverride" {
+        "typealias を指定したときも、引数で渡した値が優先される" {
             val source: LibAliasASource =
                 LibAliasAModel(
                     shareProp = "shared",

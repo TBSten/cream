@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class VarargTest :
     FreeSpec({
-        "copies a vararg ctor param from the source without an override" {
+        "vararg のプロパティの値が、コピー先の vararg にそのまま引き継がれる" {
             val source =
                 VarargSource(
                     id = 1,
@@ -25,7 +25,7 @@ class VarargTest :
                 )
         }
 
-        "overriding a vararg param replaces it while id is carried over from the source" {
+        "vararg の引数を渡すと、vararg だけがその値になり、他のプロパティは引き継がれる" {
             val source =
                 VarargSource(
                     id = 7,
@@ -51,7 +51,7 @@ class VarargTest :
                 )
         }
 
-        "copies a primitive vararg ctor param from the source" {
+        "プリミティブ型の vararg の値も、そのまま引き継がれる" {
             val source =
                 PrimitiveVarargSource(
                     id = 2,
@@ -71,7 +71,7 @@ class VarargTest :
                 )
         }
 
-        "copies an Array source property into a vararg target param" {
+        "コピー元の Array のプロパティの値が、コピー先の vararg に引き継がれる" {
             val source =
                 ArrayToVarargSource(
                     id = 3,

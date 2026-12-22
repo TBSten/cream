@@ -6,7 +6,7 @@ import io.kotest.matchers.shouldBe
 class ExcludeTest :
     FreeSpec({
 
-        "CopyFrom.Exclude - caller-supplied value is reflected" {
+        "@CopyFrom.Exclude を付けた引数には渡した値が使われ、他のプロパティは引き継がれる" {
             val source: CopyFromState =
                 CopyFromState.Loading(
                     name = "alice",
@@ -17,7 +17,7 @@ class ExcludeTest :
             result.count shouldBe 99
         }
 
-        "CopyFrom.Exclude - source value is not auto-copied" {
+        "@CopyFrom.Exclude を付けた引数に 0 を渡しても、コピー元の値にはならない" {
             val source: CopyFromState =
                 CopyFromState.Loading(
                     name = "bob",
@@ -27,7 +27,7 @@ class ExcludeTest :
             result.count shouldBe 0
         }
 
-        "CopyTo.Exclude - caller-supplied value is reflected" {
+        "@CopyTo.Exclude を付けたプロパティは渡した値になり、他のプロパティは引き継がれる" {
             val source =
                 CopyToSource(
                     name = "bob",
@@ -38,7 +38,7 @@ class ExcludeTest :
             result.count shouldBe 42
         }
 
-        "CombineFrom.Exclude - explicit value is used instead of auto-copied source value" {
+        "@CombineFrom.Exclude を付けた引数には、同名プロパティがコピー元にあっても渡した値が使われる" {
             val loading = CombineFromLoading(itemId = "item-1")
             val action = CombineFromAction(data = "payload")
             val result =
@@ -52,7 +52,7 @@ class ExcludeTest :
             result.extra shouldBe 7
         }
 
-        "CombineTo.Exclude - explicit value is used instead of auto-copied source value" {
+        "@CombineTo.Exclude を付けたプロパティは渡した値になり、他のプロパティは引き継がれる" {
             val source =
                 CombineToSource(
                     itemId = "item-2",
@@ -67,7 +67,7 @@ class ExcludeTest :
             result.sessionId shouldBe "session-new"
         }
 
-        "SealedCopy.Exclude - caller-supplied count is reflected" {
+        "@SealedCopy.Exclude を付けたプロパティは、渡した値に更新される" {
             val state: SealedCopyExcludeState =
                 SealedCopyExcludeState.Loading(
                     name = "init",
@@ -81,7 +81,7 @@ class ExcludeTest :
                 )
         }
 
-        "SealedCopy.Exclude - non-excluded property is still auto-copied" {
+        "@SealedCopy.Exclude を付けていないプロパティは、元の値のまま残る" {
             val state: SealedCopyExcludeState =
                 SealedCopyExcludeState.Success(
                     name = "keep",
@@ -89,12 +89,15 @@ class ExcludeTest :
                     data = "d",
                 )
             val result = state.copy(count = 5)
-            (result as SealedCopyExcludeState.Success).name shouldBe "keep"
-            result.count shouldBe 5
-            result.data shouldBe "d"
+            result shouldBe
+                SealedCopyExcludeState.Success(
+                    name = "keep",
+                    count = 5,
+                    data = "d",
+                )
         }
 
-        "CopyToChildren.Exclude - copyToLoading uses caller-supplied count" {
+        "@CopyToChildren.Exclude を付けたプロパティは、同じ子へコピーしても渡した値になる" {
             val state: CopyToChildrenExcludeState =
                 CopyToChildrenExcludeState.Loading(
                     sessionId = "s1",
@@ -105,7 +108,7 @@ class ExcludeTest :
             loading.count shouldBe 10
         }
 
-        "CopyToChildren.Exclude - copyToSuccess also uses caller-supplied count" {
+        "@CopyToChildren.Exclude を付けたプロパティは、別の子へコピーしても渡した値になる" {
             val state: CopyToChildrenExcludeState =
                 CopyToChildrenExcludeState.Loading(
                     sessionId = "s2",

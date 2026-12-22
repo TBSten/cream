@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class GenericClassTest :
     FreeSpec({
-        "twoArgToThreeArg" {
+        "型パラメータが 2 つのクラスから 3 つのクラスへ、渡した値でコピーできる" {
             val source =
                 GenericSourceWithTwoTypeArg(
                     a = "test",
@@ -56,7 +56,7 @@ class GenericClassTest :
             }
         }
 
-        "threeArgToTwoArg" {
+        "型パラメータが 3 つのクラスから 2 つのクラスへ、渡した値でコピーできる" {
             val source =
                 GenericSourceWithThreeTypeArg(
                     a = "test",
@@ -103,7 +103,7 @@ class GenericClassTest :
             }
         }
 
-        "threeArgToObject" {
+        "型パラメータを持つクラスから object へコピーすると、その object が返る" {
             val source =
                 GenericSourceWithThreeTypeArg(
                     a = "test",

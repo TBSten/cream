@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class NestedTest :
     FreeSpec({
-        "nestedClasses" {
+        "別のクラスを型に持つプロパティの値が、別の子へそのまま引き継がれる" {
             val parent =
                 ParentClass(
                     name = "test",

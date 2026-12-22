@@ -7,7 +7,7 @@ import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 
 class BasicTest :
     FreeSpec({
-        "copy_preservesSubtype_andUpdatesSharedProperty" {
+        "sealed 型のまま copy すると、subtype を保って共通プロパティだけが更新される" {
             val loading: BasicState =
                 BasicState.Loading(
                     sessionId = "abc",
@@ -22,7 +22,7 @@ class BasicTest :
                 )
         }
 
-        "copy_withNoArguments_returnsEquivalentInstance" {
+        "引数なしの copy は、元と等しい値を返す" {
             val success: BasicState =
                 BasicState.Success(
                     sessionId = "abc",
@@ -35,7 +35,7 @@ class BasicTest :
             updated shouldBe success
         }
 
-        "copy_dispatchesPerSubtype" {
+        "異なる subtype をまとめて copy しても、それぞれの subtype と固有のプロパティが保たれる" {
             val states: List<BasicState> =
                 listOf(
                     BasicState.Loading(
@@ -53,13 +53,21 @@ class BasicTest :
 
             // Each branch must round-trip through *its own* data class .copy(), not
             // collapse to a single supertype instance.
-            (updated[0] as BasicState.Loading).sessionId shouldBe "z"
-            (updated[0] as BasicState.Loading).attempt shouldBe 1
-            (updated[1] as BasicState.Success).sessionId shouldBe "z"
-            (updated[1] as BasicState.Success).payload shouldBe "x"
+            updated shouldBe
+                listOf(
+                    BasicState.Loading(
+                        sessionId = "z",
+                        attempt = 1,
+                    ),
+                    BasicState.Success(
+                        sessionId = "z",
+                        attempt = 2,
+                        payload = "x",
+                    ),
+                )
         }
 
-        "copy_doesNotShareIdentityWithReceiver" {
+        "data class の copy は、元と等しい別のインスタンスを返す" {
             val loading =
                 BasicState.Loading(
                     sessionId = "abc",

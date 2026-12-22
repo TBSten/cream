@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ExcludeTest :
     FreeSpec({
-        "excludedParameterMustBePassedExplicitly" {
+        "excludes に書いた引数には、コピー元の値ではなく渡した値が使われる" {
             val partA =
                 ExcludePartA(
                     shareProp = "shared",

@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class GenericsTest :
     FreeSpec({
-        "combineFromWithGenerics" {
+        "型パラメータを持つコピー元とコピー先でも、型引数を保って値が引き継がれる" {
             val sourceA =
                 GenericSourceA(
                     genericProperty = "generic string",
@@ -28,7 +28,7 @@ class GenericsTest :
             result.extraProperty shouldBe 100
         }
 
-        "combineFromWithComplexGenerics" {
+        "型引数が List や Map のときも、型引数を保って値が引き継がれる" {
             val sourceA =
                 GenericSourceA(
                     genericProperty =

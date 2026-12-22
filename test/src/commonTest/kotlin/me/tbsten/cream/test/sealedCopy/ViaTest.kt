@@ -6,7 +6,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class ViaTest :
     FreeSpec({
-        "copy_viaDelegate_doesNotRecurse_andUpdatesAbstractProperty" {
+        "@SealedCopy.Via を付けた関数に委譲して、共通プロパティが更新される" {
             val error: ViaState =
                 ViaState.Error(
                     sessionId = "abc",
@@ -21,7 +21,7 @@ class ViaTest :
             custom.attempt shouldBe 2
         }
 
-        "copy_viaDelegate_withNoArguments_roundTrips" {
+        "@SealedCopy.Via の subtype でも、引数なしの copy は元と同じ値を返す" {
             val error: ViaState =
                 ViaState.Error(
                     sessionId = "x",
@@ -35,7 +35,7 @@ class ViaTest :
             custom.attempt shouldBe 5
         }
 
-        "copy_stillDispatchesDataClassBranch" {
+        "@SealedCopy.Via の subtype があっても、data class は自身の copy で更新される" {
             val loading: ViaState =
                 ViaState.Loading(
                     sessionId = "a",

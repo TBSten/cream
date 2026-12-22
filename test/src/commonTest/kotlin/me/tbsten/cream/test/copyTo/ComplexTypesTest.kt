@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ComplexTypesTest :
     FreeSpec({
-        "complexTypes" {
+        "List・Map・Set のプロパティの値がそのまま引き継がれる" {
             val source =
                 ComplexTypeSource(
                     stringList =
@@ -52,7 +52,7 @@ class ComplexTypesTest :
                 )
         }
 
-        "complexTypesWithNull" {
+        "nullable な Set が null のとき、コピー先でも null になる" {
             val source =
                 ComplexTypeSource(
                     stringList =

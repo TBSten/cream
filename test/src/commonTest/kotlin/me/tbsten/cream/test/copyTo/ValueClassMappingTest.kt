@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ValueClassMappingTest :
     FreeSpec({
-        "wrapGeneratesValueClassConstructorCallDefault" {
+        "コピー先が value class のとき、コピー元の値を包んだ値がデフォルトになる" {
             val source =
                 ValueClassWrapSource(
                     id = "id-1",
@@ -21,7 +21,7 @@ class ValueClassMappingTest :
                 )
         }
 
-        "wrapDefaultCanBeOverridden" {
+        "包んだ値のデフォルトより、引数で渡した値が優先される" {
             val source =
                 ValueClassWrapSource(
                     id = "id-1",
@@ -37,7 +37,7 @@ class ValueClassMappingTest :
                 )
         }
 
-        "unwrapGeneratesUnderlyingPropertyAccessDefault" {
+        "コピー元が value class のとき、中から取り出した値がデフォルトになる" {
             val source =
                 ValueClassUnwrapSource(
                     id = AutoMappedId("id-2"),

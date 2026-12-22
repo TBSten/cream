@@ -8,7 +8,7 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 class MultipleTest :
     FreeSpec({
-        "withUpdated_andWithUpdatedOrNull_areBothGenerated" {
+        "@SealedCopy を 2 つ付けると、それぞれの funName の関数が生成される" {
             val loading: MultiSealedCopyState =
                 MultiSealedCopyState.Loading(sessionId = "abc")
 
@@ -21,7 +21,7 @@ class MultipleTest :
             viaNullable shouldBe MultiSealedCopyState.Loading(sessionId = "y")
         }
 
-        "withUpdated_returnsEmptyAsIs_forObjectBranch" {
+        "RETURN_AS_IS のとき、data object はそのまま返る" {
             val empty: MultiSealedCopyState = MultiSealedCopyState.Empty
 
             val result = empty.withUpdated(sessionId = "ignored")
@@ -34,7 +34,7 @@ class MultipleTest :
             }
         }
 
-        "withUpdatedOrNull_returnsNull_forObjectBranch" {
+        "RETURN_NULL のとき、data object では null が返る" {
             val empty: MultiSealedCopyState = MultiSealedCopyState.Empty
 
             val result: MultiSealedCopyState? = empty.withUpdatedOrNull(sessionId = "ignored")
@@ -43,7 +43,7 @@ class MultipleTest :
             result shouldBe null
         }
 
-        "bothStrategies_delegateToCopy_forDataClassBranch" {
+        "data class では、RETURN_AS_IS と RETURN_NULL の結果が同じになる" {
             val loading: MultiSealedCopyState = MultiSealedCopyState.Loading(sessionId = "abc")
 
             val viaAsIs = loading.withUpdated(sessionId = "x")

@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ValueClassMappingTest :
     FreeSpec({
-        "combineWrapsReceiverPropertyAndUnwrapsSecondarySourceProperty" {
+        "receiver の値は value class に包まれ、2 つ目のコピー元の value class からは中の値が取り出される" {
             val sourceA = CombineSourceA(id = "id-1")
             val sourceB = CombineSourceB(serial = CombinedId("serial-1"))
 

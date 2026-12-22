@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ObjectTargetTest :
     FreeSpec({
-        "dataObjectToDataObject" {
+        "コピー先の子が data object のとき、その object が返る" {
             val source = EmptyChild1
             val target: EmptyChild2 = source.copyToEmptyChild2()
 

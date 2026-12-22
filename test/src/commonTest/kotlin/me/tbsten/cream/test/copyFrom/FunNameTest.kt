@@ -5,11 +5,11 @@ import io.kotest.matchers.shouldBe
 
 class FunNameTest :
     FreeSpec({
-        "token override renames the copyFrom function" {
+        "funName にトークンを使うと、コピー先の名前を含むコピー関数が生成される" {
             FunNameSrc("x").buildFunNameDst(extra = 1) shouldBe
                 FunNameDst(
-                    "x",
-                    1,
+                    shared = "x",
+                    extra = 1,
                 )
         }
     })

@@ -7,7 +7,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class TypeAliasTest :
     FreeSpec({
-        "combineMappingResolvesTypeAliasSourcesAndTarget" {
+        "typealias を指定しても、実際のクラス名の combine 関数が生成され、そのクラスのインスタンスが返る" {
             // sources and target are declared via type aliases, but the generated function
             // is named after / typed by the resolved classes.
             val first: LibAliasFirstSource =
@@ -37,7 +37,7 @@ class TypeAliasTest :
             }
         }
 
-        "combineMappingTypeAliasAllowsOverride" {
+        "typealias を指定したときも、引数で渡した値が優先される" {
             val first: LibAliasFirstSource =
                 LibAliasFirstModel(
                     firstName = "First",

@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class FunNameTest :
     FreeSpec({
-        "token override renames the copy function" {
+        "funName にトークンを使うと、コピー先の名前を含むコピー関数が生成される" {
             FunNameSource("x").toFunNameTarget(extra = 1) shouldBe
                 FunNameTarget(
                     shared = "x",
@@ -13,11 +13,11 @@ class FunNameTest :
                 )
         }
 
-        "backtick-quoted funName is callable" {
+        "funName がバッククォートで囲んだ名前のとき、空白を含む名前のコピー関数を呼び出せる" {
             FunNameBacktickSource("x").`to backtick`() shouldBe FunNameBacktickTarget("x")
         }
 
-        "sealed target names each child function from its own child" {
+        "コピー先が sealed のとき、子ごとの関数名がそれぞれの子の名前から決まる" {
             val source = FunNameStateSource("i")
             source.intoA() shouldBe FunNameState.A("i")
             source.intoB(x = 5) shouldBe

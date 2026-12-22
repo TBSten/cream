@@ -2,7 +2,7 @@ package me.tbsten.cream.test.combineFrom
 
 import me.tbsten.cream.CombineFrom
 
-// Test case 1: Simple property name mapping
+// Simple property name mapping
 
 /**
  * Test property mapping with @CombineFrom.Map annotation
@@ -27,7 +27,7 @@ data class MappedTarget(
     val normalProperty: String,
 )
 
-// Test case 2: Multiple property names mapping
+// Multiple property names mapping
 
 data class MultiMappingSource(
     val sourceName: String,
@@ -49,7 +49,7 @@ data class MultiMappedTarget(
     val otherProp: Int,
 )
 
-// Test case 3: Mixed mapping (both direct match and explicit mapping)
+// Mixed mapping (both direct match and explicit mapping)
 
 data class MixedMappingSourceA(
     val directMatch: String,
@@ -70,7 +70,7 @@ data class MixedMappingTarget(
     val extraProperty: Boolean,
 )
 
-// Test case 4: Merge mapping (multiple sources map to same target property)
+// Merge mapping (multiple sources map to same target property)
 
 data class MergeMappingSourceA(
     val sourcePropertyA: String,

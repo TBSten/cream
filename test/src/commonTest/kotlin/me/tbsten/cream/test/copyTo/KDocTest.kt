@@ -12,7 +12,7 @@ import io.kotest.matchers.shouldBe
  */
 class KDocTest :
     FreeSpec({
-        "copyToKDocTarget_behavesNormally_evenWhenKDocIsProvided" {
+        "kdoc を指定しても、コピー関数の結果は変わらない" {
             val source =
                 KDocSource(
                     shared = "value",

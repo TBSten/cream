@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class NullableTest :
     FreeSpec({
-        "nonNullableToNullable" {
+        "non-null のプロパティの値が、コピー先の nullable なプロパティに引き継がれる" {
             val source =
                 NonNullableSource(
                     str = "test string",
@@ -36,7 +36,7 @@ class NullableTest :
                 )
         }
 
-        "nonNullableToNullableWithEmptyValues" {
+        "空文字・0・false・空の List も、null にならずそのまま引き継がれる" {
             val source =
                 NonNullableSource(
                     str = "",

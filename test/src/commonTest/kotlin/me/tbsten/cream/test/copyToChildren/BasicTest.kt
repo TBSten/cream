@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class BasicTest :
     FreeSpec({
-        "parentToChildren" {
+        "sealed な親から子へコピーすると、親のプロパティの値が引き継がれる" {
             val parent: Parent = ChildDataObject
 
             mapOf(
@@ -28,7 +28,7 @@ class BasicTest :
             }
         }
 
-        "parentToChildrenWithOverrideParentProp" {
+        "sealed な親から子へのコピーで親のプロパティを引数に渡すと、その値になる" {
             val parent: Parent = ChildDataObject
 
             mapOf(
@@ -54,7 +54,7 @@ class BasicTest :
             }
         }
 
-        "parentToGrandChildren" {
+        "sealed な親から孫へコピーすると、親のプロパティの値が引き継がれる" {
             val parent: Parent = ChildDataObject
 
             mapOf(
@@ -83,7 +83,7 @@ class BasicTest :
             }
         }
 
-        "parentToGrandChildrenWithOverrideParentProp" {
+        "sealed な親から孫へのコピーで親のプロパティを引数に渡すと、その値になる" {
             val parent: Parent = ChildDataObject
 
             mapOf(
@@ -119,7 +119,7 @@ class BasicTest :
         // grandchild leaf from a grandchild-level value still resolves to the Parent extension.
         // Because the receiver is typed as Parent, intermediate (child-level) properties are not
         // carried over automatically and must be supplied explicitly.
-        "grandChildLevelValueToGrandChildLeafViaAnnotatedClassReceiver" {
+        "孫の階層の値からコピーしても、引き継がれるのは @CopyToChildren を付けた親のプロパティだけになる" {
             val grandChild: GrandChildSealedInterface = GreatGrandChildDataObject
 
             mapOf(

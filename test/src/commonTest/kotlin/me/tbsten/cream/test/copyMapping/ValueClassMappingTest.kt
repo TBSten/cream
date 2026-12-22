@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ValueClassMappingTest :
     FreeSpec({
-        "forwardMappingWrapsIntoValueClass" {
+        "source から target へのコピーでは、値が value class に包まれる" {
             val raw =
                 RawIdModel(
                     id = "id-1",
@@ -21,7 +21,7 @@ class ValueClassMappingTest :
                 )
         }
 
-        "reverseMappingUnwrapsFromValueClass" {
+        "target から source へのコピーでは、value class から中の値が取り出される" {
             val wrapped =
                 WrappedIdModel(
                     id = MappedId("id-2"),

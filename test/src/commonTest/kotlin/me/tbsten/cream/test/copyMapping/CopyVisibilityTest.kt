@@ -10,7 +10,7 @@ class CopyVisibilityTest :
         // distinguish `internal` from `public`. This integration test instead covers the
         // bidirectional generation and runtime behaviour of a `canReverse = true` mapping: both the
         // forward and reverse functions are generated and produce the expected values.
-        "internalForwardCopyFunctionIsCallable" {
+        "INTERNAL で canReverse のとき、source から target への関数を同じモジュールから呼び出せる" {
             val source =
                 InternalVisibilityLibA(
                     shared = "value",
@@ -25,7 +25,7 @@ class CopyVisibilityTest :
                 )
         }
 
-        "internalReverseCopyFunctionIsCallable" {
+        "INTERNAL で canReverse のとき、target から source への関数も同じモジュールから呼び出せる" {
             val source =
                 InternalVisibilityLibB(
                     shared = "value",

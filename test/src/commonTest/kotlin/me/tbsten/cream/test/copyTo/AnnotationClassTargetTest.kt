@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class AnnotationClassTargetTest :
     FreeSpec({
-        "dataClassToAnnotationClass" {
+        "コピー先が annotation class のとき、同名プロパティの値が引き継がれる" {
             val source =
                 AnnotationClassSource(
                     name = "hello",
@@ -18,7 +18,7 @@ class AnnotationClassTargetTest :
             target.count shouldBe 3
         }
 
-        "dataClassToAnnotationClassWithOverride" {
+        "コピー先が annotation class のとき、引数で渡した値がコピー元の値より優先される" {
             val source =
                 AnnotationClassSource(
                     name = "hello",
