@@ -24,12 +24,13 @@ import me.tbsten.cream.ksp.core.sealedCopy.appendSealedCopyFunction
 import me.tbsten.cream.ksp.core.sealedCopy.collectAbstractProperties
 import me.tbsten.cream.ksp.core.sealedCopy.collectSealedCopyViaErrors
 import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
+import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.lines
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = SealedCopy::class.simpleName!!
+private val annotationName: String = SealedCopy::class.java.simpleName
 
 context(processContext: ProcessContext)
 internal fun processSealedCopy(): List<KSAnnotated> =
@@ -137,7 +138,7 @@ internal fun processSealedCopy(): List<KSAnnotated> =
                     dependencies =
                         Dependencies(
                             aggregating = true,
-                            annotated.containingFile!!,
+                            annotated.containingFileOrThrow(),
                         ),
                     packageName = annotated.packageName,
                     fileName = "SealedCopy__${annotated.underPackageName}",

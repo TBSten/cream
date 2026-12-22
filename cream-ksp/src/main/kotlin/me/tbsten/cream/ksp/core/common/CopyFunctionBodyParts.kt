@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.core.error.reportToGithub
 import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
 import me.tbsten.cream.ksp.util.isCountMoreThan
 import me.tbsten.cream.ksp.util.ksp.asString
+import me.tbsten.cream.ksp.util.ksp.nameTextOrThrow
 import me.tbsten.cream.ksp.util.lines
 
 /**
@@ -188,7 +189,7 @@ internal fun Appendable.appendConstructorCallBody(
     append(" = ${targetClass.fullName}(")
     appendLine()
     constructor.parameters.forEach { param ->
-        val escaped = param.name!!.asString().escapeKotlinIdentifier()
+        val escaped = param.nameTextOrThrow().escapeKotlinIdentifier()
         appendLine("    $escaped = $escaped,")
     }
     appendLine(")")

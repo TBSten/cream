@@ -8,7 +8,7 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeAliasSpec
 import me.tbsten.cream.CopyTo
 import me.tbsten.cream.ksp.testing.generator.Generator
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
@@ -379,7 +379,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             SnapshotScenario(
                 listOf(
                     inputFileSpec(
-                        packageName = GENERATED_PACKAGE,
+                        packageName = GeneratedPackage,
                         dataClass(
                             name = "Source",
                             Prop("id"),

@@ -4,8 +4,8 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import io.kotest.core.spec.style.FreeSpec
 import me.tbsten.cream.ksp.testing.konsist.FILE_LINE_LIMIT_OVERRIDES
-import me.tbsten.cream.ksp.testing.konsist.KSP_ROOT
-import me.tbsten.cream.ksp.testing.konsist.MAX_FILE_LINES
+import me.tbsten.cream.ksp.testing.konsist.KspRoot
+import me.tbsten.cream.ksp.testing.konsist.MaxFileLines
 import me.tbsten.cream.ksp.testing.konsist.ROOT_ALLOWED_FILES
 import me.tbsten.cream.ksp.testing.konsist.creamKspMain
 
@@ -30,15 +30,15 @@ internal class AllKotlinFilesTest :
                     // The root package is the composition root only. Generation logic, helpers, exceptions
                     // (which live in core/error), etc. must NOT be added here.
                     creamKspMain
-                        .filter { it.packagee?.name == KSP_ROOT }
+                        .filter { it.packagee?.name == KspRoot }
                         .assertTrue { file -> file.nameWithExtension in ROOT_ALLOWED_FILES }
                 }
             }
 
             "ファイル全般（モジュール共通）" - {
-                "1 ファイル原則 $MAX_FILE_LINES 行以内（FILE_LINE_LIMIT_OVERRIDES のファイルは個別上限）" {
+                "1 ファイル原則 $MaxFileLines 行以内（FILE_LINE_LIMIT_OVERRIDES のファイルは個別上限）" {
                     creamKspMain.assertFalse { file ->
-                        val limit = FILE_LINE_LIMIT_OVERRIDES[file.nameWithExtension] ?: MAX_FILE_LINES
+                        val limit = FILE_LINE_LIMIT_OVERRIDES[file.nameWithExtension] ?: MaxFileLines
                         file.text.lines().size > limit
                     }
                 }

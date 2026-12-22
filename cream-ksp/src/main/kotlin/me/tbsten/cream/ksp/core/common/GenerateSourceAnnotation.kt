@@ -57,10 +57,10 @@ internal interface GenerateSourceAnnotation {
                 ?: error("@$annotationSimpleName is not attached to a declaration")
 
     /** User-provided KDoc description (`kdoc.description`); empty when absent. */
-    val kdocDescription: String get() = annotation.extractKDoc().first
+    val kdocDescription: String get() = annotation.extractKDoc().description
 
     /** User-provided KDoc examples (`kdoc.examples`); empty when absent. */
-    val kdocExamples: List<String> get() = annotation.extractKDoc().second
+    val kdocExamples: List<String> get() = annotation.extractKDoc().examples
 
     /** Visibility modifier for the generated function; [CopyVisibility.INHERIT] when absent. */
     val visibility: CopyVisibility get() = annotation.copyVisibilityArgument()

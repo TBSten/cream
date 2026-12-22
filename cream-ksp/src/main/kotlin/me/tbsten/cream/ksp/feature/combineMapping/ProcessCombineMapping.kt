@@ -27,7 +27,7 @@ import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineMapping::class.simpleName!!
+private val annotationName: String = CombineMapping::class.java.simpleName
 
 /**
  * Data class to hold CombineMapping annotation information

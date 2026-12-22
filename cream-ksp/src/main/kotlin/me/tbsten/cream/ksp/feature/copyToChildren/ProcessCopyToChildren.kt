@@ -22,10 +22,11 @@ import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
+import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyToChildren::class.simpleName!!
+private val annotationName: String = CopyToChildren::class.java.simpleName
 
 context(processContext: ProcessContext)
 internal fun processCopyToChildren(): List<KSAnnotated> =
@@ -99,7 +100,7 @@ internal fun processCopyToChildren(): List<KSAnnotated> =
                     dependencies =
                         Dependencies(
                             aggregating = true,
-                            sourceSealedClass.containingFile!!,
+                            sourceSealedClass.containingFileOrThrow(),
                         ),
                     packageName = sourceSealedClass.packageName,
                     fileName = "CopyToChildren__${sourceSealedClass.underPackageName}",

@@ -38,7 +38,7 @@ import me.tbsten.cream.ksp.testing.generator.util.union
  * - nesting / constructor families — redundant with combineTo's shared core (FQ resolution / per-ctor loop).
  * - `typealias` sources/target — `SnapshotScenario` can't carry a `TypeAliasSpec` → integration `TypeAliasTest`.
  * - cross-package `@Repeatable` multi-file grouping (`groupBy { sourceClasses.first().packageName }`) + the
- *   one-bad-annotation-suppresses-the-holder short-circuit — a single `GENERATED_PACKAGE` can't express
+ *   one-bad-annotation-suppresses-the-holder short-circuit — a single `GeneratedPackage` can't express
  *   multi-package input → EdgeUsage / InvalidUsage.
  * - #132 (combine target validation) is FROZEN as `// TODO(#132)` goldens, not patched.
  */

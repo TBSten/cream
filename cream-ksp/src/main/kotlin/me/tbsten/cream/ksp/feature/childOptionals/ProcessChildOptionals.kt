@@ -33,7 +33,7 @@ import me.tbsten.cream.ksp.util.ksp.collectIntermediateSealedSubclasses
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = ChildOptionals::class.simpleName!!
+private val annotationName: String = ChildOptionals::class.java.simpleName
 
 context(processContext: ProcessContext)
 internal fun processChildOptionals(): List<KSAnnotated> =

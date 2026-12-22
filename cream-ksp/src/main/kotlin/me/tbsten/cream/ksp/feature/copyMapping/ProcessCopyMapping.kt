@@ -28,7 +28,7 @@ import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyMapping::class.simpleName!!
+private val annotationName: String = CopyMapping::class.java.simpleName
 
 /**
  * Data class to hold CopyMapping annotation information

@@ -33,7 +33,7 @@ import me.tbsten.cream.ksp.testing.generator.util.union
  *   the annotation-level `excludes` argument covers the same semantics (`excludes` family).
  * - `typealias` source/target — `SnapshotScenario` can't carry a `TypeAliasSpec`; covered by integration `TypeAliasTest`.
  * - cross-package emission (source/target in a different package than the holder) — the snapshot
- *   harness emits a single `GENERATED_PACKAGE`, so this is covered by `CopyMappingEdgeUsageTest`
+ *   harness emits a single `GeneratedPackage`, so this is covered by `CopyMappingEdgeUsageTest`
  *   (issue #145: the copy function lands in the holder package, never the source package).
  * - one-bad-annotation-suppresses-the-holder short-circuit + missing source/target diagnostics — pure misuse
  *   diagnostics, belong in `CopyMappingInvalidUsageTest`.

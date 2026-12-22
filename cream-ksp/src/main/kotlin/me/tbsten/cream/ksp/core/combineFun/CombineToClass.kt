@@ -32,6 +32,7 @@ import me.tbsten.cream.ksp.core.common.warnIfTargetExcludeHasNoEffect
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.escapeKotlinIdentifier
 import me.tbsten.cream.ksp.util.ksp.asString
+import me.tbsten.cream.ksp.util.ksp.nameTextOrThrow
 
 context(
     options: CreamOptions,
@@ -110,7 +111,7 @@ internal fun Appendable.appendCombineToClassFunction(
                                 )
                             }
                     }
-                }.map { it.name!!.asString() }
+                }.map { it.nameTextOrThrow() }
 
         appendCombineToClassKDoc(
             sources = allSources,
@@ -182,7 +183,7 @@ internal fun Appendable.appendCombineToClassFunction(
 
         // Add parameters for constructor
         constructor.parameters.forEach { parameter ->
-            val paramName = parameter.name!!.asString()
+            val paramName = parameter.nameTextOrThrow()
             val paramType = renderType(parameter.type.resolve())
             val modifiers = if (parameter.isVararg) "vararg " else ""
             append("    $modifiers${paramName.escapeKotlinIdentifier()}: $paramType")

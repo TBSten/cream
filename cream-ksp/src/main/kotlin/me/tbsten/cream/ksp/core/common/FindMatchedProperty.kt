@@ -91,14 +91,14 @@ internal fun KSValueParameter.findPropertyByNameResolution(
 internal fun KSValueParameter.findSourcePropertyWithPropertyMappings(
     source: KSClassDeclaration,
     parameterName: String,
-    propertyMappings: List<Pair<String, String>>,
+    propertyMappings: List<PropertyMapping>,
     accepts: (KSPropertyDeclaration) -> Boolean,
 ): KSPropertyDeclaration? {
     val sourcePropertyName =
         propertyMappings
-            .firstOrNull { (_, target) ->
-                target == parameterName
-            }?.first ?: return null
+            .firstOrNull { it.targetProperty == parameterName }
+            ?.sourceProperty
+            ?: return null
 
     return source
         .getAllProperties()

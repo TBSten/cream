@@ -12,7 +12,7 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
@@ -68,8 +68,8 @@ private fun typealiasScenario(): SnapshotScenario =
         listOf(
             FileSpec
                 .builder(
-                    GENERATED_PACKAGE,
-                    "$GENERATED_PACKAGE.Source",
+                    GeneratedPackage,
+                    "$GeneratedPackage.Source",
                 ).addTypeAlias(
                     TypeAliasSpec
                         .builder(

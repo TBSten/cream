@@ -25,9 +25,10 @@ import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.common.warnIfSourceExcludeHasNoEffect
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineTo::class.simpleName!!
+private val annotationName: String = CombineTo::class.java.simpleName
 
 private data class CombineToSourceEntry(
     val sourceDeclaration: KSDeclaration,
@@ -160,7 +161,7 @@ internal fun processCombineTo(): List<KSAnnotated> =
                         dependencies =
                             Dependencies(
                                 aggregating = true,
-                                sourceDeclaration.containingFile!!,
+                                sourceDeclaration.containingFileOrThrow(),
                             ),
                         packageName = sourceClass.packageName,
                         fileName = "CombineTo__${sourceClass.underPackageName}__${targetClass.underPackageName}",

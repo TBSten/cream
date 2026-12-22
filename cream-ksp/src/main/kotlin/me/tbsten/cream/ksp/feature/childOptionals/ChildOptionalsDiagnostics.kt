@@ -8,7 +8,7 @@ import me.tbsten.cream.ChildOptionals
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 
-private val annotationName = ChildOptionals::class.simpleName!!
+private val annotationName: String = ChildOptionals::class.java.simpleName
 
 /**
  * The blanket sweep found a property whose type references type parameter(s) the annotated

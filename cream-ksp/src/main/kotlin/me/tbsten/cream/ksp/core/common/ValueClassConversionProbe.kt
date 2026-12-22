@@ -13,7 +13,7 @@ import com.google.devtools.ksp.symbol.Visibility
 // default-value rendering live in ValueClassMapping.kt.
 
 /** A guard against pathological or erroneous hierarchies looping the probe, not a modeling limit. */
-private const val MAX_VALUE_CLASS_CONVERSION_DEPTH = 8
+private const val MaxValueClassConversionDepth = 8
 
 /**
  * The outcome for one (parameter type, candidate source property) pair. Unwrap is probed first and
@@ -62,7 +62,7 @@ private fun wrapOutcome(
     var constructorsAccessible = true
     var inaccessible: KSClassDeclaration? = null
     var current = targetType
-    while (layers.size < MAX_VALUE_CLASS_CONVERSION_DEPTH) {
+    while (layers.size < MaxValueClassConversionDepth) {
         val valueClass = current.asEligibleValueClass(visited) ?: return ValueClassConversionOutcome.None
         if (!valueClass.hasAccessiblePrimaryConstructor()) {
             constructorsAccessible = false
@@ -141,7 +141,7 @@ private fun unwrapOutcome(
     var accessible = true
     var inaccessibleAccess: Pair<KSClassDeclaration, String>? = null
     var current = sourceType
-    while (accessors.size < MAX_VALUE_CLASS_CONVERSION_DEPTH) {
+    while (accessors.size < MaxValueClassConversionDepth) {
         val valueClass = current.asEligibleValueClass(visited) ?: return ValueClassConversionOutcome.None
         val underlying = valueClass.valueClassUnderlyingParameter() ?: return ValueClassConversionOutcome.None
         val underlyingName = underlying.name?.asString() ?: return ValueClassConversionOutcome.None

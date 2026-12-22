@@ -23,10 +23,11 @@ import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.lines
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CombineFrom::class.simpleName!!
+private val annotationName: String = CombineFrom::class.java.simpleName
 
 /**
  * One resolved `@CombineFrom` occurrence: its raw [annotation], the (deduped) [sources] it combines
@@ -141,7 +142,7 @@ internal fun processCombineFrom(): List<KSAnnotated> =
                     dependencies =
                         Dependencies(
                             aggregating = true,
-                            targetDeclaration.containingFile!!,
+                            targetDeclaration.containingFileOrThrow(),
                         ),
                     packageName = targetClass.packageName,
                     fileName = "CombineFrom__${targetClass.underPackageName}",

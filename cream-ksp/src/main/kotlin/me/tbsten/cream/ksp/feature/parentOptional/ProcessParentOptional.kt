@@ -32,7 +32,7 @@ import me.tbsten.cream.ksp.core.parentOptional.reportParentOptionalExtensionProp
 import me.tbsten.cream.ksp.util.ksp.collectSealedAncestors
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = ParentOptional::class.simpleName!!
+private val annotationName: String = ParentOptional::class.java.simpleName
 
 /** Accessor contributions for one sealed parent, keyed by accessor name in discovery order. */
 private class ParentAccessorGroup(

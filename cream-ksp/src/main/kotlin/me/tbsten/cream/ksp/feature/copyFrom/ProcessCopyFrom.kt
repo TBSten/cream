@@ -17,10 +17,11 @@ import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
+import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyFrom::class.simpleName!!
+private val annotationName: String = CopyFrom::class.java.simpleName
 
 context(processContext: ProcessContext)
 internal fun processCopyFrom(): List<KSAnnotated> =
@@ -74,7 +75,7 @@ internal fun processCopyFrom(): List<KSAnnotated> =
                     dependencies =
                         Dependencies(
                             aggregating = true,
-                            targetDeclaration.containingFile!!,
+                            targetDeclaration.containingFileOrThrow(),
                         ),
                     packageName = targetClass.packageName,
                     fileName = "CopyFrom__${targetClass.underPackageName}",

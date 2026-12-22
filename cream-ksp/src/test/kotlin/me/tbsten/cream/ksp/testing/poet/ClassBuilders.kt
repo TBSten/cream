@@ -12,12 +12,12 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 
-/** [GENERATED_PACKAGE] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
+/** [GeneratedPackage] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
 internal fun classNameOf(vararg simpleNames: String): ClassName =
     ClassName(
-        GENERATED_PACKAGE,
+        GeneratedPackage,
         *simpleNames,
     )
 
