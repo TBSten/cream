@@ -31,10 +31,10 @@ internal class OptionsDiagnosticTest :
             data class Target(val shared: String, val extra: Int)
             """.trimIndent()
 
-        "invalidNamingStrategy" {
+        "cream.copyFunNamingStrategy が未知の値のとき、option 名を示してビルドが失敗する" {
             val result =
                 compileWithCream(
-                    source,
+                    source = source,
                     options = mapOf("cream.copyFunNamingStrategy" to "not-a-strategy"),
                 )
 
@@ -52,10 +52,10 @@ internal class OptionsDiagnosticTest :
             }
         }
 
-        "invalidEscapeDot" {
+        "cream.escapeDot が未知の値のとき、option 名を示してビルドが失敗する" {
             val result =
                 compileWithCream(
-                    source,
+                    source = source,
                     options = mapOf("cream.escapeDot" to "not-an-escape"),
                 )
 
@@ -73,10 +73,10 @@ internal class OptionsDiagnosticTest :
             }
         }
 
-        "invalidDefaultVisibility" {
+        "cream.defaultVisibility が未知の値のとき、option 名を示してビルドが失敗する" {
             val result =
                 compileWithCream(
-                    source,
+                    source = source,
                     options = mapOf("cream.defaultVisibility" to "not-a-visibility"),
                 )
 

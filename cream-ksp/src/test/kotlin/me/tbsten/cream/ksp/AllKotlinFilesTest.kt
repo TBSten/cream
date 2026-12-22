@@ -1,6 +1,5 @@
 package me.tbsten.cream.ksp
 
-import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import io.kotest.core.spec.style.FreeSpec
 import me.tbsten.cream.ksp.testing.konsist.FILE_LINE_LIMIT_OVERRIDES
@@ -37,9 +36,9 @@ internal class AllKotlinFilesTest :
 
             "ファイル全般（モジュール共通）" - {
                 "1 ファイル原則 $MaxFileLines 行以内（FILE_LINE_LIMIT_OVERRIDES のファイルは個別上限）" {
-                    creamKspMain.assertFalse { file ->
+                    creamKspMain.assertTrue { file ->
                         val limit = FILE_LINE_LIMIT_OVERRIDES[file.nameWithExtension] ?: MaxFileLines
-                        file.text.lines().size > limit
+                        file.text.lines().size <= limit
                     }
                 }
             }

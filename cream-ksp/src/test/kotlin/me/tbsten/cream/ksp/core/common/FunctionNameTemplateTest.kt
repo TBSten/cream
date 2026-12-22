@@ -51,42 +51,42 @@ private fun resolve(
 
 internal class FunctionNameTemplateTest :
     FreeSpec({
-        "DefaultCopyFunctionName expands to cream's derived name" {
+        "DefaultCopyFunctionName は、cream が導出する既定の関数名に展開される" {
             resolve(DefaultCopyFunctionName) shouldBe "copyToUiStateSuccess"
         }
 
-        "Pascal tokens upper-case each dotted segment" {
+        "PascalCase のトークンは、ドット区切りの各部分の先頭を大文字にしてつなぐ" {
             resolve(CopyTargetSimpleName) shouldBe "Success"
             resolve(CopyTargetUnderPackage) shouldBe "UiStateSuccess"
             resolve(CopyTargetInnerName) shouldBe "Success"
             resolve(CopyTargetFullName) shouldBe "ComExampleUiStateSuccess"
         }
 
-        "snake tokens lower-case each whole dotted segment" {
+        "snake_case のトークンは、ドット区切りの各部分をすべて小文字にしてアンダースコアでつなぐ" {
             resolve(copy_target_simple_name) shouldBe "success"
             resolve(copy_target_under_package) shouldBe "uistate_success"
             resolve(copy_target_inner_name) shouldBe "success"
             resolve(copy_target_full_name) shouldBe "com_example_uistate_success"
         }
 
-        "tokens can be composed with literal prefixes and suffixes" {
+        "トークンの前後に文字列があるとき、その文字列は残りトークンだけが展開される" {
             resolve("to" + CopyTargetSimpleName) shouldBe "toSuccess"
             resolve("to_" + copy_target_under_package) shouldBe "to_uistate_success"
             resolve(DefaultCopyFunctionName + "OrNull") shouldBe "copyToUiStateSuccessOrNull"
         }
 
-        "multiple, mid-template, and repeated tokens all expand" {
+        "トークンが複数・途中・繰り返しで現れるとき、すべて展開される" {
             resolve(CopyTargetUnderPackage + "From" + CopyTargetSimpleName) shouldBe "UiStateSuccessFromSuccess"
             resolve("x" + CopyTargetSimpleName + "y") shouldBe "xSuccessy"
             resolve(CopyTargetSimpleName + "_" + copy_target_simple_name) shouldBe "Success_success"
             resolve(CopyTargetSimpleName + CopyTargetSimpleName) shouldBe "SuccessSuccess"
         }
 
-        "a template with no token is returned verbatim" {
+        "トークンを含まないテンプレートは、そのまま返る" {
             resolve("toState") shouldBe "toState"
         }
 
-        "CopyTarget tokens ignore the project naming/escape options but Default follows them" {
+        "命名の option を変えたとき、CopyTarget 系のトークンは影響を受けず DefaultCopyFunctionName だけが従う" {
             val nonDefault =
                 CreamOptions(
                     copyFunNamePrefix = "copyTo",
@@ -112,7 +112,7 @@ internal class FunctionNameTemplateTest :
             ) shouldBe "copyTo_Success"
         }
 
-        "containsAnyCopyFunNameToken detects tokens" {
+        "containsAnyCopyFunNameToken は、テンプレートがトークンを含むときだけ true を返す" {
             containsAnyCopyFunNameToken("to" + CopyTargetSimpleName) shouldBe true
             containsAnyCopyFunNameToken(DefaultCopyFunctionName) shouldBe true
             containsAnyCopyFunNameToken("toState") shouldBe false

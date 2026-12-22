@@ -17,7 +17,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class MultipleDiagnosticsTest :
     FreeSpec({
-        "reportsEveryMisuseInOneRound" {
+        "無関係な誤用が 2 つあるとき、1 回のコンパイルで両方のエラーが報告される" {
             val source =
                 """
                 package multi.diag

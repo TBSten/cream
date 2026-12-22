@@ -18,7 +18,7 @@ private fun classInfo(
         override val fullName = if (packageName.isEmpty()) underPackageName else "$packageName.$underPackageName"
     }
 
-private fun options(
+private fun namingOptions(
     strategy: CopyFunNamingStrategy,
     escapeDot: EscapeDot,
 ): CreamOptions =
@@ -71,193 +71,193 @@ private val stateSuccessMoreLoading =
 
 internal class CopyFunctionNameTest :
     FreeSpec({
-        "under-package, lower-camel-case" {
-            val o =
-                options(
+        "under-package と lower-camel-case のとき、パッケージより下のクラス名をすべてキャメルケースでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`under-package`,
                     escapeDot = EscapeDot.`lower-camel-case`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyToTarget"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyToStateSuccess"
         }
 
-        "diff, lower-camel-case" {
-            val o =
-                options(
+        "diff と lower-camel-case のとき、コピー元の名前と異なる部分だけをキャメルケースでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`diff`,
                     escapeDot = EscapeDot.`lower-camel-case`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyToTargetTarget"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyToSuccess"
         }
 
-        "simple-name, lower-camel-case" {
-            val o =
-                options(
+        "simple-name と lower-camel-case のとき、入れ子の外側を除いたコピー先のクラス名だけを使う" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`simple-name`,
                     escapeDot = EscapeDot.`lower-camel-case`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyToTarget"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyToSuccess"
         }
 
-        "full-name, lower-camel-case" {
-            val o =
-                options(
+        "full-name と lower-camel-case のとき、パッケージ名を含む完全修飾名をキャメルケースでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`full-name`,
                     escapeDot = EscapeDot.`lower-camel-case`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyToMeTbstenExampleTargetTarget"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyToMeTbstenExampleStateSuccess"
         }
 
-        "inner-name, lower-camel-case" {
-            val o =
-                options(
+        "inner-name と lower-camel-case のとき、最も外側のクラス名を除いた残りをキャメルケースでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`inner-name`,
                     escapeDot = EscapeDot.`lower-camel-case`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyToTarget"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyToSuccess"
             name(
                 source = state,
                 target = stateSuccessMoreLoading,
-                options = o,
+                options = options,
             ) shouldBe "copyToSuccessMoreLoading"
         }
 
-        "under-package, replace-to-underscore" {
-            val o =
-                options(
+        "under-package と replace-to-underscore のとき、パッケージより下のクラス名をすべてアンダースコアでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`under-package`,
                     escapeDot = EscapeDot.`replace-to-underscore`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Target"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_State_Success"
         }
 
-        "diff, replace-to-underscore" {
-            val o =
-                options(
+        "diff と replace-to-underscore のとき、コピー元の名前と異なる部分だけをアンダースコアでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`diff`,
                     escapeDot = EscapeDot.`replace-to-underscore`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_target_Target"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Success"
         }
 
-        "simple-name, replace-to-underscore" {
-            val o =
-                options(
+        "simple-name と replace-to-underscore のとき、入れ子の外側を除いたコピー先のクラス名だけを使う" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`simple-name`,
                     escapeDot = EscapeDot.`replace-to-underscore`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Target"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Success"
         }
 
-        "full-name, replace-to-underscore" {
-            val o =
-                options(
+        "full-name と replace-to-underscore のとき、パッケージ名を含む完全修飾名をアンダースコアでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`full-name`,
                     escapeDot = EscapeDot.`replace-to-underscore`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_me_tbsten_example_target_Target"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_me_tbsten_example_State_Success"
         }
 
-        "inner-name, replace-to-underscore" {
-            val o =
-                options(
+        "inner-name と replace-to-underscore のとき、最も外側のクラス名を除いた残りをアンダースコアでつなぐ" {
+            val options =
+                namingOptions(
                     strategy = CopyFunNamingStrategy.`inner-name`,
                     escapeDot = EscapeDot.`replace-to-underscore`,
                 )
             name(
                 source = source,
                 target = target,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Target"
             name(
                 source = state,
                 target = stateSuccess,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Success"
             name(
                 source = state,
                 target = stateSuccessMoreLoading,
-                options = o,
+                options = options,
             ) shouldBe "copyTo_Success_MoreLoading"
         }
     })

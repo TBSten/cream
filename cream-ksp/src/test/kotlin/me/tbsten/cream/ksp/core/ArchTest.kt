@@ -77,10 +77,10 @@ internal class ArchTest :
                 // would make it cream-specific and therefore not a generic, reusable helper.
                 creamKspMain
                     .filter { it.inLayer(UtilPackage) }
-                    .assertFalse { file ->
-                        file.imports.any { import ->
-                            import.name.startsWith("$CreamRoot.") && !import.name.startsWith("$UtilPackage.")
-                        }
+                    .assertTrue { file ->
+                        file.imports
+                            .filter { it.name.startsWith("$CreamRoot.") }
+                            .all { it.name.startsWith("$UtilPackage.") }
                     }
             }
 

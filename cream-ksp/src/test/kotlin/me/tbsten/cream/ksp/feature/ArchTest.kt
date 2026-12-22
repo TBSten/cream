@@ -44,21 +44,21 @@ internal class ArchTest :
             creamKspMain
                 .filter { it.inLayer(FeaturePackage) }
                 .assertTrue { file ->
-                    val packageName = file.packagee?.name.orEmpty()
                     // exactly one segment below `feature`: me.tbsten.cream.ksp.feature.<name>
-                    packageName.startsWith("$FeaturePackage.") &&
-                        !packageName.removePrefix("$FeaturePackage.").contains('.')
+                    file.packagee
+                        ?.name
+                        .orEmpty()
+                        .substringBeforeLast('.') == FeaturePackage
                 }
         }
 
         featurePackages.forEach { (packageName, files) ->
             packageName.substringAfterLast('.') - {
                 "他の feature を参照しない（feature 間で関数などを使い合わない）" {
-                    files.assertFalse { file ->
-                        file.imports.any { import ->
-                            import.name.startsWith("$FeaturePackage.") &&
-                                !import.name.startsWith("$packageName.")
-                        }
+                    files.assertTrue { file ->
+                        file.imports
+                            .filter { it.name.startsWith("$FeaturePackage.") }
+                            .all { it.name.startsWith("$packageName.") }
                     }
                 }
 

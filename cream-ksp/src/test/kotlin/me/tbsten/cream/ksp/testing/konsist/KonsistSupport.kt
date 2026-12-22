@@ -91,5 +91,5 @@ internal fun KoFileDeclaration.inLayer(layerPackage: String): Boolean {
 /** True when this file imports any symbol whose fully-qualified name starts with one of [importPrefixes]. */
 internal fun KoFileDeclaration.importsFrom(vararg importPrefixes: String): Boolean =
     imports.any { import ->
-        importPrefixes.any { prefix -> import.name.startsWith(prefix) }
+        importPrefixes.any(import.name::startsWith)
     }
