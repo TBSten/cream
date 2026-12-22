@@ -84,7 +84,7 @@ android {
 mavenPublishing {
     publishToMavenCentral()
 
-    if (!(gradle.startParameter.taskNames.contains("publishToMavenLocal"))) {
+    if (gradle.startParameter.taskNames.none { it == "publishToMavenLocal" }) {
         signAllPublications()
     }
 

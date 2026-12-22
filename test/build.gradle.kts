@@ -100,9 +100,7 @@ fun Project.setupKspForMultiplatformWorkaround() {
             // Disable only cream's redundant per-platform *main* generation; keep the *Test KSP tasks
             // alive so the kotest framework can generate its per-target spec launchers (required for
             // Kotest specs to start on native/Android, and harmless on JVM).
-            if (!name.contains("Test")) {
-                enabled = false
-            }
+            enabled = enabled && name.contains("Test")
         }
     }
 }
