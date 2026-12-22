@@ -23,6 +23,7 @@ import me.tbsten.cream.ksp.core.common.resolveClassListOrReport
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.lines
 import me.tbsten.cream.ksp.util.with
@@ -30,147 +31,191 @@ import me.tbsten.cream.ksp.util.with
 private val annotationName: String = CombineFrom::class.java.simpleName
 
 /**
- * One resolved `@CombineFrom` occurrence: its raw [annotation], the (deduped) [sources] it combines
- * ([primarySource] = the extension-function receiver), and the [funName] those resolve to.
- * `@CombineFrom` is `@Repeatable` and every occurrence becomes its own combine function, so each is
- * processed independently.
+ * One resolved `@CombineFrom` occurrence. `@CombineFrom` is `@Repeatable` and every occurrence
+ * becomes its own combine function (a different source set yields different parameter types, so
+ * same-named functions coexist as overloads), so each is processed independently.
  */
 private data class CombineFromOccurrence(
-    val annotation: KSAnnotation,
-    val sources: List<KSClassDeclaration>,
-    val primarySource: KSClassDeclaration,
+    /**
+     * Built from the raw annotation of *this* occurrence, so kdoc / visibility / funName are never
+     * a cross-occurrence merge.
+     */
+    val generateSourceAnnotation: CombineFromSourceAnnotation,
+    val overload: CombineFromOverload,
+)
+
+/**
+ * What tells two generated functions of one target apart. Two occurrences collide as a
+ * redeclaration only when they emit the SAME overload: identical resolved [funName] AND identical
+ * ordered sources (they fix the signature; the target constructor params are constant). Different
+ * source sets coexist as overloads even under one name. Keyed on the source declarations
+ * themselves (not their full names) — the same equality the source dedupe relies on.
+ */
+private data class CombineFromOverload(
     val funName: String,
-) {
-    // Two occurrences collide as a redeclaration only when they emit the SAME overload: identical
-    // resolved funName AND identical ordered source list (the receiver = sources[0] and the leading
-    // parameter types = sources[1..] fix the signature; the target constructor params are constant).
-    // Different source sets coexist as overloads even under one name. Keyed on the source
-    // declarations themselves (not their full names) — the same equality the source dedupe relies on.
-    val overloadKey: Any
-        get() = funName to sources
-}
+    /** The extension-function receiver. */
+    val primarySource: KSClassDeclaration,
+    /** The types of the leading parameters. */
+    val otherSources: List<KSClassDeclaration>,
+)
 
 context(processContext: ProcessContext)
-internal fun processCombineFrom(): List<KSAnnotated> =
+internal fun processCombineFrom(): List<KSAnnotated> {
+    val (annotatedSymbols, invalidSymbols) =
+        processContext.resolver
+            .getSymbolsWithAnnotation(annotationName = CombineFrom::class.fullName)
+            .partition { it.validate() }
+
     with(
         a = processContext.logger,
         b = processContext.options,
     ) {
-        val (combineFromTargets, invalidCombineFromTargets) =
-            processContext.resolver
-                .getSymbolsWithAnnotation(
-                    annotationName = CombineFrom::class.fullName,
-                ).partition { it.validate() }
+        annotatedSymbols.forEach { generateCombineFromFunctions(annotated = it) }
+    }
 
-        combineFromTargets.forEach { target ->
-            val targetDeclaration =
-                target.asDeclarationOrReport(annotationName) ?: return@forEach
-            val targetClass =
-                targetDeclaration.resolveClassDeclarationOrReport(
-                    annotationName = annotationName,
-                    logger = processContext.logger,
-                ) ?: return@forEach
+    return invalidSymbols
+}
 
-            val combineFromAnnotations = target.annotationsOf(CombineFrom::class).toList()
-            if (combineFromAnnotations.isEmpty()) {
-                // Defensive: getSymbolsWithAnnotation matched but no @CombineFrom occurrence could be
-                // resolved (e.g. a broken classpath entry).
-                return@forEach
-            }
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun generateCombineFromFunctions(annotated: KSAnnotated) {
+    val targetDeclaration = annotated.asDeclarationOrReport(annotationName) ?: return
+    val targetClass =
+        targetDeclaration.resolveClassDeclarationOrReport(
+            annotationName = annotationName,
+            logger = logger,
+        ) ?: return
 
-            // Resolve every occurrence independently — sources are NOT flattened across occurrences.
-            // @CombineFrom is @Repeatable and each occurrence is its own combine function (a different
-            // source set yields different parameter types, so same-named functions coexist as
-            // overloads). Mirrors the per-occurrence @SealedCopy model.
-            val resolvedOccurrences =
-                combineFromAnnotations.map { annotation ->
-                    // Dedupe sources WITHIN one occurrence: @CombineFrom(A::class, A::class) would emit
-                    // two identically named parameters ("Conflicting declarations") and re-list the same
-                    // source in KDoc.
-                    val sources =
-                        sequenceOf(annotation)
-                            .resolveClassListOrReport(
-                                argumentName = "sources",
-                                annotationSimpleName = annotationName,
-                                anchorDeclaration = targetDeclaration,
-                            )?.distinct()
-                            ?: return@map null
-                    val primarySource = sources.firstOrNull()
-                    if (primarySource == null) {
-                        processContext.logger.reportCombineFromNoSources(targetDeclaration)
-                        return@map null
-                    }
-                    CombineFromOccurrence(
-                        annotation = annotation,
-                        sources = sources,
-                        primarySource = primarySource,
-                        funName =
-                            resolveFunName(
-                                funNameTemplate = annotation.funNameTemplate(),
-                                source = primarySource,
-                                target = targetClass,
-                                options = processContext.options,
-                            ),
-                    )
-                }
-            // Any occurrence that failed to resolve already reported a clean error; skip the whole
-            // target so no partial file is emitted.
-            if (resolvedOccurrences.any { it == null }) return@forEach
-            val occurrences = resolvedOccurrences.filterNotNull()
-
-            // All occurrences are written to one file, so two that would emit the same overload
-            // (same resolved funName + same sources) are a redeclaration — reject with a clean cream
-            // error rather than letting it fail at the user's compiler. Mirrors @SealedCopy's
-            // duplicate-funName guard.
-            val duplicateOverload =
-                occurrences
-                    .groupBy { it.overloadKey }
-                    .values
-                    .firstOrNull { it.size > 1 }
-                    ?.first()
-            if (duplicateOverload != null) {
-                processContext.logger.reportCombineFromDuplicateOverload(
+    val resolvedOccurrences =
+        annotated
+            .annotationsOf(CombineFrom::class)
+            .map { annotation ->
+                annotation.toCombineFromOccurrenceOrReport(
                     targetDeclaration = targetDeclaration,
                     targetClass = targetClass,
-                    duplicate = duplicateOverload,
                 )
-                return@forEach
-            }
+            }.toList()
+    // Defensive: getSymbolsWithAnnotation matched but no @CombineFrom occurrence could be resolved
+    // (e.g. a broken classpath entry).
+    if (resolvedOccurrences.isEmpty()) return
+    // Any occurrence that failed to resolve already reported a clean error; skip the whole
+    // target so no partial file is emitted.
+    if (resolvedOccurrences.any { it == null }) return
+    val occurrences = resolvedOccurrences.filterNotNull()
 
-            processContext.codeGenerator
-                .createNewKotlinFile(
-                    dependencies =
-                        Dependencies(
-                            aggregating = true,
-                            targetDeclaration.containingFileOrThrow(),
-                        ),
-                    packageName = targetClass.packageName,
-                    fileName = "CombineFrom__${targetClass.underPackageName}",
-                ) {
-                    occurrences.forEach { occurrence ->
-                        val primarySource = occurrence.primarySource
-                        val otherSources = occurrence.sources.drop(1)
-
-                        // Pass the raw per-occurrence annotation: @CombineFrom is @Repeatable and each
-                        // occurrence is its own combine function, so GSA must read kdoc / visibility /
-                        // funName from *this* occurrence rather than a cross-occurrence merge.
-                        val generateSourceAnnotation = CombineFromSourceAnnotation(annotation = occurrence.annotation)
-                        it.appendCombineToFunction(
-                            primarySource = primarySource,
-                            otherSources = otherSources,
-                            target = targetClass,
-                            generateSourceAnnotation = generateSourceAnnotation,
-                            findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
-                            isExcluded = generateSourceAnnotation.isExcluded,
-                            skipsObjectTarget = generateSourceAnnotation.skipsObjectTarget(processContext.options.notCopyToObject),
-                            omitPackages = omitPackagesFor(primarySource.packageName),
-                        )
-                    }
-                }
-        }
-
-        return invalidCombineFromTargets
+    val duplicateOverload = occurrences.duplicateOverloadOrNull()
+    if (duplicateOverload != null) {
+        logger.reportCombineFromDuplicateOverload(
+            targetDeclaration = targetDeclaration,
+            targetClass = targetClass,
+            duplicate = duplicateOverload,
+        )
+        return
     }
+
+    writeCombineFromFile(
+        targetDeclaration = targetDeclaration,
+        targetClass = targetClass,
+        occurrences = occurrences,
+    )
+}
+
+/**
+ * All occurrences are written to one file, so two that would emit the same overload (same resolved
+ * funName + same sources) are a redeclaration — rejected with a clean cream error rather than
+ * letting it fail at the user's compiler. Mirrors `@SealedCopy`'s duplicate-funName guard.
+ */
+private fun List<CombineFromOccurrence>.duplicateOverloadOrNull(): CombineFromOverload? =
+    groupingBy { it.overload }
+        .eachCount()
+        .entries
+        .firstOrNull { 1 < it.value }
+        ?.key
+
+/**
+ * Resolve this single `@CombineFrom` occurrence — sources are NOT flattened across occurrences. On
+ * any user-misuse error, reports a clean positioned `COMPILATION_ERROR` and returns `null`.
+ */
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun KSAnnotation.toCombineFromOccurrenceOrReport(
+    targetDeclaration: KSDeclaration,
+    targetClass: KSClassDeclaration,
+): CombineFromOccurrence? {
+    // Dedupe sources WITHIN one occurrence: @CombineFrom(A::class, A::class) would emit
+    // two identically named parameters ("Conflicting declarations") and re-list the same
+    // source in KDoc.
+    val sources =
+        sequenceOf(this)
+            .resolveClassListOrReport(
+                argumentName = "sources",
+                annotationSimpleName = annotationName,
+                anchorDeclaration = targetDeclaration,
+            )?.distinct()
+            ?: return null
+    val primarySource = sources.firstOrNull()
+    if (primarySource == null) {
+        logger.reportCombineFromNoSources(targetDeclaration)
+        return null
+    }
+    val funName =
+        resolveFunName(
+            funNameTemplate = funNameTemplate(),
+            source = primarySource,
+            target = targetClass,
+            options = options,
+        )
+    return CombineFromOccurrence(
+        generateSourceAnnotation = CombineFromSourceAnnotation(annotation = this),
+        overload =
+            CombineFromOverload(
+                funName = funName,
+                primarySource = primarySource,
+                otherSources = sources.drop(1),
+            ),
+    )
+}
+
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun writeCombineFromFile(
+    targetDeclaration: KSDeclaration,
+    targetClass: KSClassDeclaration,
+    occurrences: List<CombineFromOccurrence>,
+) {
+    processContext.codeGenerator.createNewKotlinFile(
+        dependencies =
+            Dependencies(
+                aggregating = true,
+                targetDeclaration.containingFileOrThrow(),
+            ),
+        packageName = targetClass.packageName,
+        fileName = "CombineFrom__${targetClass.underPackageName}",
+    ) { appender ->
+        occurrences.forEach { occurrence ->
+            val generateSourceAnnotation = occurrence.generateSourceAnnotation
+            val primarySource = occurrence.overload.primarySource
+            appender.appendCombineToFunction(
+                primarySource = primarySource,
+                otherSources = occurrence.overload.otherSources,
+                target = targetClass,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
+                isExcluded = generateSourceAnnotation.isExcluded,
+                skipsObjectTarget = generateSourceAnnotation.skipsObjectTarget(options.notCopyToObject),
+                omitPackages = omitPackagesFor(primarySource.packageName),
+            )
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Diagnostic helpers
@@ -190,16 +235,12 @@ private fun KSPLogger.reportCombineFromNoSources(targetDeclaration: KSDeclaratio
 private fun KSPLogger.reportCombineFromDuplicateOverload(
     targetDeclaration: KSDeclaration,
     targetClass: KSClassDeclaration,
-    duplicate: CombineFromOccurrence,
+    duplicate: CombineFromOverload,
 ) {
     // Spell out the colliding overload so the user can see WHICH function is duplicated: the
-    // extension receiver (sources[0]) and the leading parameter types (sources[1..]).
-    val receiver =
-        duplicate.sources
-            .first()
-            .simpleName
-            .asString()
-    val parameterTypes = duplicate.sources.drop(1).joinToString { it.simpleName.asString() }
+    // extension receiver and the leading parameter types.
+    val receiver = duplicate.primarySource.simpleName.asString()
+    val parameterTypes = duplicate.otherSources.joinToString { it.simpleName.asString() }
     val overload = "$receiver.${duplicate.funName}($parameterTypes)"
     reportCreamError(
         exception =

@@ -4,6 +4,7 @@ import com.google.devtools.ksp.isAbstract
 import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.validate
@@ -20,9 +21,11 @@ import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveSealedCopyFunName
 import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.core.sealedCopy.SealedCopyViaError
 import me.tbsten.cream.ksp.core.sealedCopy.appendSealedCopyFunction
 import me.tbsten.cream.ksp.core.sealedCopy.collectAbstractProperties
 import me.tbsten.cream.ksp.core.sealedCopy.collectSealedCopyViaErrors
+import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.ksp.collectConcreteSubclasses
 import me.tbsten.cream.ksp.util.ksp.containingFileOrThrow
 import me.tbsten.cream.ksp.util.ksp.getArgument
@@ -32,140 +35,185 @@ import me.tbsten.cream.ksp.util.with
 
 private val annotationName: String = SealedCopy::class.java.simpleName
 
+/**
+ * One `@SealedCopy` occurrence. `@SealedCopy` is `@Repeatable` and each occurrence is its own
+ * variant, with kdoc / visibility / funName of its own.
+ */
+private data class SealedCopyVariant(
+    val funName: String,
+    val nonCopyableStrategy: NonCopyableStrategy,
+    val generateSourceAnnotation: SealedCopySourceAnnotation,
+)
+
 context(processContext: ProcessContext)
-internal fun processSealedCopy(): List<KSAnnotated> =
+internal fun processSealedCopy(): List<KSAnnotated> {
+    val (annotatedSymbols, invalidSymbols) =
+        processContext.resolver
+            .getSymbolsWithAnnotation(annotationName = SealedCopy::class.fullName)
+            .partition { it.validate() }
+
     with(
         a = processContext.logger,
         b = processContext.options,
     ) {
-        val (sealedCopyTargets, invalidSealedCopyTargets) =
-            processContext.resolver
-                .getSymbolsWithAnnotation(
-                    annotationName = SealedCopy::class.fullName,
-                ).partition { it.validate() }
-
-        sealedCopyTargets.forEach { annotated ->
-            if (annotated !is KSClassDeclaration) {
-                processContext.logger.reportSealedCopyNotADeclaration(annotated)
-                return@forEach
-            }
-            if (!annotated.isSealed()) {
-                processContext.logger.reportSealedCopyNotSealed(annotated)
-                return@forEach
-            }
-
-            // Read directly from KSAnnotation rather than via getAnnotationsByType:
-            // the typed proxy throws NoSuchElementException on AA-backed KSP2 when
-            // accessing a field that wasn't given explicitly (the bare `@SealedCopy`
-            // case). The raw arguments list correctly omits absent values, letting us
-            // fall back to the documented defaults.
-            val sealedAnnotations =
-                annotated.annotations
-                    .filter {
-                        it.annotationType
-                            .resolve()
-                            .declaration.fullName == SealedCopy::class.qualifiedName
-                    }.toList()
-            if (sealedAnnotations.isEmpty()) {
-                // Defensive: getSymbolsWithAnnotation matched but no SealedCopy
-                // annotation could be resolved (e.g. broken classpath entry).
-                return@forEach
-            }
-
-            // Resolve and validate every stacked @SealedCopy funName up front, before opening the
-            // output file. @SealedCopy is @Repeatable and all variants are written to one file, so two
-            // annotations that resolve to the same name would emit conflicting overloads — reject that
-            // with a clear cream error instead of letting it fail at the user's compiler.
-            val annotationsWithFunName =
-                sealedAnnotations.map { sealedAnnotation ->
-                    sealedAnnotation to
-                        resolveSealedCopyFunName(
-                            funNameTemplate = sealedAnnotation.funNameTemplate(),
-                            sealedClass = annotated,
-                            options = processContext.options,
-                        )
-                }
-            val duplicateFunName =
-                annotationsWithFunName
-                    .groupingBy { (_, funName) -> funName }
-                    .eachCount()
-                    .entries
-                    .firstOrNull { it.value > 1 }
-                    ?.key
-            if (duplicateFunName != null) {
-                processContext.logger.reportSealedCopyDuplicateFunName(
-                    annotated = annotated,
-                    duplicateFunName = duplicateFunName,
-                )
-                return@forEach
-            }
-
-            // Warn for @SealedCopy.Exclude on non-abstract properties (no-op: they are not in copy())
-            annotated
-                .getAllProperties()
-                .filter { !it.isAbstract() && it.annotationsOf(SealedCopy.Exclude::class).any() }
-                .forEach { prop ->
-                    processContext.logger.warn(
-                        "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
-                        prop,
-                    )
-                }
-
-            // Validate @SealedCopy.Via delegates once per sealed class, not inside
-            // appendSealedCopyFunction: @SealedCopy is @Repeatable and each occurrence appends its
-            // own function, so validating per occurrence would report the same errors once per
-            // stacked annotation. A signature-mismatched delegate would generate a call that
-            // infinitely recurses (StackOverflowError) or fails at the user's compiler, so report
-            // positioned COMPILATION_ERRORs and generate nothing for this sealed class.
-            val abstractProperties = annotated.collectAbstractProperties()
-            val viaErrors =
-                annotated
-                    .collectConcreteSubclasses()
-                    .flatMap { it.collectSealedCopyViaErrors(abstractProperties) }
-                    .toList()
-            if (viaErrors.isNotEmpty()) {
-                viaErrors.forEach {
-                    processContext.logger.error(
-                        it.message,
-                        it.node,
-                    )
-                }
-                return@forEach
-            }
-
-            processContext.codeGenerator
-                .createNewKotlinFile(
-                    dependencies =
-                        Dependencies(
-                            aggregating = true,
-                            annotated.containingFileOrThrow(),
-                        ),
-                    packageName = annotated.packageName,
-                    fileName = "SealedCopy__${annotated.underPackageName}",
-                ) {
-                    annotationsWithFunName.forEach { (sealedAnnotation, funName) ->
-                        val nonCopyableStrategy =
-                            sealedAnnotation
-                                .getArgument<Any>("nonCopyableStrategy")
-                                ?.toNonCopyableStrategy()
-                                ?: NonCopyableStrategy.ERROR
-
-                        // Pass the raw per-occurrence annotation: @SealedCopy is @Repeatable and each
-                        // occurrence is its own variant, so GSA must read kdoc/visibility/funName from
-                        // *this* occurrence rather than a `getAnnotationsByType().first()` proxy.
-                        it.appendSealedCopyFunction(
-                            sealedClass = annotated,
-                            funName = funName,
-                            nonCopyableStrategy = nonCopyableStrategy,
-                            omitPackages = omitPackagesFor(annotated.packageName),
-                            generateSourceAnnotation = SealedCopySourceAnnotation(annotation = sealedAnnotation),
-                        )
-                    }
-                }
-        }
-
-        return invalidSealedCopyTargets
+        annotatedSymbols.forEach { generateSealedCopyFunctions(annotated = it) }
     }
+
+    return invalidSymbols
+}
+
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun generateSealedCopyFunctions(annotated: KSAnnotated) {
+    val sealedClass = annotated.asSealedClassOrReport() ?: return
+
+    val variants =
+        sealedClass
+            .annotationsOf(SealedCopy::class)
+            .map { it.toSealedCopyVariant(sealedClass = sealedClass) }
+            .toList()
+    // Defensive: getSymbolsWithAnnotation matched but no SealedCopy annotation could be resolved
+    // (e.g. broken classpath entry).
+    if (variants.isEmpty()) return
+
+    val duplicateFunName = variants.duplicateFunNameOrNull()
+    if (duplicateFunName != null) {
+        logger.reportSealedCopyDuplicateFunName(
+            sealedClass = sealedClass,
+            duplicateFunName = duplicateFunName,
+        )
+        return
+    }
+
+    warnIneffectiveSealedCopyExcludes(sealedClass)
+
+    val viaErrors = sealedClass.collectViaErrors()
+    if (viaErrors.isNotEmpty()) {
+        viaErrors.forEach {
+            logger.error(
+                it.message,
+                it.node,
+            )
+        }
+        return
+    }
+
+    writeSealedCopyFile(
+        sealedClass = sealedClass,
+        variants = variants,
+    )
+}
+
+/** This symbol as the sealed type `@SealedCopy` requires; reports an error and returns `null` for anything else. */
+context(logger: KSPLogger)
+private fun KSAnnotated.asSealedClassOrReport(): KSClassDeclaration? =
+    when {
+        this is KSClassDeclaration && isSealed() -> this
+        this is KSClassDeclaration -> {
+            logger.reportSealedCopyNotSealed(this)
+            null
+        }
+        else -> {
+            logger.reportSealedCopyNotADeclaration(this)
+            null
+        }
+    }
+
+/**
+ * Read from the raw [KSAnnotation] rather than via getAnnotationsByType: the typed proxy throws
+ * NoSuchElementException on AA-backed KSP2 when accessing a field that wasn't given explicitly (the
+ * bare `@SealedCopy` case). The raw arguments list correctly omits absent values, letting us fall
+ * back to the documented defaults. The proxy also cannot tell stacked occurrences apart.
+ */
+context(options: CreamOptions)
+private fun KSAnnotation.toSealedCopyVariant(sealedClass: KSClassDeclaration): SealedCopyVariant =
+    SealedCopyVariant(
+        funName =
+            resolveSealedCopyFunName(
+                funNameTemplate = funNameTemplate(),
+                sealedClass = sealedClass,
+                options = options,
+            ),
+        nonCopyableStrategy =
+            getArgument<Any>("nonCopyableStrategy")
+                ?.toNonCopyableStrategyOrNull()
+                ?: NonCopyableStrategy.ERROR,
+        generateSourceAnnotation = SealedCopySourceAnnotation(annotation = this),
+    )
+
+/**
+ * All variants are written to one file, so two annotations that resolve to the same name would emit
+ * conflicting overloads — rejected with a clear cream error instead of letting it fail at the
+ * user's compiler.
+ */
+private fun List<SealedCopyVariant>.duplicateFunNameOrNull(): String? =
+    groupingBy { it.funName }
+        .eachCount()
+        .entries
+        .firstOrNull { 1 < it.value }
+        ?.key
+
+/** Non-abstract properties are not in the generated `copy()`, so excluding one is a no-op. */
+context(logger: KSPLogger)
+private fun warnIneffectiveSealedCopyExcludes(sealedClass: KSClassDeclaration) {
+    sealedClass
+        .getAllProperties()
+        .filterNot { it.isAbstract() }
+        .filter { it.annotationsOf(SealedCopy.Exclude::class).any() }
+        .forEach { prop ->
+            logger.warn(
+                "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
+                prop,
+            )
+        }
+}
+
+/**
+ * The errors of every `@SealedCopy.Via` delegate in this sealed hierarchy. Collected once per sealed
+ * class, not inside appendSealedCopyFunction: each stacked `@SealedCopy` appends its own function,
+ * so validating per occurrence would report the same errors once per annotation. A
+ * signature-mismatched delegate would generate a call that infinitely recurses (StackOverflowError)
+ * or fails at the user's compiler, so nothing is generated for a sealed class that has any.
+ */
+private fun KSClassDeclaration.collectViaErrors(): List<SealedCopyViaError> {
+    val abstractProperties = collectAbstractProperties()
+    return collectConcreteSubclasses()
+        .flatMap { it.collectSealedCopyViaErrors(abstractProperties) }
+        .toList()
+}
+
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun writeSealedCopyFile(
+    sealedClass: KSClassDeclaration,
+    variants: List<SealedCopyVariant>,
+) {
+    processContext.codeGenerator.createNewKotlinFile(
+        dependencies =
+            Dependencies(
+                aggregating = true,
+                sealedClass.containingFileOrThrow(),
+            ),
+        packageName = sealedClass.packageName,
+        fileName = "SealedCopy__${sealedClass.underPackageName}",
+    ) { appender ->
+        variants.forEach { variant ->
+            appender.appendSealedCopyFunction(
+                sealedClass = sealedClass,
+                funName = variant.funName,
+                nonCopyableStrategy = variant.nonCopyableStrategy,
+                omitPackages = omitPackagesFor(sealedClass.packageName),
+                generateSourceAnnotation = variant.generateSourceAnnotation,
+            )
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Diagnostic helpers — each encapsulates one user-misuse error so call sites
@@ -200,10 +248,10 @@ private fun KSPLogger.reportSealedCopyNotSealed(annotated: KSClassDeclaration) {
 }
 
 private fun KSPLogger.reportSealedCopyDuplicateFunName(
-    annotated: KSClassDeclaration,
+    sealedClass: KSClassDeclaration,
     duplicateFunName: String,
 ) {
-    val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
+    val displayName = sealedClass.qualifiedName?.asString() ?: sealedClass.simpleName.asString()
     reportCreamError(
         exception =
             InvalidCreamUsageException(
@@ -217,7 +265,7 @@ private fun KSPLogger.reportSealedCopyDuplicateFunName(
                         "Give each @$annotationName a distinct funName, e.g. funName = \"copyOrNull\".",
                     ),
             ),
-        ksNode = annotated,
+        ksNode = sealedClass,
     )
 }
 
@@ -227,7 +275,7 @@ private fun KSPLogger.reportSealedCopyDuplicateFunName(
  * defensive fallback) and resolve it to a [NonCopyableStrategy] entry. Returns `null`
  * when the value's simple name does not match any entry.
  */
-private fun Any.toNonCopyableStrategy(): NonCopyableStrategy? {
+private fun Any.toNonCopyableStrategyOrNull(): NonCopyableStrategy? {
     val entryName =
         when (this) {
             is KSClassDeclaration -> simpleName.asString()
@@ -236,5 +284,5 @@ private fun Any.toNonCopyableStrategy(): NonCopyableStrategy? {
             is String -> this
             else -> return null
         }
-    return runCatching { NonCopyableStrategy.valueOf(entryName) }.getOrNull()
+    return NonCopyableStrategy.entries.firstOrNull { it.name == entryName }
 }
