@@ -1,6 +1,7 @@
 package me.tbsten.cream.ksp.feature.sealedCopy
 
 import io.kotest.core.spec.style.FreeSpec
+import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.feature.sealedCopy.scenario.counterSharedContextUseCase
 import me.tbsten.cream.ksp.feature.sealedCopy.scenario.excludeScenarios
 import me.tbsten.cream.ksp.feature.sealedCopy.scenario.feedRefreshUseCase
@@ -88,10 +89,11 @@ internal class SealedCopySnapshotTest :
                 b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(
                             inputs = scenario.files,
                             options = creamOptions,

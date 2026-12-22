@@ -9,6 +9,7 @@ import me.tbsten.cream.ksp.feature.childOptionals.scenario.propertyFilteringScen
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.propertyNameScenarios
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.sealedParentKindScenarios
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.visibilityScenarios
+import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
@@ -55,10 +56,11 @@ internal class ChildOptionalsSnapshotTest :
                 b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(
                             inputs = scenario.files,
                             options = creamOptions,

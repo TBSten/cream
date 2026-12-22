@@ -1,6 +1,7 @@
 package me.tbsten.cream.ksp.feature.parentOptional
 
 import io.kotest.core.spec.style.FreeSpec
+import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.deprecatedScenarios
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.genericsScenarios
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.hierarchyShapeScenarios
@@ -59,10 +60,11 @@ internal class ParentOptionalSnapshotTest :
                 b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(
                             inputs = scenario.files,
                             options = creamOptions,

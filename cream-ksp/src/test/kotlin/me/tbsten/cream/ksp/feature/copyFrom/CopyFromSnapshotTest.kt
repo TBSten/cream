@@ -15,6 +15,7 @@ import me.tbsten.cream.ksp.feature.copyFrom.scenario.sourceKindScenarios
 import me.tbsten.cream.ksp.feature.copyFrom.scenario.targetKindScenarios
 import me.tbsten.cream.ksp.feature.copyFrom.scenario.valueClassMappingScenarios
 import me.tbsten.cream.ksp.feature.copyFrom.scenario.visibilityScenarios
+import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
@@ -84,10 +85,11 @@ internal class CopyFromSnapshotTest :
                         b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
-                ).forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                ).forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
+                    testCaseName {
                         runCompileSnapshotTest(
                             inputs = scenario.files,
                             options = creamOptions,
