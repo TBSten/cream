@@ -18,20 +18,18 @@ import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 internal fun KSDeclaration.resolveToClassDeclaration(): KSClassDeclaration? =
     when (this) {
         is KSClassDeclaration -> this
-        is KSTypeAlias -> {
-            // Resolve the type alias to its underlying type
-            val underlyingType = this.type.resolve()
-            val underlyingDeclaration = underlyingType.declaration
-
-            // Recursively resolve in case of nested type aliases
-            underlyingDeclaration.resolveToClassDeclaration()
-        }
+        // An alias may point to another alias.
+        is KSTypeAlias ->
+            type
+                .resolve()
+                .declaration
+                .resolveToClassDeclaration()
         else -> null
     }
 
 /**
  * Build the [InvalidCreamUsageException] describing why this declaration could not be resolved to a
- * class. Single source of truth for the message used by [resolveClassDeclarationOrReport].
+ * class.
  */
 private fun KSDeclaration.unresolvableClassException(
     annotationName: String,
@@ -67,14 +65,15 @@ internal fun KSDeclaration.resolveClassDeclarationOrReport(
     context: String = "",
     ksNode: KSNode = this,
 ): KSClassDeclaration? {
-    val resolved = this.resolveToClassDeclaration()
+    val resolved = resolveToClassDeclaration()
     if (resolved == null) {
-        logger.error(
-            unresolvableClassException(
-                annotationName = annotationName,
-                context = context,
-            ).message.orEmpty(),
-            ksNode,
+        logger.reportCreamError(
+            exception =
+                unresolvableClassException(
+                    annotationName = annotationName,
+                    context = context,
+                ),
+            ksNode = ksNode,
         )
     }
     return resolved

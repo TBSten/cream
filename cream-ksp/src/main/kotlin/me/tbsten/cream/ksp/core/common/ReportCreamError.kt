@@ -18,20 +18,18 @@ import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
  * are shown and IDE navigation works. Pass `null` only for errors that have no source location
  * (e.g. an invalid KSP option, which comes from the build script, not the user's source).
  *
- * Mirrors the `reportRejection` helper used by the target-kind dispatcher
- * ([me.tbsten.cream.ksp.core.copyFun.appendCopyFunction]); both funnel cream's user-facing errors
- * through `logger.error` so every misuse surfaces the same way. After calling this, the caller
- * MUST stop processing the offending unit (e.g. `return@forEach`) so no partial file is emitted.
+ * After calling this, the caller MUST stop processing the offending unit (e.g. `return@forEach`) so
+ * no partial file is emitted.
  */
 internal fun KSPLogger.reportCreamError(
     exception: CreamException,
     ksNode: KSNode?,
 ) {
-    // CreamException always builds a non-null message; orEmpty() keeps the call non-null without
-    // an unsafe assertion.
-    error(
-        exception.message.orEmpty(),
-        ksNode,
+    this.error(
+        // CreamException always builds a non-null message; orEmpty() keeps the call non-null
+        // without an unsafe assertion.
+        message = exception.message.orEmpty(),
+        symbol = ksNode,
     )
 }
 

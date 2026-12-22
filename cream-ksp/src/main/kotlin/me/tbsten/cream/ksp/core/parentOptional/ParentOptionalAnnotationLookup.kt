@@ -17,9 +17,7 @@ import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
  * Find the `@ParentOptional` occurrence for this property, whether KSP surfaced it on the
  * property itself or on the corresponding primary-constructor parameter. `@ParentOptional`
  * targets `PROPERTY` only, but for a primary-constructor `val` the *syntactic* site is the
- * value parameter, and KSP2's AA backend may expose the raw [KSAnnotation] there. Shared by
- * both the `parentOptional` and `childOptionals` features (which must not depend on each
- * other), hence its home in `core/`.
+ * value parameter, and KSP2's AA backend may expose the raw [KSAnnotation] there.
  */
 internal fun KSPropertyDeclaration.parentOptionalAnnotationOrNull(): KSAnnotation? =
     annotationsOf(ParentOptional::class).firstOrNull()
@@ -41,12 +39,7 @@ internal fun KSPropertyDeclaration.correspondingConstructorParameter(): KSValueP
  * Whether a generated top-level accessor can read this property: only `public` / `internal`
  * properties qualify (a `private` / `protected` one is invisible from the generated file).
  */
-internal fun KSPropertyDeclaration.isAccessibleFromGeneratedAccessor(): Boolean =
-    getVisibility() in
-        setOf(
-            Visibility.PUBLIC,
-            Visibility.INTERNAL,
-        )
+internal fun KSPropertyDeclaration.isAccessibleFromGeneratedAccessor(): Boolean = isVisibleFromGeneratedFile()
 
 /**
  * Whether this is a (member) *extension* property (`val String.ext: Int get() = ...`). The
@@ -89,12 +82,21 @@ internal fun KSClassDeclaration.isAccessibleFromGeneratedAccessor(): Boolean = f
 
 /** The innermost class in [classChain] the generated file cannot reference, or `null` when all are visible. */
 internal fun KSClassDeclaration.firstInaccessibleClassOrNull(): KSClassDeclaration? =
-    classChain().firstOrNull {
-        it.getVisibility() !in
-            setOf(
-                Visibility.PUBLIC,
-                Visibility.INTERNAL,
-            )
+    classChain()
+        .filterNot { it.isVisibleFromGeneratedFile() }
+        .firstOrNull()
+
+private fun KSDeclaration.isVisibleFromGeneratedFile(): Boolean =
+    when (getVisibility()) {
+        Visibility.PUBLIC,
+        Visibility.INTERNAL,
+        -> true
+
+        Visibility.PRIVATE,
+        Visibility.PROTECTED,
+        Visibility.LOCAL,
+        Visibility.JAVA_PACKAGE,
+        -> false
     }
 
 /** This class followed by its enclosing classes, innermost first. */

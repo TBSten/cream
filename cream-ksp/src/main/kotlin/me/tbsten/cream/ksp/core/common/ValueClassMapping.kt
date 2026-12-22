@@ -121,9 +121,21 @@ context(options: CreamOptions)
 internal fun KSValueParameter.findValueClassConversionOutcome(
     source: KSClassDeclaration,
     findMappedSourceProperty: FindMappedSourceProperty,
+): ValueClassConversionOutcome =
+    when {
+        isVararg -> ValueClassConversionOutcome.None
+        options.autoValueClassMapping ->
+            probeValueClassConversion(
+                source = source,
+                findMappedSourceProperty = findMappedSourceProperty,
+            )
+        else -> ValueClassConversionOutcome.None
+    }
+
+private fun KSValueParameter.probeValueClassConversion(
+    source: KSClassDeclaration,
+    findMappedSourceProperty: FindMappedSourceProperty,
 ): ValueClassConversionOutcome {
-    if (!options.autoValueClassMapping) return ValueClassConversionOutcome.None
-    if (isVararg) return ValueClassConversionOutcome.None
     val parameterName = name?.asString() ?: return ValueClassConversionOutcome.None
 
     val targetType = type.resolve()

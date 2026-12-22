@@ -16,34 +16,39 @@ import com.google.devtools.ksp.symbol.Visibility
 private const val MaxValueClassConversionDepth = 8
 
 /**
- * The outcome for one (parameter type, candidate source property) pair. Unwrap is probed first and
- * wins (see [findValueClassConversionOutcome]), but a wrap [ValueClassConversionOutcome.Applied]
- * still beats an unwrap near miss, so a real conversion is never lost to a warning.
+ * The outcome for one (parameter type, candidate source property) pair. Unwrap wins over wrap (see
+ * [findValueClassConversionOutcome]), but a wrap [ValueClassConversionOutcome.Applied] still beats
+ * an unwrap near miss, so a real conversion is never lost to a warning.
  */
 internal fun conversionOutcomeFor(
     parameterName: String,
     targetType: KSType,
     sourceProperty: KSPropertyDeclaration,
 ): ValueClassConversionOutcome {
-    val sourceType = sourceProperty.type.resolve()
     val unwrap =
         unwrapOutcome(
             parameterName = parameterName,
             targetType = targetType,
-            sourceType = sourceType,
             sourceProperty = sourceProperty,
         )
-    if (unwrap is ValueClassConversionOutcome.Applied) return unwrap
     val wrap =
         wrapOutcome(
             parameterName = parameterName,
             targetType = targetType,
-            sourceType = sourceType,
             sourceProperty = sourceProperty,
         )
-    if (wrap is ValueClassConversionOutcome.Applied) return wrap
-    return unwrap.takeIf { it !is ValueClassConversionOutcome.None } ?: wrap
+    return when (unwrap) {
+        is ValueClassConversionOutcome.Applied -> unwrap
+        is ValueClassConversionOutcome.NearMiss -> wrap as? ValueClassConversionOutcome.Applied ?: unwrap
+        is ValueClassConversionOutcome.None -> wrap
+    }
 }
+
+/** One value class to construct, and the type its constructor call is rendered from. */
+private class WrapLayer(
+    val valueClass: KSClassDeclaration,
+    val type: KSType,
+)
 
 /**
  * Peels the target type one value-class layer at a time (`V2` -> `V1` -> `String`) until a layer's
@@ -54,76 +59,88 @@ internal fun conversionOutcomeFor(
 private fun wrapOutcome(
     parameterName: String,
     targetType: KSType,
-    sourceType: KSType,
     sourceProperty: KSPropertyDeclaration,
 ): ValueClassConversionOutcome {
-    val layers = mutableListOf<KSType>()
+    val sourceType = sourceProperty.type.resolve()
+    val layers = mutableListOf<WrapLayer>()
     val visited = mutableSetOf<String>()
-    var constructorsAccessible = true
-    var inaccessible: KSClassDeclaration? = null
     var current = targetType
     while (layers.size < MaxValueClassConversionDepth) {
         val valueClass = current.asEligibleValueClass(visited) ?: return ValueClassConversionOutcome.None
-        if (!valueClass.hasAccessiblePrimaryConstructor()) {
-            constructorsAccessible = false
-            if (inaccessible == null) inaccessible = valueClass
-        }
         val underlyingType =
             valueClass
                 .valueClassUnderlyingParameter()
                 ?.type
                 ?.resolve()
                 ?: return ValueClassConversionOutcome.None
-        // Render from the resolved declaration, not the alias, so a typealias parameter type still
-        // produces a valid constructor call. Eligible value classes are non-generic.
-        layers += if (current.declaration is KSTypeAlias) valueClass.asStarProjectedType() else current
+        layers +=
+            WrapLayer(
+                valueClass = valueClass,
+                // Render from the resolved declaration, not the alias, so a typealias parameter type
+                // still produces a valid constructor call. Eligible value classes are non-generic.
+                type = if (current.declaration is KSTypeAlias) valueClass.asStarProjectedType() else current,
+            )
 
         if (underlyingType.isAssignableFrom(sourceType)) {
-            if (!constructorsAccessible) {
-                return inaccessibleConstructorNearMiss(
-                    parameterName = parameterName,
-                    valueClass = inaccessible,
-                    sourceProperty = sourceProperty,
-                )
-            }
-            return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Wrap(
-                    sourceProperty = sourceProperty,
-                    layers = layers.toList(),
-                    useSafeCall = false,
-                ),
+            return layers.toWrapOutcome(
+                parameterName = parameterName,
+                sourceProperty = sourceProperty,
+                useSafeCall = false,
             )
         }
         if (sourceType.isMarkedNullable && underlyingType.isAssignableFrom(sourceType.makeNotNullable())) {
-            if (!targetType.isMarkedNullable) {
-                return ValueClassConversionOutcome.NearMiss(
+            return if (targetType.isMarkedNullable) {
+                layers.toWrapOutcome(
+                    parameterName = parameterName,
+                    sourceProperty = sourceProperty,
+                    useSafeCall = true,
+                )
+            } else {
+                nearMiss(
+                    parameterName = parameterName,
                     candidate = sourceProperty,
-                    message =
-                        "Automatic value class mapping for '$parameterName' skipped: " +
-                            "source property '${sourceProperty.simpleName.asString()}' is nullable " +
+                    reason =
+                        "source property '${sourceProperty.simpleName.asString()}' is nullable " +
                             "but the parameter type is non-null. " +
                             "Make the parameter nullable or pass the value explicitly.",
                 )
             }
-            if (!constructorsAccessible) {
-                return inaccessibleConstructorNearMiss(
-                    parameterName = parameterName,
-                    valueClass = inaccessible,
-                    sourceProperty = sourceProperty,
-                )
-            }
-            return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Wrap(
-                    sourceProperty = sourceProperty,
-                    layers = layers.toList(),
-                    useSafeCall = true,
-                ),
-            )
         }
         current = underlyingType
     }
     return ValueClassConversionOutcome.None
 }
+
+/** Wraps through every one of these layers, unless generated code cannot call one of the constructors. */
+private fun List<WrapLayer>.toWrapOutcome(
+    parameterName: String,
+    sourceProperty: KSPropertyDeclaration,
+    useSafeCall: Boolean,
+): ValueClassConversionOutcome {
+    val inaccessibleLayer = filterNot { it.valueClass.hasAccessiblePrimaryConstructor() }.firstOrNull()
+    if (inaccessibleLayer != null) {
+        return nearMiss(
+            parameterName = parameterName,
+            candidate = sourceProperty,
+            reason =
+                "the primary constructor of value class '${inaccessibleLayer.valueClass.simpleName.asString()}' " +
+                    "is not accessible from generated code.",
+        )
+    }
+    return ValueClassConversionOutcome.Applied(
+        ValueClassConversion.Wrap(
+            sourceProperty = sourceProperty,
+            layers = map { it.type },
+            useSafeCall = useSafeCall,
+        ),
+    )
+}
+
+/** One [access] to the underlying property of [valueClass]. */
+private class UnwrapHop(
+    val valueClass: KSClassDeclaration,
+    val access: ValueClassConversion.UnderlyingAccess,
+)
 
 /**
  * Follows the source's underlying properties (`this.x.v1.value`) until the expression type is
@@ -133,58 +150,41 @@ private fun wrapOutcome(
 private fun unwrapOutcome(
     parameterName: String,
     targetType: KSType,
-    sourceType: KSType,
     sourceProperty: KSPropertyDeclaration,
 ): ValueClassConversionOutcome {
-    val accessors = mutableListOf<ValueClassConversion.UnderlyingAccess>()
+    val hops = mutableListOf<UnwrapHop>()
     val visited = mutableSetOf<String>()
-    var accessible = true
-    var inaccessibleAccess: Pair<KSClassDeclaration, String>? = null
-    var current = sourceType
-    while (accessors.size < MaxValueClassConversionDepth) {
+    var current = sourceProperty.type.resolve()
+    while (hops.size < MaxValueClassConversionDepth) {
         val valueClass = current.asEligibleValueClass(visited) ?: return ValueClassConversionOutcome.None
         val underlying = valueClass.valueClassUnderlyingParameter() ?: return ValueClassConversionOutcome.None
         val underlyingName = underlying.name?.asString() ?: return ValueClassConversionOutcome.None
-        if (!valueClass.hasAccessibleUnderlyingProperty(underlyingName)) {
-            accessible = false
-            if (inaccessibleAccess == null) inaccessibleAccess = valueClass to underlyingName
-        }
         val viaSafeCall = current.isMarkedNullable
-        accessors +=
-            ValueClassConversion.UnderlyingAccess(
-                propertyName = underlyingName,
-                viaSafeCall = viaSafeCall,
+        hops +=
+            UnwrapHop(
+                valueClass = valueClass,
+                access =
+                    ValueClassConversion.UnderlyingAccess(
+                        propertyName = underlyingName,
+                        viaSafeCall = viaSafeCall,
+                    ),
             )
         val underlyingType = underlying.type.resolve()
         current = if (viaSafeCall) underlyingType.makeNullable() else underlyingType
 
         if (targetType.isAssignableFrom(current)) {
-            if (!accessible) {
-                val (owner, name) = inaccessibleAccess ?: (valueClass to underlyingName)
-                return ValueClassConversionOutcome.NearMiss(
-                    candidate = sourceProperty,
-                    message =
-                        "Automatic value class mapping for '$parameterName' skipped: " +
-                            "the underlying property '$name' of value class '${owner.simpleName.asString()}' " +
-                            "is not accessible from generated code.",
-                )
-            }
-            return ValueClassConversionOutcome.Applied(
-                ValueClassConversion.Unwrap(
-                    sourceProperty = sourceProperty,
-                    accessors = accessors.toList(),
-                ),
+            return hops.toUnwrapOutcome(
+                parameterName = parameterName,
+                sourceProperty = sourceProperty,
             )
         }
-        if (current.isMarkedNullable &&
-            !targetType.isMarkedNullable &&
-            targetType.isAssignableFrom(current.makeNotNullable())
-        ) {
-            return ValueClassConversionOutcome.NearMiss(
+        // A nullable parameter would have accepted the nullable value above, so this one is non-null.
+        if (current.isMarkedNullable && targetType.isAssignableFrom(current.makeNotNullable())) {
+            return nearMiss(
+                parameterName = parameterName,
                 candidate = sourceProperty,
-                message =
-                    "Automatic value class mapping for '$parameterName' skipped: " +
-                        "unwrapping '${sourceProperty.simpleName.asString()}' yields a nullable value " +
+                reason =
+                    "unwrapping '${sourceProperty.simpleName.asString()}' yields a nullable value " +
                         "but the parameter type is non-null. " +
                         "Make the parameter nullable or pass the value explicitly.",
             )
@@ -193,17 +193,39 @@ private fun unwrapOutcome(
     return ValueClassConversionOutcome.None
 }
 
-private fun inaccessibleConstructorNearMiss(
+/** Unwraps through every one of these hops, unless generated code cannot read one of the properties. */
+private fun List<UnwrapHop>.toUnwrapOutcome(
     parameterName: String,
-    valueClass: KSClassDeclaration?,
     sourceProperty: KSPropertyDeclaration,
+): ValueClassConversionOutcome {
+    val inaccessibleHop =
+        filterNot { it.valueClass.hasAccessibleUnderlyingProperty(it.access.propertyName) }.firstOrNull()
+    if (inaccessibleHop != null) {
+        return nearMiss(
+            parameterName = parameterName,
+            candidate = sourceProperty,
+            reason =
+                "the underlying property '${inaccessibleHop.access.propertyName}' " +
+                    "of value class '${inaccessibleHop.valueClass.simpleName.asString()}' " +
+                    "is not accessible from generated code.",
+        )
+    }
+    return ValueClassConversionOutcome.Applied(
+        ValueClassConversion.Unwrap(
+            sourceProperty = sourceProperty,
+            accessors = map { it.access },
+        ),
+    )
+}
+
+private fun nearMiss(
+    parameterName: String,
+    candidate: KSPropertyDeclaration,
+    reason: String,
 ): ValueClassConversionOutcome.NearMiss =
     ValueClassConversionOutcome.NearMiss(
-        candidate = sourceProperty,
-        message =
-            "Automatic value class mapping for '$parameterName' skipped: " +
-                "the primary constructor of value class '${valueClass?.simpleName?.asString()}' " +
-                "is not accessible from generated code.",
+        candidate = candidate,
+        message = "Automatic value class mapping for '$parameterName' skipped: $reason",
     )
 
 /**
@@ -213,35 +235,37 @@ private fun inaccessibleConstructorNearMiss(
  */
 private fun KSType.asEligibleValueClass(visited: MutableSet<String>): KSClassDeclaration? {
     val declaration = declaration.resolveToClassDeclaration() ?: return null
-    if (Modifier.VALUE !in declaration.modifiers) return null
-    if (declaration.typeParameters.isNotEmpty()) return null
     val qualifiedName = declaration.qualifiedName?.asString() ?: return null
-    if (!visited.add(qualifiedName)) return null
-    return declaration
+    val isEligible = Modifier.VALUE in declaration.modifiers && declaration.typeParameters.isEmpty()
+    return if (isEligible && visited.add(qualifiedName)) declaration else null
 }
 
 /** The `u` of `V(val u: U)`, or `null` for an erroneous or `expect` declaration without it. */
 private fun KSClassDeclaration.valueClassUnderlyingParameter(): KSValueParameter? = primaryConstructor?.parameters?.singleOrNull()
 
-/**
- * Generated files live in the processed module, so `internal` is callable for source declarations
- * (`containingFile != null`) but not for classpath ones — the library-to-library mapping case.
- */
-private fun KSClassDeclaration.hasAccessiblePrimaryConstructor(): Boolean =
-    when (primaryConstructor?.getVisibility()) {
-        Visibility.PUBLIC -> true
-        Visibility.INTERNAL -> containingFile != null
-        else -> false
-    }
+private fun KSClassDeclaration.hasAccessiblePrimaryConstructor(): Boolean = isMemberAccessible(memberVisibility = primaryConstructor?.getVisibility())
 
-/** [hasAccessiblePrimaryConstructor]'s counterpart for the unwrap-side property read. */
 private fun KSClassDeclaration.hasAccessibleUnderlyingProperty(underlyingName: String): Boolean {
-    val property =
-        getAllProperties().firstOrNull { it.simpleName.asString() == underlyingName }
-            ?: return false
-    return when (property.getVisibility()) {
-        Visibility.PUBLIC -> true
-        Visibility.INTERNAL -> containingFile != null
-        else -> false
-    }
+    val property = getAllProperties().find { it.simpleName.asString() == underlyingName }
+    return isMemberAccessible(memberVisibility = property?.getVisibility())
 }
+
+/**
+ * Whether generated code can use a member of this class that has [memberVisibility] (`null` when
+ * the class has no such member). Generated files live in the processed module, so `internal` is
+ * accessible for source declarations (`containingFile != null`) but not for classpath ones — the
+ * library-to-library mapping case.
+ */
+private fun KSClassDeclaration.isMemberAccessible(memberVisibility: Visibility?): Boolean =
+    when (memberVisibility) {
+        Visibility.PUBLIC -> true
+
+        Visibility.INTERNAL -> containingFile != null
+
+        Visibility.PRIVATE,
+        Visibility.PROTECTED,
+        Visibility.LOCAL,
+        Visibility.JAVA_PACKAGE,
+        null,
+        -> false
+    }

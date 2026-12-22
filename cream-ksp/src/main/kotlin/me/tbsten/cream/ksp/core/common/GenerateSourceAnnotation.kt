@@ -3,6 +3,7 @@ package me.tbsten.cream.ksp.core.common
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSDeclaration
 import me.tbsten.cream.CopyVisibility
+import me.tbsten.cream.ksp.util.ksp.KspSymbolInformationMissingException
 import kotlin.reflect.KClass
 
 /**
@@ -30,12 +31,6 @@ import kotlin.reflect.KClass
  * rather than by an exhaustive `when`, so an implementation defined outside this package plugs into
  * the same generators. Every rule has a "does nothing special" default, so an implementation only
  * overrides the ones its annotation actually needs.
- *
- * cream's own eight implementations live next to this file: [CopyToSourceAnnotation] /
- * [CopyFromSourceAnnotation] / [CopyToChildrenSourceAnnotation] / [SealedCopySourceAnnotation] in
- * `CopySourceAnnotation.kt`, [CombineToSourceAnnotation] / [CombineFromSourceAnnotation] in
- * `CombineSourceAnnotation.kt`, and [CopyMappingSourceAnnotation] /
- * [CombineMappingSourceAnnotation] in `MappingSourceAnnotation.kt`.
  */
 internal interface GenerateSourceAnnotation {
     /** Raw annotation occurrence this generation was triggered by. */
@@ -54,7 +49,10 @@ internal interface GenerateSourceAnnotation {
     val annotatedDeclaration: KSDeclaration
         get() =
             annotation.parent as? KSDeclaration
-                ?: error("@$annotationSimpleName is not attached to a declaration")
+                ?: throw KspSymbolInformationMissingException(
+                    symbol = annotation,
+                    missingInformation = "annotated declaration",
+                )
 
     /** User-provided KDoc description (`kdoc.description`); empty when absent. */
     val kdocDescription: String get() = annotation.extractKDoc().description

@@ -7,7 +7,6 @@ import me.tbsten.cream.ksp.core.common.appendExample
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.toModifierString
-import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.options.CreamOptions
 
 context(options: CreamOptions)
@@ -31,13 +30,10 @@ internal fun Appendable.appendCombineToObjectFunction(
         generateSourceAnnotation = generateSourceAnnotation,
         funName = funName,
     )
-    appendLine(
-        "${generateSourceAnnotation.visibility.toModifierString(targetObject)} fun ${primarySource.fullName}.$funName(${
-            otherSources.joinToString(", ") { otherSource ->
-                "${otherSource.underPackageName.replaceFirstChar { it.lowercase() }}: ${otherSource.fullName}"
-            }
-        }) = ${targetObject.fullName}",
-    )
+    val visibilityModifier = generateSourceAnnotation.visibility.toModifierString(targetObject)
+    val otherSourceParameters =
+        otherSources.joinToString(", ") { otherSource -> "${otherSource.lowerCamelName()}: ${otherSource.fullName}" }
+    appendLine("$visibilityModifier fun ${primarySource.fullName}.$funName($otherSourceParameters) = ${targetObject.fullName}")
 }
 
 private fun Appendable.appendCombineToObjectKDoc(

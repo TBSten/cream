@@ -104,8 +104,8 @@ internal data class CopyToChildrenSourceAnnotation(
  *
  * Every generation rule keeps its default, and it supplies no [FindMappedSourceProperty] /
  * [IsExcluded] at all: `@SealedCopy` never resolves defaults through [findMatchedProperty] (its
- * `Map` has Via-parameter semantics handled in `core/sealedCopy`), and its `@Exclude` is applied in
- * `appendSealedCopyHeader`.
+ * `Map` has Via-parameter semantics) or its `@Exclude` through [isExcludedFromCopy]; `core/sealedCopy`
+ * handles both.
  */
 internal data class SealedCopySourceAnnotation(
     override val annotation: KSAnnotation,

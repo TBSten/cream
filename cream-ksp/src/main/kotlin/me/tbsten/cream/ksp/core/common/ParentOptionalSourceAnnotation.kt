@@ -53,9 +53,13 @@ internal data class ParentOptionalSourceAnnotation(
 
     override val visibility: CopyVisibility
         get() =
-            super.visibility.takeIf { it != CopyVisibility.INHERIT }
-                ?: sweep?.visibility
-                ?: CopyVisibility.INHERIT
+            when (val ownVisibility = super.visibility) {
+                CopyVisibility.INHERIT -> sweep?.visibility ?: CopyVisibility.INHERIT
+
+                CopyVisibility.PUBLIC,
+                CopyVisibility.INTERNAL,
+                -> ownVisibility
+            }
 
     override val kdocDescription: String
         get() = super.kdocDescription.ifEmpty { sweep?.kdocDescription.orEmpty() }
@@ -88,11 +92,13 @@ internal data class ChildOptionalsSourceAnnotation(
 }
 
 /** This `@ParentOptional`'s own `propertyName` template, or `null` when left at the token. */
-private fun KSAnnotation.parentOptionalPropertyNameOrNull(): String? = getArgument(ParentOptional::propertyName)?.takeIf { it != DefaultAccessorPropertyName }
+private fun KSAnnotation.parentOptionalPropertyNameOrNull(): String? =
+    getArgument(ParentOptional::propertyName)
+        ?.takeIf { it != DefaultAccessorPropertyName }
 
 /** Substitute [DefaultAccessorPropertyName] in this template with [property]'s own name. */
 private fun String.resolveAccessorName(property: KSPropertyDeclaration): String =
     replace(
-        DefaultAccessorPropertyName,
-        property.simpleName.asString(),
+        oldValue = DefaultAccessorPropertyName,
+        newValue = property.simpleName.asString(),
     )

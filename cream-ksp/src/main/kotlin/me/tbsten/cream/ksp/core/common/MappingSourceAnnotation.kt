@@ -34,11 +34,13 @@ internal data class CopyMappingSourceAnnotation(
     val excludes: List<String>
         get() {
             val names = annotation.extractExcludes()
-            if (!reversed) return names
-            val mappings = annotation.extractPropertyMappings()
-            return names.map { name ->
-                mappings.firstOrNull { it.targetProperty == name }?.sourceProperty ?: name
+            if (reversed) {
+                val mappings = annotation.extractPropertyMappings()
+                return names.map { name ->
+                    mappings.find { it.targetProperty == name }?.sourceProperty ?: name
+                }
             }
+            return names
         }
 
     val findMappedSourceProperty: FindMappedSourceProperty =

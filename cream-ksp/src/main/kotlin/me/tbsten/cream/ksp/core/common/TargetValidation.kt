@@ -55,13 +55,13 @@ internal enum class CopyTargetRejection(
         InvalidCreamUsageException(
             message =
                 message.replace(
-                    "%s",
-                    targetFullName,
+                    oldValue = "%s",
+                    newValue = targetFullName,
                 ),
             solution =
                 solution.replace(
-                    "%s",
-                    targetFullName,
+                    oldValue = "%s",
+                    newValue = targetFullName,
                 ),
         )
 }

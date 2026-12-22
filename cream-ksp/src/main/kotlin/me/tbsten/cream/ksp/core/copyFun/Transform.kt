@@ -9,30 +9,9 @@ import me.tbsten.cream.ksp.core.common.GenerateSourceAnnotation
 import me.tbsten.cream.ksp.core.common.IsExcluded
 import me.tbsten.cream.ksp.core.common.concreteClassRejection
 import me.tbsten.cream.ksp.core.common.fullName
+import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.ksp.isSealed
-
-/**
- * Report a target that cannot be a copy target.
- *
- * The rejection is emitted as a clean compilation error via [KSPLogger.error] (a normal
- * `COMPILATION_ERROR` that never leaves a half-written generated file), with the offending [target]
- * attached as the [com.google.devtools.ksp.symbol.KSNode] so the diagnostic carries the file/line
- * location and IDE navigation works.
- */
-context(logger: KSPLogger)
-private fun reportRejection(
-    rejection: CopyTargetRejection,
-    target: KSClassDeclaration,
-) {
-    val exception = rejection.asException(target.fullName)
-    // CreamException always builds a non-null message; orEmpty() keeps the call non-null without
-    // an unsafe assertion.
-    logger.error(
-        exception.message.orEmpty(),
-        target,
-    )
-}
 
 /**
  * Emit the copy function(s) from [source] into [target], dispatching on the target's kind.
@@ -55,71 +34,58 @@ internal fun Appendable.appendCopyFunction(
     skipsObjectTarget: Boolean,
     omitPackages: List<String>,
 ) {
+    // A sealed class or interface cannot be instantiated directly; fan out to its concrete
+    // subclasses. This must come BEFORE concreteClassRejection() because a sealed class is also
+    // abstract and the abstract check would pre-empt it.
+    if (target.isSealed()) {
+        appendCopyToSealedClassFunction(
+            source = source,
+            targetClass = target,
+            generateSourceAnnotation = generateSourceAnnotation,
+            findMappedSourceProperty = findMappedSourceProperty,
+            isExcluded = isExcluded,
+            skipsObjectTarget = skipsObjectTarget,
+            omitPackages = omitPackages,
+        )
+        return
+    }
+
     when (target.classKind) {
         ClassKind.CLASS,
         ClassKind.ANNOTATION_CLASS,
-        ->
-            if (target.isSealed()) {
-                // A sealed class, like a sealed interface, cannot be instantiated directly; fan out
-                // to its concrete subclasses. The sealed check must come BEFORE concreteClassRejection()
-                // because a sealed class is also abstract and the abstract check would pre-empt it.
-                appendCopyToSealedClassFunction(
+        -> {
+            val rejection = target.concreteClassRejection()
+            if (rejection == null) {
+                appendCopyToClassFunction(
                     source = source,
                     targetClass = target,
                     generateSourceAnnotation = generateSourceAnnotation,
                     findMappedSourceProperty = findMappedSourceProperty,
                     isExcluded = isExcluded,
-                    skipsObjectTarget = skipsObjectTarget,
-                    omitPackages = omitPackages,
-                )
-            } else {
-                when (val rejection = target.concreteClassRejection()) {
-                    null ->
-                        appendCopyToClassFunction(
-                            source = source,
-                            targetClass = target,
-                            generateSourceAnnotation = generateSourceAnnotation,
-                            findMappedSourceProperty = findMappedSourceProperty,
-                            isExcluded = isExcluded,
-                            omitPackages = omitPackages,
-                        )
-
-                    else ->
-                        reportRejection(
-                            rejection = rejection,
-                            target = target,
-                        )
-                }
-            }
-
-        ClassKind.OBJECT ->
-            if (!skipsObjectTarget) {
-                appendCopyToObjectFunction(
-                    source = source,
-                    targetObject = target,
-                    generateSourceAnnotation = generateSourceAnnotation,
-                )
-            }
-
-        // A sealed interface fans out to its concrete subclasses; a non-sealed interface cannot
-        // be a copy target.
-        ClassKind.INTERFACE ->
-            if (target.isSealed()) {
-                appendCopyToSealedClassFunction(
-                    source = source,
-                    targetClass = target,
-                    generateSourceAnnotation = generateSourceAnnotation,
-                    findMappedSourceProperty = findMappedSourceProperty,
-                    isExcluded = isExcluded,
-                    skipsObjectTarget = skipsObjectTarget,
                     omitPackages = omitPackages,
                 )
             } else {
                 reportRejection(
-                    rejection = CopyTargetRejection.NON_SEALED_INTERFACE,
+                    rejection = rejection,
                     target = target,
                 )
             }
+        }
+
+        ClassKind.OBJECT -> {
+            if (skipsObjectTarget) return
+            appendCopyToObjectFunction(
+                source = source,
+                targetObject = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+            )
+        }
+
+        ClassKind.INTERFACE ->
+            reportRejection(
+                rejection = CopyTargetRejection.NON_SEALED_INTERFACE,
+                target = target,
+            )
 
         ClassKind.ENUM_CLASS,
         ClassKind.ENUM_ENTRY,
@@ -129,4 +95,19 @@ internal fun Appendable.appendCopyFunction(
                 target = target,
             )
     }
+}
+
+/**
+ * Report a target that cannot be a copy target, with the offending [target] attached so the
+ * diagnostic carries the file/line location and IDE navigation works.
+ */
+context(logger: KSPLogger)
+private fun reportRejection(
+    rejection: CopyTargetRejection,
+    target: KSClassDeclaration,
+) {
+    logger.reportCreamError(
+        exception = rejection.asException(target.fullName),
+        ksNode = target,
+    )
 }

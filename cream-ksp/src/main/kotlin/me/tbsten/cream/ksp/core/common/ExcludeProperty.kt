@@ -13,12 +13,9 @@ import kotlin.reflect.KClass
 /**
  * Returns true if the matched auto-copy default should be suppressed for this parameter.
  *
- * annotation-scoped: each [GenerateSourceAnnotation] answers for its own `@Exclude` semantics via
- * [GenerateSourceAnnotation.isExcluded], so that e.g. @SealedCopy.Exclude and
- * @CopyToChildren.Exclude do not accidentally suppress each other's parameters when both
- * annotations coexist on the same sealed parent.
- *
- * @SealedCopy is handled separately in appendSealedCopyHeader (not via this function).
+ * annotation-scoped: [isExcluded] answers for the `@Exclude` semantics of one annotation, so that
+ * e.g. @SealedCopy.Exclude and @CopyToChildren.Exclude do not accidentally suppress each other's
+ * parameters when both annotations coexist on the same sealed parent.
  */
 internal fun KSValueParameter.isExcludedFromCopy(
     matchedProperty: KSPropertyDeclaration?,
@@ -48,27 +45,23 @@ internal fun KSPropertyDeclaration.isSourcePropertyExcluded(
 }
 
 /**
- * Warns when a target-side @Exclude (on a VALUE_PARAMETER) annotates a parameter that has no
- * candidate auto-copy default — i.e. the Exclude is a no-op because the parameter was required
- * anyway. [hasCandidateDefault] must be `true` when the parameter matched a source property OR
- * resolved a value-class conversion ([findValueClassConversion]): an Exclude that suppresses a
- * conversion default IS effective and must not be warned about.
+ * Warns when a target-side @Exclude (on a VALUE_PARAMETER) annotates this parameter although it
+ * has no candidate auto-copy default — i.e. the Exclude is a no-op because the parameter was
+ * required anyway. Call this only for an [AutoCopyDefault.Unavailable] parameter: an Exclude that
+ * suppresses a matched property or a value-class conversion IS effective and must not be warned
+ * about.
  *
  * Only annotations that name a [GenerateSourceAnnotation.warnedTargetExcludeAnnotation] are
  * checked; source-side and sealed-side annotations are warned elsewhere.
  */
-internal fun KSValueParameter.warnIfTargetExcludeHasNoEffect(
-    hasCandidateDefault: Boolean,
-    generateSourceAnnotation: GenerateSourceAnnotation,
-    logger: KSPLogger,
-) {
-    if (hasCandidateDefault) return
+context(logger: KSPLogger)
+internal fun KSValueParameter.warnIfTargetExcludeHasNoEffect(generateSourceAnnotation: GenerateSourceAnnotation) {
     val paramName = name?.asString() ?: return
     val excludeClass = generateSourceAnnotation.warnedTargetExcludeAnnotation ?: return
     if (annotationsOf(excludeClass).any()) {
         logger.warn(
-            "@Exclude on '$paramName' has no effect: not a matched property",
-            this,
+            message = "@Exclude on '$paramName' has no effect: not a matched property",
+            symbol = this,
         )
     }
 }
@@ -92,42 +85,46 @@ internal fun KSPropertyDeclaration.warnIfSourceExcludeHasNoEffect(
     logger: KSPLogger,
 ) {
     val excludeClass = generateSourceAnnotation.warnedSourceExcludeAnnotation ?: return
-    if (!isSourcePropertyExcluded(
+    val propName = simpleName.asString()
+    val hasIneffectiveExclude =
+        isSourcePropertyExcluded(
             source = source,
             excludeClass = excludeClass,
-        )
-    ) {
-        return
-    }
-    val propName = simpleName.asString()
-    val isMatched =
-        targetParameters.any { param ->
-            // Mirrors the emission logic: the conversion only supplies a default when the
-            // parameter has NO type-compatible match, so it only makes an Exclude effective then.
-            val matched =
-                param.findMatchedProperty(
-                    source = source,
-                    findMappedSourceProperty = findMappedSourceProperty,
-                )
-            when {
-                matched != null -> matched.simpleName.asString() == propName
-                else ->
-                    param
-                        .findValueClassConversion(
-                            source = source,
-                            findMappedSourceProperty = findMappedSourceProperty,
-                        )?.sourceProperty
-                        ?.simpleName
-                        ?.asString() == propName
+        ) &&
+            targetParameters.none { parameter ->
+                val suppliedBy =
+                    parameter.findDefaultSupplyingProperty(
+                        source = source,
+                        findMappedSourceProperty = findMappedSourceProperty,
+                    )
+                suppliedBy?.simpleName?.asString() == propName
             }
-        }
-    if (!isMatched) {
+    if (hasIneffectiveExclude) {
         logger.warn(
-            "@Exclude on '$propName' has no effect: not a matched property",
-            this,
+            message = "@Exclude on '$propName' has no effect: not a matched property",
+            symbol = this,
         )
     }
 }
+
+/**
+ * The property of [source] that supplies this parameter's auto-copy default. Mirrors the emission
+ * logic: the conversion only supplies a default when the parameter has NO type-compatible match,
+ * so it only makes an Exclude effective then.
+ */
+context(options: CreamOptions)
+private fun KSValueParameter.findDefaultSupplyingProperty(
+    source: KSClassDeclaration,
+    findMappedSourceProperty: FindMappedSourceProperty,
+): KSPropertyDeclaration? =
+    findMatchedProperty(
+        source = source,
+        findMappedSourceProperty = findMappedSourceProperty,
+    )
+        ?: findValueClassConversion(
+            source = source,
+            findMappedSourceProperty = findMappedSourceProperty,
+        )?.sourceProperty
 
 /**
  * One generated direction of a `@CopyMapping` / `@CombineMapping`: the function(s) from [sources]
@@ -165,31 +162,34 @@ internal fun warnIfMappingExcludesHaveNoEffect(
     val anchor =
         directions.firstOrNull()?.generateSourceAnnotation?.annotatedDeclaration ?: return
     originalExcludes.forEachIndexed { index, entry ->
-        val suppressesDefault =
-            directions.any { direction ->
-                val localName = direction.excludeNames.getOrNull(index) ?: entry
-                direction.concreteTargets().any { concreteTarget ->
-                    concreteTarget.getConstructors().any { constructor ->
-                        constructor.parameters.any { parameter ->
-                            parameter.name?.asString() == localName &&
-                                direction.sources.any { source ->
-                                    parameter.findMatchedProperty(
-                                        source = source,
-                                        findMappedSourceProperty = direction.findMappedSourceProperty,
-                                    ) != null
-                                }
-                        }
-                    }
-                }
-            }
-        if (!suppressesDefault) {
+        val hasNoEffect =
+            directions.none { direction -> direction.suppressesDefaultOf(direction.excludeNames.getOrNull(index) ?: entry) }
+        if (hasNoEffect) {
             logger.warn(
-                "excludes entry '$entry' has no effect: not a matched property",
-                anchor,
+                message = "excludes entry '$entry' has no effect: not a matched property",
+                symbol = anchor,
             )
         }
     }
 }
+
+/**
+ * Whether excluding [parameterName] suppresses a default in this direction: a constructor parameter
+ * of that name, of any concrete target, has a matched property in any source.
+ */
+private fun MappingExcludesDirection.suppressesDefaultOf(parameterName: String): Boolean =
+    concreteTargets()
+        .flatMap { it.getConstructors() }
+        .flatMap { it.parameters }
+        .filter { it.name?.asString() == parameterName }
+        .any { parameter ->
+            sources.any { source ->
+                parameter.findMatchedProperty(
+                    source = source,
+                    findMappedSourceProperty = findMappedSourceProperty,
+                ) != null
+            }
+        }
 
 private fun MappingExcludesDirection.concreteTargets(): Sequence<KSClassDeclaration> =
     if (targetClass.isSealed()) {

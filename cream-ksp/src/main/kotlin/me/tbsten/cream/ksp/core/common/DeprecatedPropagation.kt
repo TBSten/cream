@@ -22,10 +22,7 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
  * preserved; level is only rendered when it differs from the default [DeprecationLevel.WARNING] to
  * keep output minimal.
  */
-internal fun deprecatedAnnotationLine(sources: List<KSClassDeclaration>): String? {
-    val deprecated = sources.firstDeprecation() ?: return null
-    return deprecated.toAnnotationLine()
-}
+internal fun deprecatedAnnotationLine(sources: List<KSClassDeclaration>): String? = sources.firstDeprecation()?.toAnnotationLine()
 
 /**
  * Render this [Deprecated] as the `@Deprecated(...)` line propagated onto a generated declaration.
@@ -36,9 +33,12 @@ internal fun Deprecated.toAnnotationLine(): String =
     buildString {
         append("@Deprecated(")
         append(message.toKotlinStringLiteral())
-        if (level != DeprecationLevel.WARNING) {
-            append(", level = DeprecationLevel.")
-            append(level.name)
+        when (level) {
+            DeprecationLevel.WARNING -> Unit
+
+            DeprecationLevel.ERROR,
+            DeprecationLevel.HIDDEN,
+            -> append(", level = DeprecationLevel.${level.name}")
         }
         append(")")
     }

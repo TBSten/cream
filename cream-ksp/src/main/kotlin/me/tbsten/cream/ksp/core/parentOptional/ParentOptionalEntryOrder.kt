@@ -15,18 +15,7 @@ import me.tbsten.cream.ksp.core.common.fullName
 internal fun ParentOptionalAccessorSpec.withEntriesMostDerivedFirst(): ParentOptionalAccessorSpec {
     if (entries.size <= 1) return this
 
-    // Resolved once per distinct child: getAllSuperTypes resolves the whole supertype graph.
-    val superTypeNamesByChild: Map<String, Set<String>> =
-        entries
-            .map { it.child }
-            .distinctBy { it.fullName }
-            .associate { child ->
-                child.fullName to
-                    child
-                        .getAllSuperTypes()
-                        .mapNotNull { it.declaration.qualifiedName?.asString() }
-                        .toSet()
-            }
+    val superTypeNamesByChild = entries.superTypeNamesByChild()
 
     fun ParentOptionalEntry.isStrictSubtypeOf(other: ParentOptionalEntry): Boolean =
         child.fullName != other.child.fullName &&
@@ -38,13 +27,28 @@ internal fun ParentOptionalAccessorSpec.withEntriesMostDerivedFirst(): ParentOpt
         // The first (discovery order) entry with no remaining strict subtype: every more-derived
         // entry has already been emitted, so this branch cannot shadow one of theirs.
         val next =
-            remaining.firstOrNull { candidate ->
+            remaining.find { candidate ->
                 remaining.none { other -> other !== candidate && other.isStrictSubtypeOf(candidate) }
             }
                 // Unreachable (subtyping is acyclic) — defensive so odd resolver models cannot hang.
-                ?: remaining.first()
+                ?: return copy(entries = ordered + remaining)
         remaining.remove(next)
         ordered += next
     }
     return copy(entries = ordered)
 }
+
+/**
+ * The names of every (transitive) supertype of each distinct child, keyed by the child's name.
+ * Resolved once per child because getAllSuperTypes resolves the whole supertype graph.
+ */
+private fun List<ParentOptionalEntry>.superTypeNamesByChild(): Map<String, Set<String>> =
+    map { it.child }
+        .distinctBy { it.fullName }
+        .associate { child ->
+            child.fullName to
+                child
+                    .getAllSuperTypes()
+                    .mapNotNull { it.declaration.qualifiedName?.asString() }
+                    .toSet()
+        }

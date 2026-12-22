@@ -25,7 +25,7 @@ internal fun KSAnnotated.annotationsOf(annotationClass: KClass<*>): Sequence<KSA
  * Flatten a `List<KClass<*>>` annotation argument (e.g. `targets` / `sources`) across
  * all of these annotations into the referenced [KSType]s.
  */
-internal fun Sequence<KSAnnotation>.classListArgument(name: String): Sequence<KSType> =
+private fun Sequence<KSAnnotation>.classListArgument(name: String): Sequence<KSType> =
     flatMap { annotation ->
         annotation.arguments
             .filter { it.name?.asString() == name }
@@ -61,7 +61,7 @@ internal fun Sequence<KSAnnotation>.resolveClassListOrReport(
                     ksNode = anchorDeclaration,
                 )
             }.toList()
-    return if (resolved.any { it == null }) null else resolved.filterNotNull()
+    return if (null in resolved) null else resolved.filterNotNull()
 }
 
 /**

@@ -1,51 +1,56 @@
 package me.tbsten.cream.ksp.util.ksp
 
+import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSTypeArgument
 import com.google.devtools.ksp.symbol.KSTypeParameter
 import com.google.devtools.ksp.symbol.Variance
 
+/**
+ * Renders this type as Kotlin source text, keeping every type parameter under its own name.
+ * Declarations in one of [omitPackages] are written without their package.
+ */
+internal fun KSType.asString(omitPackages: List<String>): String =
+    asString(
+        omitPackages = omitPackages,
+        typeParameterToString = { it.simpleName.asString() },
+    )
+
+/**
+ * Renders this type as Kotlin source text, writing each type parameter as [typeParameterToString]
+ * returns it. Declarations in one of [omitPackages] are written without their package.
+ */
 internal fun KSType.asString(
-    omitPackages: List<String> = listOf("kotlin"),
-    typeParameterToString: (KSType) -> String = { it.declaration.simpleName.asString() },
+    omitPackages: List<String>,
+    typeParameterToString: (KSTypeParameter) -> String,
 ): String =
     buildString {
-        val type = this@asString
         append(
-            when (type.declaration) {
-                is KSTypeParameter -> typeParameterToString(type)
-                else ->
-                    type.declaration
-                        .let {
-                            // remove package in omitPackages
-                            if (it.packageName.asString() in omitPackages) {
-                                it.qualifiedName!!
-                                    .asString()
-                                    .removePrefix("${it.packageName.asString()}.")
-                            } else {
-                                it.qualifiedName!!.asString()
-                            }
-                        }
+            when (val declaration = declaration) {
+                is KSTypeParameter -> typeParameterToString(declaration)
+                else -> declaration.nameWithout(omitPackages)
             },
         )
 
-        // type parameters
         if (arguments.isNotEmpty()) {
             append("<")
-
             append(
-                arguments.joinToString(", ") { typeArg ->
-                    // type variance
-                    when (typeArg.variance) {
+                arguments.joinToString(", ") { typeArgument ->
+                    when (typeArgument.variance) {
                         Variance.STAR -> "*"
-                        Variance.INVARIANT,
+
+                        Variance.INVARIANT ->
+                            typeArgument.typeText(
+                                omitPackages = omitPackages,
+                                typeParameterToString = typeParameterToString,
+                            )
+
                         Variance.COVARIANT,
                         Variance.CONTRAVARIANT,
                         -> {
-                            if (typeArg.variance != Variance.INVARIANT) {
-                                append(typeArg.variance.label)
-                                append(" ")
-                            }
-                            typeArg.type!!.resolve().asString(
+                            append(typeArgument.variance.label)
+                            append(" ")
+                            typeArgument.typeText(
                                 omitPackages = omitPackages,
                                 typeParameterToString = typeParameterToString,
                             )
@@ -58,3 +63,23 @@ internal fun KSType.asString(
 
         if (isMarkedNullable) append("?")
     }
+
+/** The type passed as this type argument, without its variance. */
+private fun KSTypeArgument.typeText(
+    omitPackages: List<String>,
+    typeParameterToString: (KSTypeParameter) -> String,
+): String =
+    typeOrThrow().resolve().asString(
+        omitPackages = omitPackages,
+        typeParameterToString = typeParameterToString,
+    )
+
+/** The qualified name, without the package when it is one of [omitPackages]. */
+private fun KSDeclaration.nameWithout(omitPackages: List<String>): String {
+    val packageText = packageName.asString()
+    return if (packageText in omitPackages) {
+        qualifiedNameTextOrThrow().removePrefix("$packageText.")
+    } else {
+        qualifiedNameTextOrThrow()
+    }
+}

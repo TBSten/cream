@@ -7,7 +7,7 @@ import me.tbsten.cream.ksp.util.lines
 
 /**
  * Build the [InvalidCreamUsageException] reported when a plain-literal [funNameTemplate] would
- * produce more than one identically named function. Single source of truth for the message.
+ * produce more than one identically named function.
  */
 private fun invalidFunNameException(
     funNameTemplate: String,
@@ -42,7 +42,10 @@ internal val FunNameValidity.isValid: Boolean get() = this == FunNameValidity.Va
  * [FunNameValidity.Invalid]. A no-op when it is [FunNameValidity.Valid].
  */
 internal inline fun FunNameValidity.onInvalid(block: () -> Unit) {
-    if (this == FunNameValidity.Invalid) block()
+    when (this) {
+        FunNameValidity.Valid -> Unit
+        FunNameValidity.Invalid -> block()
+    }
 }
 
 /**
@@ -66,15 +69,18 @@ internal fun GenerateSourceAnnotation.validateFunName(
     declarationFullName: String,
     ksNode: KSNode?,
 ): FunNameValidity {
-    if (!generatesMultipleFunctions) return FunNameValidity.Valid
     if (containsAnyCopyFunNameToken(funNameTemplate)) return FunNameValidity.Valid
-    logger.error(
-        invalidFunNameException(
-            funNameTemplate = funNameTemplate,
-            annotationSimpleName = annotationSimpleName,
-            declarationFullName = declarationFullName,
-        ).message.orEmpty(),
-        ksNode,
-    )
-    return FunNameValidity.Invalid
+    if (generatesMultipleFunctions) {
+        logger.reportCreamError(
+            exception =
+                invalidFunNameException(
+                    funNameTemplate = funNameTemplate,
+                    annotationSimpleName = annotationSimpleName,
+                    declarationFullName = declarationFullName,
+                ),
+            ksNode = ksNode,
+        )
+        return FunNameValidity.Invalid
+    }
+    return FunNameValidity.Valid
 }
