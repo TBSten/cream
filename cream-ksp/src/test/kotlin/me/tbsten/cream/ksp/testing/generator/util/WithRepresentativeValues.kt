@@ -13,10 +13,8 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * the full space is still wanted for property tests: e.g. curate a few readable [Generator]s on top
  * of a `combine(...)` whose cartesian product would otherwise yield far too many representatives.
  */
-internal fun <T> Generator<T>.withRepresentativeValues(builder: GeneratorBuilder<T>.() -> Unit): Generator<T> {
-    val base = this
-    return generator<T> {
+internal fun <T> Generator<T>.withRepresentativeValues(builder: GeneratorBuilder<T>.() -> Unit): Generator<T> =
+    generator {
         builder()
-        base.arb()
+        this@withRepresentativeValues.arb()
     }
-}

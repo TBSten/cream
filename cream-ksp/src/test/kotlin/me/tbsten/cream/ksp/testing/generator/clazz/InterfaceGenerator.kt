@@ -6,6 +6,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 
 /**
  * A generator of interface declarations as a built [TypeSpec] (mirrors [TypeSpec.interfaceBuilder]).
@@ -19,11 +20,12 @@ internal fun Generator.Companion.interfaceSpec(
     combine(
         a = name,
         b = properties,
-        functions.combineToList(),
+        c = functions.combineToList(::joinLabels),
+        label = ::joinLabels,
     ) { interfaceName, props, funs ->
         TypeSpec
             .interfaceBuilder(interfaceName)
-            .apply { props.forEach { addProperty(it) } }
+            .addProperties(props)
             .addFunctions(funs)
             .addDerivedTypeVariables(props.map { it.type })
             .build()

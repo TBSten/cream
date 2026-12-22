@@ -11,19 +11,19 @@ import me.tbsten.cream.ksp.testing.generator.toGenerator
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 import me.tbsten.cream.ksp.testing.generator.util.list
 import me.tbsten.cream.ksp.testing.generator.util.orNull
 import me.tbsten.cream.ksp.testing.generator.util.union
 
 /**
  * Smoke test for the [generator] DSL and the combinators in `testing/generator/`. Verifies the
- * deterministic [Generator.representativeValues] side and that [Generator.arb] is usable; the
- * actual snapshot wiring (`<Feat>SnapshotTest`) comes later.
+ * deterministic [Generator.representativeValues] side and that [Generator.arb] is usable.
  */
 internal class GeneratorSmokeTest :
     FreeSpec(
         {
-            "generator DSL collects representative values (labelled + unlabelled) and exposes an Arb" {
+            "generator の代表値は、ラベルの有無によらず登録した順に並び、arb からも値を取り出せる" {
                 val names =
                     generator {
                         case("")
@@ -42,7 +42,7 @@ internal class GeneratorSmokeTest :
                 names.arb().take(5).count() shouldBe 5
             }
 
-            "toGenerator wraps an existing Arb with explicit representative values" {
+            "toGenerator に渡した値は、そのまま代表値になる" {
                 val gen =
                     Arb.string().toGenerator(
                         "x",
@@ -55,7 +55,7 @@ internal class GeneratorSmokeTest :
                     )
             }
 
-            "orNull prepends a null representative value" {
+            "orNull を付けたとき、代表値の先頭に null が加わる" {
                 val gen = Arb.string().toGenerator("x").orNull()
                 gen.representativeValues().map { it.value }.toList() shouldBe
                     listOf(
@@ -64,7 +64,7 @@ internal class GeneratorSmokeTest :
                     )
             }
 
-            "Generator.list derives empty / single / all representatives" {
+            "Generator.list の代表値は、空・先頭の 1 要素・全要素の 3 つになる" {
                 val element =
                     Arb.string().toGenerator(
                         "a",
@@ -82,7 +82,7 @@ internal class GeneratorSmokeTest :
                     )
             }
 
-            "cartesian merges paired labels with a custom combiner instead of the default \", \" join" {
+            "cartesian のラベルは、label に渡した関数で 2 つの軸のラベルをまとめたものになる" {
                 val left =
                     generator {
                         "L1" case "l1"
@@ -99,12 +99,13 @@ internal class GeneratorSmokeTest :
                 cartesian(
                     a = left,
                     b = right,
+                    label = ::joinLabels,
                 ).representativeValues().first().label shouldBe "L1, R1"
                 cartesian(
                     a = left,
                     b = right,
-                ) { l, r -> "$l * $r" }
-                    .representativeValues()
+                    label = { l, r -> "$l * $r" },
+                ).representativeValues()
                     .map { it.label }
                     .toList() shouldBe
                     listOf(
@@ -115,7 +116,7 @@ internal class GeneratorSmokeTest :
                     )
             }
 
-            "combineToList merges per-element labels with a custom combiner" {
+            "combineToList のラベルは、label に渡した関数で各要素のラベルをまとめたものになる" {
                 val a =
                     generator {
                         "A" case "a"
@@ -130,7 +131,7 @@ internal class GeneratorSmokeTest :
                 listOf(
                     a,
                     b,
-                ).combineToList()
+                ).combineToList(::joinLabels)
                     .representativeValues()
                     .first()
                     .label shouldBe "A, B"
@@ -143,7 +144,7 @@ internal class GeneratorSmokeTest :
                     .label shouldBe "A + B"
             }
 
-            "cartesian has a 3-arg Triple version and combine scales to 5 / 6 generators" {
+            "combine は、軸が 3 / 5 / 6 個のときも全組み合わせを transform に渡す" {
                 val a =
                     Arb.string().toGenerator(
                         "a1",
@@ -155,22 +156,19 @@ internal class GeneratorSmokeTest :
                 val e = Arb.string().toGenerator("e1")
                 val f = Arb.string().toGenerator("f1")
 
-                cartesian(
-                    a = a,
-                    b = b,
-                    c,
-                ).representativeValues().map { it.value }.toList() shouldBe
+                Generator
+                    .combine(
+                        a = a,
+                        b = b,
+                        c = c,
+                        label = ::joinLabels,
+                    ) { v1, v2, v3 -> "$v1-$v2-$v3" }
+                    .representativeValues()
+                    .map { it.value }
+                    .toList() shouldBe
                     listOf(
-                        Triple(
-                            "a1",
-                            "b1",
-                            "c1",
-                        ),
-                        Triple(
-                            "a2",
-                            "b1",
-                            "c1",
-                        ),
+                        "a1-b1-c1",
+                        "a2-b1-c1",
                     )
 
                 Generator
@@ -178,8 +176,9 @@ internal class GeneratorSmokeTest :
                         a = a,
                         b = b,
                         c = c,
-                        d,
-                        e,
+                        d = d,
+                        e = e,
+                        label = ::joinLabels,
                     ) { v1, v2, v3, v4, v5 -> "$v1-$v2-$v3-$v4-$v5" }
                     .representativeValues()
                     .map { it.value }
@@ -195,8 +194,9 @@ internal class GeneratorSmokeTest :
                         b = b,
                         c = c,
                         d = d,
-                        e,
-                        f,
+                        e = e,
+                        f = f,
+                        label = ::joinLabels,
                     ) { v1, v2, v3, v4, v5, v6 -> "$v1-$v2-$v3-$v4-$v5-$v6" }
                     .representativeValues()
                     .map { it.value }
@@ -207,7 +207,7 @@ internal class GeneratorSmokeTest :
                     )
             }
 
-            "union builder (re)labels members: prefix keeps sub-labels distinct, index-fallback for unlabelled, full transform" {
+            "union のラベルは、prefix を付けると元のラベルかその番号が続き、関数を渡すとその結果になる" {
                 val labelled =
                     generator {
                         "X" case "x"
@@ -253,7 +253,7 @@ internal class GeneratorSmokeTest :
                 u.arb().take(5).count() shouldBe 5
             }
 
-            "union withNumberPrefix auto-numbers cases (0-based) with configurable length / padChar / separator" {
+            "withNumberPrefix は、登録した順に 0 始まりの番号を、指定した桁数・詰め文字・区切り文字で付ける" {
                 val labelled =
                     generator {
                         "X" case "x"

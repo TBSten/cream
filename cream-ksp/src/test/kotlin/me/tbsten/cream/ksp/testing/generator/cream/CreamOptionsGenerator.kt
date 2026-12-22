@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.GeneratorBuilder
 import me.tbsten.cream.ksp.testing.generator.generator
 import me.tbsten.cream.ksp.testing.generator.util.combine
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 import me.tbsten.cream.ksp.testing.generator.util.mapLabel
 import me.tbsten.cream.ksp.testing.generator.util.withRepresentativeValues
 
@@ -40,8 +41,9 @@ internal fun Generator.Companion.validCreamOptions(
         a = copyFunNamePrefix.mapLabel { "copyFunNamePrefix=$it" },
         b = copyFunNamingStrategy.mapLabel { "copyFunNamingStrategy=$it" },
         c = escapeDot.mapLabel { "escapeDot=$it" },
-        notCopyToObject.mapLabel { "notCopyToObject=$it" },
-        defaultVisibility.mapLabel { "defaultVisibility=$it" },
+        d = notCopyToObject.mapLabel { "notCopyToObject=$it" },
+        e = defaultVisibility.mapLabel { "defaultVisibility=$it" },
+        label = ::joinLabels,
     ) { prefix, strategy, escape, notCopyObject, visibility ->
         CreamOptions(
             copyFunNamePrefix = prefix,
@@ -49,7 +51,7 @@ internal fun Generator.Companion.validCreamOptions(
             escapeDot = escape,
             notCopyToObject = notCopyObject,
             defaultVisibility = visibility,
-            // Pinned to the default (true): varying it here would multiply every snapshot family's
+            // Pinned to the default: varying it here would multiply every snapshot family's
             // compile count. The option is covered by the targeted ValueClassMappingOptionTest.
             autoValueClassMapping = CreamOptions.default.autoValueClassMapping,
         )
@@ -123,11 +125,12 @@ internal fun Generator.Companion.copyFunNamePrefix(
     val identifierStart = ('a'..'z') + ('A'..'Z') + '_'
     val identifierPart = identifierStart + ('0'..'9')
     Arb.bind(
-        Arb.of(identifierStart),
-        Arb.list(
-            gen = Arb.of(identifierPart),
-            range = 0..11,
-        ),
+        genA = Arb.of(identifierStart),
+        genB =
+            Arb.list(
+                gen = Arb.of(identifierPart),
+                range = 0..11,
+            ),
     ) { first, rest ->
         (listOf(first) + rest).joinToString(separator = "")
     }

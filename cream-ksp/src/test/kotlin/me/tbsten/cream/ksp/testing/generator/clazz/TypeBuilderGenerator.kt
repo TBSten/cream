@@ -4,6 +4,7 @@ import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 import me.tbsten.cream.ksp.testing.generator.util.mapLabel
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -21,7 +22,6 @@ internal fun Generator.Companion.typeSpec(
     typeParameters: Generator<List<PropertySpec>> = Generator.typeParameters(),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> {
-    require(kinds.isNotEmpty()) { "kinds must not be empty" }
     val typeParamCapable =
         listOf(
             properties,
@@ -55,10 +55,10 @@ internal fun Generator.Companion.typeSpec(
                         functions = functions,
                     )
             }.mapLabel { repLabel ->
-                listOfNotNull(
-                    kind.name.lowercase(),
-                    repLabel,
-                ).joinToString(", ")
+                joinLabels(
+                    labelA = kind.name.lowercase(),
+                    labelB = repLabel,
+                )
             }
         }.union()
 }

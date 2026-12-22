@@ -11,7 +11,7 @@ import me.tbsten.cream.ksp.testing.generator.GeneratorValue
  * samples it. The dual of [cartesian] — a union of value spaces rather than a product.
  */
 internal fun <T> List<Generator<T>>.union(): Generator<T> {
-    require(isNotEmpty()) { "union requires at least one generator" }
+    if (isEmpty()) throw UnionWithoutGeneratorException()
     val generators = this
 
     return object : Generator<T> {
@@ -115,8 +115,8 @@ private class UnionBuilderImpl<T> : UnionBuilder<T> {
                 override infix fun String.case(generator: Generator<T>) {
                     val number =
                         index.toString().padStart(
-                            length,
-                            padChar,
+                            length = length,
+                            padChar = padChar,
                         )
                     index++
                     addPrefixed(

@@ -8,6 +8,7 @@ import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
+import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.property.arbitrary.take
@@ -27,7 +28,7 @@ import me.tbsten.cream.ksp.testing.generator.clazz.toSource
 import me.tbsten.cream.ksp.testing.generator.clazz.typeSpec
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
-import io.kotest.core.spec.style.FreeSpec as KotestFreeSpec
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 
 /**
  * Smoke test for the KotlinPoet-backed code generators in `testing/generator/clazz/`. Verifies the
@@ -35,9 +36,9 @@ import io.kotest.core.spec.style.FreeSpec as KotestFreeSpec
  * [Generator.arb] side is usable.
  */
 internal class ClazzGeneratorSmokeTest :
-    KotestFreeSpec(
+    FreeSpec(
         {
-            "basicType generator exposes resolvable representative type names" {
+            "basicType の代表値は、単体でコンパイルできる組み込みの型だけになる" {
                 val labels =
                     Generator
                         .basicType()
@@ -54,7 +55,7 @@ internal class ClazzGeneratorSmokeTest :
                     )
             }
 
-            "properties generator yields common property lists" {
+            "properties の代表値は、型の分類ごとのプロパティ一覧になる" {
                 val labels =
                     Generator
                         .properties()
@@ -89,7 +90,7 @@ internal class ClazzGeneratorSmokeTest :
                     )
             }
 
-            "dataClassSpec renders a data class from the default property lists" {
+            "dataClassSpec に name だけを渡したとき、既定のプロパティ一覧ごとに data class が作られる" {
                 val sources =
                     Generator
                         .dataClassSpec(name = Generator.constant("Sample"))
@@ -105,7 +106,7 @@ internal class ClazzGeneratorSmokeTest :
                 first shouldContain "str: String"
             }
 
-            "classSpec emits primary and secondary constructors" {
+            "classSpec に constructor を 2 つ渡したとき、2 つ目は primary に委譲する secondary constructor になる" {
                 val source =
                     Generator
                         .classSpec(
@@ -116,17 +117,17 @@ internal class ClazzGeneratorSmokeTest :
                                         FunSpec
                                             .constructorBuilder()
                                             .addParameter(
-                                                "a",
-                                                STRING,
+                                                name = "a",
+                                                type = STRING,
                                             ).build(), // primary (a)
                                         FunSpec
                                             .constructorBuilder()
                                             .addParameter(
-                                                "a",
-                                                STRING,
+                                                name = "a",
+                                                type = STRING,
                                             ).addParameter(
-                                                "b",
-                                                STRING,
+                                                name = "b",
+                                                type = STRING,
                                             ).build(), // secondary (a, b)
                                     ),
                                 ),
@@ -139,13 +140,13 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain ": this(TODO())"
             }
 
-            "classSpec properties become body vals, distinct from constructor params" {
+            "classSpec の properties は、constructor の引数ではなくクラス本体の val になる" {
                 val source =
                     Generator
                         .classSpec(
                             name = Generator.constant("Sample"),
-                            constructors = listOf(Generator.property("a")).combineToList().asPrimaryConstructor(),
-                            properties = listOf(Generator.property("b")).combineToList(),
+                            constructors = listOf(Generator.property("a")).combineToList(::joinLabels).asPrimaryConstructor(),
+                            properties = listOf(Generator.property("b")).combineToList(::joinLabels),
                         ).representativeValues()
                         .first()
                         .value
@@ -154,13 +155,13 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain "val b: String = TODO()" // body property
             }
 
-            "enumSpec shares the constructor / body-property model with classSpec" {
+            "enumSpec でも constructors は constructor の val に、properties は本体の val になり、各定数は引数を渡す" {
                 val source =
                     Generator
                         .enumSpec(
                             name = Generator.constant("Color"),
-                            constructors = listOf(Generator.property("rgb")).combineToList().asPrimaryConstructor(),
-                            properties = listOf(Generator.property("label")).combineToList(),
+                            constructors = listOf(Generator.property("rgb")).combineToList(::joinLabels).asPrimaryConstructor(),
+                            properties = listOf(Generator.property("label")).combineToList(::joinLabels),
                         ).representativeValues()
                         .first()
                         .value
@@ -171,12 +172,12 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain "A(TODO())" // constant passes a ctor arg
             }
 
-            "objectSpec renders an object with member functions" {
+            "objectSpec に functions を渡したとき、その関数を持つ object が作られる" {
                 val source =
                     Generator
                         .objectSpec(
                             name = Generator.constant("Singleton"),
-                            properties = listOf(Generator.property("prop")).combineToList(),
+                            properties = listOf(Generator.property("prop")).combineToList(::joinLabels),
                             functions = listOf(Generator.function(name = "method")),
                         ).representativeValues()
                         .first()
@@ -186,7 +187,7 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain "fun method"
             }
 
-            "classSpec yields a built TypeSpec that can still be post-processed via toBuilder" {
+            "classSpec が返す TypeSpec は、toBuilder で修飾子や関数を後から足せる" {
                 val type =
                     Generator
                         .classSpec(name = Generator.constant("Foo"))
@@ -205,7 +206,7 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain "fun extra"
             }
 
-            "typeSpec yields a class per (kind x property variation)" {
+            "typeSpec の代表値は種類とプロパティ一覧の組み合わせになり、型変数を使う一覧は class と interface だけに現れる" {
                 val reps =
                     Generator
                         .typeSpec(name = Generator.constant("Sample"))
@@ -218,13 +219,13 @@ internal class ClazzGeneratorSmokeTest :
                 reps.any { it.label == "class, Single type parameter" } shouldBe true
                 reps.any { it.label == "interface, Two type parameters" } shouldBe true
                 reps.any { it.label == "class, Multiple bounds" } shouldBe true
-                reps.count { it.label!!.startsWith("class, ") } shouldBe 9
-                reps.count { it.label!!.startsWith("interface, ") } shouldBe 9
-                reps.count { it.label!!.startsWith("enum, ") } shouldBe 6
-                reps.count { it.label!!.startsWith("object, ") } shouldBe 6
+                reps.count { it.label.orEmpty().startsWith("class, ") } shouldBe 9
+                reps.count { it.label.orEmpty().startsWith("interface, ") } shouldBe 9
+                reps.count { it.label.orEmpty().startsWith("enum, ") } shouldBe 6
+                reps.count { it.label.orEmpty().startsWith("object, ") } shouldBe 6
             }
 
-            "typeSpec renders generic class / interface declarations" {
+            "typeSpec のプロパティが型変数を使うとき、型パラメータを持つ class になる" {
                 val sources =
                     Generator
                         .typeSpec(
@@ -238,10 +239,10 @@ internal class ClazzGeneratorSmokeTest :
                 sources.any { it.contains("public class Sample<K, V>") } shouldBe true
             }
 
-            "classSpec derives multi-bound type parameters into a where clause" {
+            "classSpec のプロパティの型変数に上限が複数あるとき、where 句になる" {
                 val t =
                     TypeVariableName(
-                        "T",
+                        name = "T",
                         COMPARABLE.parameterizedBy(TypeVariableName("T")),
                         CHAR_SEQUENCE,
                     )
@@ -255,7 +256,7 @@ internal class ClazzGeneratorSmokeTest :
                                         name = "current",
                                         type = Generator.constant<TypeName>(t),
                                     ),
-                                ).combineToList()
+                                ).combineToList(::joinLabels)
                                     .asPrimaryConstructor(),
                         ).representativeValues()
                         .first()
@@ -266,7 +267,7 @@ internal class ClazzGeneratorSmokeTest :
                 source shouldContain "where T : Comparable<T>, T : CharSequence"
             }
 
-            "classSpec exposes an Arb usable for property tests" {
+            "classSpec の arb からは、値を続けて取り出せる" {
                 val gen = Generator.classSpec(name = Generator.constant("Sample"))
                 gen.arb().take(5).count() shouldBe 5
             }

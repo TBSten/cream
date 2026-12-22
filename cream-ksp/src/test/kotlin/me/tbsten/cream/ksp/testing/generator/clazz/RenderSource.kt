@@ -12,8 +12,8 @@ internal const val GeneratedPackage = "me.tbsten.cream.generated"
 internal fun TypeSpec.toKotlinSource(packageName: String = GeneratedPackage): String =
     FileSpec
         .builder(
-            packageName,
-            name ?: "Generated",
+            packageName = packageName,
+            fileName = name ?: "Generated",
         ).addType(this)
         .build()
         .toString()

@@ -8,7 +8,6 @@ import com.squareup.kotlinpoet.MAP
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.constant
@@ -22,48 +21,33 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * via [addDerivedTypeVariables]). Extra cases can be contributed via [builder], mirroring
  * [Generator.properties].
  */
-internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = {}): Generator<List<PropertySpec>> =
+internal fun Generator.Companion.typeParameters(
+    builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* The cases below are enough for most callers. */ },
+): Generator<List<PropertySpec>> =
     generator {
         builder()
         val t = TypeVariableName("T")
         "Single type parameter" case
-            listOf(
-                propertyOf(
-                    name = "single",
-                    type = t,
-                ),
-                propertyOf(
-                    name = "items",
-                    type = LIST.parameterizedBy(t),
-                ),
-                propertyOf(
-                    name = "produce",
-                    type = LambdaTypeName.get(returnType = t),
+            propertiesOf(
+                mapOf(
+                    "single" to t,
+                    "items" to LIST.parameterizedBy(t),
+                    "produce" to LambdaTypeName.get(returnType = t),
                 ),
             )
         val k = TypeVariableName("K")
         val v = TypeVariableName("V")
         "Two type parameters" case
-            listOf(
-                propertyOf(
-                    name = "key",
-                    type = k,
-                ),
-                propertyOf(
-                    name = "mapped",
-                    type = v,
-                ),
-                propertyOf(
-                    name = "pairs",
-                    type =
+            propertiesOf(
+                mapOf(
+                    "key" to k,
+                    "mapped" to v,
+                    "pairs" to
                         MAP.parameterizedBy(
                             k,
                             v,
                         ),
-                ),
-                propertyOf(
-                    name = "convert",
-                    type =
+                    "convert" to
                         LambdaTypeName.get(
                             parameters = listOf(ParameterSpec.unnamed(k)),
                             returnType = v,
@@ -72,42 +56,24 @@ internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<P
             )
         val boundedT =
             TypeVariableName(
-                "T",
+                name = "T",
                 COMPARABLE.parameterizedBy(TypeVariableName("T")),
                 CHAR_SEQUENCE,
             )
         "Multiple bounds" case
-            listOf(
-                propertyOf(
-                    name = "current",
-                    type = boundedT,
-                ),
-                propertyOf(
-                    name = "currentItems",
-                    type = LIST.parameterizedBy(boundedT),
+            propertiesOf(
+                mapOf(
+                    "current" to boundedT,
+                    "currentItems" to LIST.parameterizedBy(boundedT),
                 ),
             )
 
         Arb.constant(
-            listOf(
-                propertyOf(
-                    name = "single",
-                    type = t,
-                ),
-                propertyOf(
-                    name = "items",
-                    type = LIST.parameterizedBy(t),
+            propertiesOf(
+                mapOf(
+                    "single" to t,
+                    "items" to LIST.parameterizedBy(t),
                 ),
             ),
         )
     }
-
-private fun propertyOf(
-    name: String,
-    type: TypeName,
-): PropertySpec =
-    PropertySpec
-        .builder(
-            name,
-            type,
-        ).build()

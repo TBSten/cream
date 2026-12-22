@@ -9,18 +9,15 @@ import me.tbsten.cream.ksp.testing.generator.GeneratorValue
  * values and the [Arb] untouched (the [Arb] carries no labels). The dual of [map], which transforms
  * values and keeps labels.
  */
-internal fun <T> Generator<T>.mapLabel(transform: (String?) -> String?): Generator<T> {
-    val source = this
-
-    return object : Generator<T> {
+internal fun <T> Generator<T>.mapLabel(transform: (String?) -> String?): Generator<T> =
+    object : Generator<T> {
         override fun representativeValues(): Sequence<GeneratorValue<T>> =
-            source.representativeValues().map {
+            this@mapLabel.representativeValues().map {
                 GeneratorValue(
                     label = transform(it.label),
                     value = it.value,
                 )
             }
 
-        override fun arb(): Arb<T> = source.arb()
+        override fun arb(): Arb<T> = this@mapLabel.arb()
     }
-}

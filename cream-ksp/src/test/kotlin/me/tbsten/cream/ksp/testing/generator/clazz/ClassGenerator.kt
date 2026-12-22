@@ -9,6 +9,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 import me.tbsten.cream.ksp.testing.generator.util.map
 
 /**
@@ -34,8 +35,9 @@ internal fun Generator.Companion.classSpec(
     combine(
         a = name,
         b = constructors,
-        properties,
-        functions.combineToList(),
+        c = properties,
+        d = functions.combineToList(::joinLabels),
+        label = ::joinLabels,
     ) { className, ctors, props, funs ->
         TypeSpec
             .classBuilder(className)
@@ -74,7 +76,8 @@ internal fun Generator.Companion.objectSpec(
     combine(
         a = name,
         b = properties,
-        functions.combineToList(),
+        c = functions.combineToList(::joinLabels),
+        label = ::joinLabels,
     ) { objectName, props, funs ->
         TypeSpec
             .objectBuilder(objectName)
@@ -93,17 +96,15 @@ internal fun Generator<List<PropertySpec>>.asPrimaryConstructor(): Generator<Lis
         listOf(
             FunSpec
                 .constructorBuilder()
-                .apply {
-                    props.forEach {
-                        addParameter(
-                            ParameterSpec
-                                .builder(
-                                    it.name,
-                                    it.type,
-                                ).build(),
-                        )
-                    }
-                }.build(),
+                .addParameters(
+                    props.map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).build()
+                    },
+                ).build(),
         )
     }
 
@@ -113,38 +114,35 @@ internal fun TypeSpec.Builder.withMembers(
     functions: List<FunSpec>,
     secondaryConstructorModifiers: List<KModifier> = emptyList(),
 ): TypeSpec.Builder {
-    constructors.firstOrNull()?.let { primary ->
+    val primary = constructors.firstOrNull()
+    if (primary != null) {
         withPrimaryConstructor(primary)
-        constructors.drop(1).forEach {
-            addFunction(
+        addFunctions(
+            constructors.drop(1).map {
                 it.asSecondaryConstructor(
                     primaryParamCount = primary.parameters.size,
                     modifiers = secondaryConstructorModifiers,
-                ),
-            )
-        }
-    }
-    withBodyProperties(bodyProperties)
-    addFunctions(functions)
-    return this
-}
-
-private fun TypeSpec.Builder.withPrimaryConstructor(constructor: FunSpec): TypeSpec.Builder {
-    primaryConstructor(constructor)
-    constructor.parameters.forEach {
-        addProperty(
-            PropertySpec
-                .builder(
-                    it.name,
-                    it.type,
-                ).initializer(
-                    "%N",
-                    it.name,
-                ).build(),
+                )
+            },
         )
     }
-    return this
+    return withBodyProperties(bodyProperties).addFunctions(functions)
 }
+
+private fun TypeSpec.Builder.withPrimaryConstructor(constructor: FunSpec): TypeSpec.Builder =
+    primaryConstructor(constructor)
+        .addProperties(
+            constructor.parameters.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).initializer(
+                        "%N",
+                        it.name,
+                    ).build()
+            },
+        )
 
 private fun FunSpec.asSecondaryConstructor(
     primaryParamCount: Int,
@@ -155,5 +153,4 @@ private fun FunSpec.asSecondaryConstructor(
         .callThisConstructor(*Array(primaryParamCount) { "TODO()" })
         .build()
 
-private fun TypeSpec.Builder.withBodyProperties(properties: List<PropertySpec>): TypeSpec.Builder =
-    apply { properties.forEach { addProperty(it.toBuilder().initializer("TODO()").build()) } }
+private fun TypeSpec.Builder.withBodyProperties(properties: List<PropertySpec>): TypeSpec.Builder = addProperties(properties.map { it.toBuilder().initializer("TODO()").build() })

@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.combineToList
 import me.tbsten.cream.ksp.testing.generator.util.constant
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 
 private val ENUM_CONSTANTS =
     listOf(
@@ -29,8 +30,9 @@ internal fun Generator.Companion.enumSpec(
     combine(
         a = name,
         b = constructors,
-        properties,
-        functions.combineToList(),
+        c = properties,
+        d = functions.combineToList(::joinLabels),
+        label = ::joinLabels,
     ) { enumName, ctors, props, funs ->
         TypeSpec
             .enumBuilder(enumName)
@@ -39,22 +41,25 @@ internal fun Generator.Companion.enumSpec(
                 bodyProperties = props,
                 functions = funs,
                 secondaryConstructorModifiers = listOf(KModifier.PRIVATE),
-            ).also { builder ->
-                val primaryParamCount = ctors.firstOrNull()?.parameters?.size ?: 0
-                ENUM_CONSTANTS.forEach { constant ->
-                    if (primaryParamCount == 0) {
-                        builder.addEnumConstant(constant)
-                    } else {
-                        builder.addEnumConstant(
-                            constant,
-                            enumConstant(primaryParamCount),
-                        )
-                    }
-                }
-            }.build()
+            ).addEnumConstants(primaryParamCount = ctors.firstOrNull()?.parameters?.size ?: 0)
+            .build()
     }
 
-private fun enumConstant(parameterCount: Int): TypeSpec =
+private fun TypeSpec.Builder.addEnumConstants(primaryParamCount: Int): TypeSpec.Builder =
+    apply {
+        ENUM_CONSTANTS.forEach { constantName ->
+            if (primaryParamCount == 0) {
+                addEnumConstant(constantName)
+            } else {
+                addEnumConstant(
+                    name = constantName,
+                    typeSpec = enumConstantArguments(primaryParamCount),
+                )
+            }
+        }
+    }
+
+private fun enumConstantArguments(parameterCount: Int): TypeSpec =
     TypeSpec
         .anonymousClassBuilder()
         .apply { repeat(parameterCount) { addSuperclassConstructorParameter("TODO()") } }
