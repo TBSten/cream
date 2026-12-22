@@ -1,8 +1,7 @@
-package me.tbsten.cream.ksp.feature
+package me.tbsten.cream.ksp.testing.poet
 
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.TypeSpec
-import me.tbsten.cream.ksp.testing.poet.classNameOf
 
 /**
  * scenario のアノテーションから top-level 宣言の [this] を参照するための [ClassName]。

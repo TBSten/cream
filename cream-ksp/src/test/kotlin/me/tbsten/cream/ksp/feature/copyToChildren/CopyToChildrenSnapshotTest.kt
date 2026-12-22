@@ -15,12 +15,12 @@ import me.tbsten.cream.ksp.feature.copyToChildren.scenario.propertyShapeScenario
 import me.tbsten.cream.ksp.feature.copyToChildren.scenario.sealedParentKindScenarios
 import me.tbsten.cream.ksp.feature.copyToChildren.scenario.valueClassMappingScenarios
 import me.tbsten.cream.ksp.feature.copyToChildren.scenario.visibilityScenarios
-import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
 import me.tbsten.cream.ksp.testing.generator.cream.valueClassMappingEnabledOnly
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 

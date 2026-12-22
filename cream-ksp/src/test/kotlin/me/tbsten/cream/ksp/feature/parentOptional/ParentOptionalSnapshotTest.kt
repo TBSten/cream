@@ -1,7 +1,6 @@
 package me.tbsten.cream.ksp.feature.parentOptional
 
 import io.kotest.core.spec.style.FreeSpec
-import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.deprecatedScenarios
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.genericsScenarios
 import me.tbsten.cream.ksp.feature.parentOptional.scenario.hierarchyShapeScenarios
@@ -14,6 +13,7 @@ import me.tbsten.cream.ksp.feature.parentOptional.scenario.visibilityScenarios
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 

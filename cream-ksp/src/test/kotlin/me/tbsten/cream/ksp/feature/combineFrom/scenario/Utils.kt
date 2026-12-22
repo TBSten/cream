@@ -6,8 +6,8 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CombineFrom
 import me.tbsten.cream.CopyVisibility
-import me.tbsten.cream.ksp.feature.topLevelClassNameOrThrow
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
+import me.tbsten.cream.ksp.testing.poet.topLevelClassNameOrThrow
 
 /** [this] を target として `@CombineFrom([sources]…)`（任意で `visibility` / `kdoc` / `funName`）を付与する。 */
 internal fun TypeSpec.withCombineFrom(

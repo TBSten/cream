@@ -12,9 +12,9 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CopyTo
 import me.tbsten.cream.CopyVisibility
-import me.tbsten.cream.ksp.feature.topLevelClassNameOrThrow
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
+import me.tbsten.cream.ksp.testing.poet.topLevelClassNameOrThrow
 
 /** [this] を source として `@CopyTo([targets]…)`（任意で `visibility = ...` / `kdoc = ...` / `funName = ...`）を付与する。 */
 internal fun TypeSpec.withCopyTo(

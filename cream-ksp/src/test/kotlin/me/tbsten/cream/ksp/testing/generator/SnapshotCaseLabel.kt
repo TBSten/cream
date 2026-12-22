@@ -1,6 +1,4 @@
-package me.tbsten.cream.ksp.feature
-
-import me.tbsten.cream.ksp.testing.generator.GeneratorValue
+package me.tbsten.cream.ksp.testing.generator
 
 /**
  * snapshot テストの case 名にする label。case 名は golden のファイル名になるので、label の無い値は受け付けない。

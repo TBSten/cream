@@ -9,10 +9,10 @@ import me.tbsten.cream.ksp.feature.childOptionals.scenario.propertyFilteringScen
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.propertyNameScenarios
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.sealedParentKindScenarios
 import me.tbsten.cream.ksp.feature.childOptionals.scenario.visibilityScenarios
-import me.tbsten.cream.ksp.feature.labelOrThrow
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 

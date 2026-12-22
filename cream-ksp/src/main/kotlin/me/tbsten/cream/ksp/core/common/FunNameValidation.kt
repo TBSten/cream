@@ -35,8 +35,6 @@ internal enum class FunNameValidity {
     Invalid,
 }
 
-internal val FunNameValidity.isValid: Boolean get() = this == FunNameValidity.Valid
-
 /**
  * Run [block] (typically a non-local `return` that skips the offending unit) when the funName is
  * [FunNameValidity.Invalid]. A no-op when it is [FunNameValidity.Valid].
