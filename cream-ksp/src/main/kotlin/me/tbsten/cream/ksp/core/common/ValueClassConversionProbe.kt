@@ -44,11 +44,24 @@ internal fun conversionOutcomeFor(
     }
 }
 
-/** One value class to construct, and the type its constructor call is rendered from. */
+/** One value class to construct, the type its constructor call is rendered from, and the type it wraps. */
 private class WrapLayer(
     val valueClass: KSClassDeclaration,
     val type: KSType,
+    val underlyingType: KSType,
 )
+
+private fun KSType.toWrapLayerOrNull(visited: MutableSet<String>): WrapLayer? {
+    val valueClass = asEligibleValueClass(visited) ?: return null
+    val underlying = valueClass.valueClassUnderlyingParameter() ?: return null
+    return WrapLayer(
+        valueClass = valueClass,
+        // Render from the resolved declaration, not the alias, so a typealias parameter type
+        // still produces a valid constructor call. Eligible value classes are non-generic.
+        type = if (declaration is KSTypeAlias) valueClass.asStarProjectedType() else this,
+        underlyingType = underlying.type.resolve(),
+    )
+}
 
 /**
  * Peels the target type one value-class layer at a time (`V2` -> `V1` -> `String`) until a layer's
@@ -66,49 +79,49 @@ private fun wrapOutcome(
     val visited = mutableSetOf<String>()
     var current = targetType
     while (layers.size < MaxValueClassConversionDepth) {
-        val valueClass = current.asEligibleValueClass(visited) ?: return ValueClassConversionOutcome.None
-        val underlyingType =
-            valueClass
-                .valueClassUnderlyingParameter()
-                ?.type
-                ?.resolve()
-                ?: return ValueClassConversionOutcome.None
-        layers +=
-            WrapLayer(
-                valueClass = valueClass,
-                // Render from the resolved declaration, not the alias, so a typealias parameter type
-                // still produces a valid constructor call. Eligible value classes are non-generic.
-                type = if (current.declaration is KSTypeAlias) valueClass.asStarProjectedType() else current,
-            )
+        val layer = current.toWrapLayerOrNull(visited) ?: return ValueClassConversionOutcome.None
+        layers += layer
 
-        if (underlyingType.isAssignableFrom(sourceType)) {
+        if (layer.underlyingType.isAssignableFrom(sourceType)) {
             return layers.toWrapOutcome(
                 parameterName = parameterName,
                 sourceProperty = sourceProperty,
                 useSafeCall = false,
             )
         }
-        if (sourceType.isMarkedNullable && underlyingType.isAssignableFrom(sourceType.makeNotNullable())) {
-            return if (targetType.isMarkedNullable) {
-                layers.toWrapOutcome(
-                    parameterName = parameterName,
-                    sourceProperty = sourceProperty,
-                    useSafeCall = true,
-                )
-            } else {
-                nearMiss(
-                    parameterName = parameterName,
-                    candidate = sourceProperty,
-                    reason =
-                        "source property '${sourceProperty.simpleName.asString()}' is nullable " +
-                            "but the parameter type is non-null. " +
-                            "Make the parameter nullable or pass the value explicitly.",
-                )
-            }
+        if (sourceType.isMarkedNullable && layer.underlyingType.isAssignableFrom(sourceType.makeNotNullable())) {
+            return layers.toNullableSourceWrapOutcome(
+                parameterName = parameterName,
+                targetType = targetType,
+                sourceProperty = sourceProperty,
+            )
         }
-        current = underlyingType
+        current = layer.underlyingType
     }
     return ValueClassConversionOutcome.None
+}
+
+/** The outcome for a nullable source whose non-null value these layers accept. */
+private fun List<WrapLayer>.toNullableSourceWrapOutcome(
+    parameterName: String,
+    targetType: KSType,
+    sourceProperty: KSPropertyDeclaration,
+): ValueClassConversionOutcome {
+    if (targetType.isMarkedNullable) {
+        return toWrapOutcome(
+            parameterName = parameterName,
+            sourceProperty = sourceProperty,
+            useSafeCall = true,
+        )
+    }
+    return nearMiss(
+        parameterName = parameterName,
+        candidate = sourceProperty,
+        reason =
+            "source property '${sourceProperty.simpleName.asString()}' is nullable " +
+                "but the parameter type is non-null. " +
+                "Make the parameter nullable or pass the value explicitly.",
+    )
 }
 
 /** Wraps through every one of these layers, unless generated code cannot call one of the constructors. */

@@ -68,27 +68,7 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
         return null
     }
 
-    // Render with full package names for the mismatch comparison, and with the caller's
-    // omitPackages for the emitted code. Both renderings share the child->parent type-parameter
-    // mapping, so an unmapped (child-specific) type parameter is caught here.
-    val canonicalTypeTexts =
-        entries.map { entry ->
-            entry.renderPropertyTypeOrNull(
-                parent = parent,
-                omitPackages = emptyList(),
-                annotationName = annotationName,
-            ) ?: return null
-        }
-    val mismatchedIndex = canonicalTypeTexts.indexOfFirst { it != canonicalTypeTexts.firstOrNull() }
-    val mismatchedEntry = entries.getOrNull(mismatchedIndex)
-    if (mismatchedEntry != null) {
-        reportMismatchedTypes(
-            annotationName = annotationName,
-            canonicalTypeTexts = canonicalTypeTexts,
-            mismatchedEntry = mismatchedEntry,
-        )
-        return null
-    }
+    if (reportsPropertyTypeProblem(annotationName)) return null
 
     if (parent.getAllProperties().any { it.simpleName.asString() == accessorName }) {
         reportParentMemberConflict(
@@ -103,6 +83,32 @@ internal fun ParentOptionalAccessorSpec.validatedPropertyTypeTextOrNull(omitPack
         omitPackages = omitPackages,
         annotationName = annotationName,
     )
+}
+
+/**
+ * Reports an error and returns `true` when the merged properties differ in type, or when one of
+ * them cannot be expressed on the parent receiver. Compares the types with full package names. The
+ * emitted code uses the caller's omitPackages, but both renderings share the child->parent
+ * type-parameter mapping, so an unmapped (child-specific) type parameter is caught here.
+ */
+context(logger: KSPLogger)
+private fun ParentOptionalAccessorSpec.reportsPropertyTypeProblem(annotationName: String): Boolean {
+    val canonicalTypeTexts =
+        entries.map { entry ->
+            entry.renderPropertyTypeOrNull(
+                parent = parent,
+                omitPackages = emptyList(),
+                annotationName = annotationName,
+            ) ?: return true
+        }
+    val mismatchedIndex = canonicalTypeTexts.indexOfFirst { it != canonicalTypeTexts.firstOrNull() }
+    val mismatchedEntry = entries.getOrNull(mismatchedIndex) ?: return false
+    reportMismatchedTypes(
+        annotationName = annotationName,
+        canonicalTypeTexts = canonicalTypeTexts,
+        mismatchedEntry = mismatchedEntry,
+    )
+    return true
 }
 
 /** `true` when the first (representative) merged property's type is already nullable. */

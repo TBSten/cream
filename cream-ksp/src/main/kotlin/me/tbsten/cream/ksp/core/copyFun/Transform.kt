@@ -53,24 +53,15 @@ internal fun Appendable.appendCopyFunction(
     when (target.classKind) {
         ClassKind.CLASS,
         ClassKind.ANNOTATION_CLASS,
-        -> {
-            val rejection = target.concreteClassRejection()
-            if (rejection == null) {
-                appendCopyToClassFunction(
-                    source = source,
-                    targetClass = target,
-                    generateSourceAnnotation = generateSourceAnnotation,
-                    findMappedSourceProperty = findMappedSourceProperty,
-                    isExcluded = isExcluded,
-                    omitPackages = omitPackages,
-                )
-            } else {
-                reportRejection(
-                    rejection = rejection,
-                    target = target,
-                )
-            }
-        }
+        ->
+            appendCopyToConcreteClassOrReport(
+                source = source,
+                target = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = findMappedSourceProperty,
+                isExcluded = isExcluded,
+                omitPackages = omitPackages,
+            )
 
         ClassKind.OBJECT -> {
             if (skipsObjectTarget) return
@@ -95,6 +86,37 @@ internal fun Appendable.appendCopyFunction(
                 target = target,
             )
     }
+}
+
+/** Emit the copy function(s) into the class [target], or report why it cannot be instantiated. */
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun Appendable.appendCopyToConcreteClassOrReport(
+    source: KSClassDeclaration,
+    target: KSClassDeclaration,
+    generateSourceAnnotation: GenerateSourceAnnotation,
+    findMappedSourceProperty: FindMappedSourceProperty,
+    isExcluded: IsExcluded,
+    omitPackages: List<String>,
+) {
+    val rejection = target.concreteClassRejection()
+    if (rejection != null) {
+        reportRejection(
+            rejection = rejection,
+            target = target,
+        )
+        return
+    }
+    appendCopyToClassFunction(
+        source = source,
+        targetClass = target,
+        generateSourceAnnotation = generateSourceAnnotation,
+        findMappedSourceProperty = findMappedSourceProperty,
+        isExcluded = isExcluded,
+        omitPackages = omitPackages,
+    )
 }
 
 /**

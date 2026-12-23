@@ -50,28 +50,14 @@ internal fun Appendable.appendSealedCopyFunction(
             .collectConcreteSubclasses()
             .map { it.classify(abstractProperties) }
             .toList()
-    val nonCopyableLeaves = classifiedLeaves.filterIsInstance<SealedCopyLeaf.NonCopyable>()
-
+    // On an error, emit nothing for this function so the transactional output buffer leaves no
+    // partial file behind.
     val nullable =
-        when (nonCopyableStrategy) {
-            NonCopyableStrategy.RETURN_AS_IS -> false
-
-            NonCopyableStrategy.RETURN_NULL -> nonCopyableLeaves.isNotEmpty()
-
-            NonCopyableStrategy.ERROR -> {
-                if (nonCopyableLeaves.isNotEmpty()) {
-                    reportNonCopyableLeaves(
-                        sealedClass = sealedClass,
-                        nonCopyableLeaves = nonCopyableLeaves,
-                        funName = funName,
-                    )
-                    // Emit nothing for this function so the transactional output buffer leaves no
-                    // partial file behind.
-                    return
-                }
-                false
-            }
-        }
+        nonCopyableStrategy.returnsNullableOrReport(
+            sealedClass = sealedClass,
+            nonCopyableLeaves = classifiedLeaves.filterIsInstance<SealedCopyLeaf.NonCopyable>(),
+            funName = funName,
+        ) ?: return
     val returnTypeText =
         renderSealedReceiverType(
             sealedClass = sealedClass,
@@ -107,6 +93,34 @@ internal fun Appendable.appendSealedCopyFunction(
         nonCopyableStrategy = nonCopyableStrategy,
     )
 }
+
+/**
+ * Whether the generated function returns a nullable type, or `null` after reporting that this
+ * strategy does not allow [nonCopyableLeaves].
+ */
+context(logger: KSPLogger)
+private fun NonCopyableStrategy.returnsNullableOrReport(
+    sealedClass: KSClassDeclaration,
+    nonCopyableLeaves: List<SealedCopyLeaf.NonCopyable>,
+    funName: String,
+): Boolean? =
+    when (this) {
+        NonCopyableStrategy.RETURN_AS_IS -> false
+
+        NonCopyableStrategy.RETURN_NULL -> nonCopyableLeaves.isNotEmpty()
+
+        NonCopyableStrategy.ERROR ->
+            if (nonCopyableLeaves.isEmpty()) {
+                false
+            } else {
+                reportNonCopyableLeaves(
+                    sealedClass = sealedClass,
+                    nonCopyableLeaves = nonCopyableLeaves,
+                    funName = funName,
+                )
+                null
+            }
+    }
 
 context(options: CreamOptions)
 private fun Appendable.appendSealedCopyHeader(
@@ -193,17 +207,19 @@ private fun Appendable.appendSealedCopyBody(
             }
 
             is SealedCopyLeaf.NonCopyable -> {
-                val whenBranchValue =
-                    when (nonCopyableStrategy) {
-                        NonCopyableStrategy.RETURN_AS_IS -> "this"
-                        NonCopyableStrategy.RETURN_NULL -> "null"
-                        // ERROR has already been handled above; emit RETURN_AS_IS as a defensive default.
-                        NonCopyableStrategy.ERROR -> "this"
-                    }
-                appendLine("    is $branchType -> $whenBranchValue")
+                appendLine("    is $branchType -> ${nonCopyableStrategy.whenBranchValue()}")
             }
         }
     }
     appendLine("}")
     appendLine()
 }
+
+/** What the generated `when` returns for a leaf that cannot be copied. */
+private fun NonCopyableStrategy.whenBranchValue(): String =
+    when (this) {
+        NonCopyableStrategy.RETURN_AS_IS -> "this"
+        NonCopyableStrategy.RETURN_NULL -> "null"
+        // Such a leaf has already been reported as an error; behave as RETURN_AS_IS as a defensive default.
+        NonCopyableStrategy.ERROR -> "this"
+    }

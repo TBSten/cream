@@ -73,24 +73,12 @@ private fun KSValueParameter.viaParameterErrorOrNull(abstractPropertyByName: Map
     val abstractProperty = abstractPropertyByName[abstractName]
 
     return when {
-        abstractProperty != null -> {
-            // Rule 3 (type): the parameter must accept the abstract property's value.
-            val acceptsProperty =
-                isParameterAssignableFromProperty(
-                    propertyType = abstractProperty.type.resolve(),
-                    parameterType = type.resolve(),
-                )
-            if (acceptsProperty) {
-                null
-            } else {
-                SealedCopyViaError(
-                    message =
-                        "@SealedCopy.Via parameter '$paramName' is not assignable from abstract property " +
-                            "'$abstractName'. Its type must accept the property's value.",
-                    node = this,
-                )
-            }
-        }
+        abstractProperty != null ->
+            viaParameterTypeErrorOrNull(
+                paramName = paramName,
+                abstractName = abstractName,
+                abstractProperty = abstractProperty,
+            )
 
         // Rule 3 (existence): @SealedCopy.Map("x") named a property that is not an abstract property.
         mapValue != null ->
@@ -114,6 +102,26 @@ private fun KSValueParameter.viaParameterErrorOrNull(abstractPropertyByName: Map
                 node = this,
             )
     }
+}
+
+/** Rule 3 (type): the parameter must accept the abstract property's value. */
+private fun KSValueParameter.viaParameterTypeErrorOrNull(
+    paramName: String,
+    abstractName: String,
+    abstractProperty: KSPropertyDeclaration,
+): SealedCopyViaError? {
+    val acceptsProperty =
+        isParameterAssignableFromProperty(
+            propertyType = abstractProperty.type.resolve(),
+            parameterType = type.resolve(),
+        )
+    if (acceptsProperty) return null
+    return SealedCopyViaError(
+        message =
+            "@SealedCopy.Via parameter '$paramName' is not assignable from abstract property " +
+                "'$abstractName'. Its type must accept the property's value.",
+        node = this,
+    )
 }
 
 /**
