@@ -8,7 +8,11 @@ kotlin {
     // Compile against a provisioned JDK 17 (configures both the Java and Kotlin toolchains) so the
     // included build does not depend on the JDK that happens to launch Gradle. Provisioning is
     // enabled by the foojay resolver in buildLogic/settings.gradle.kts.
-    jvmToolchain(17)
+    jvmToolchain(
+        libs.versions.jvm
+            .get()
+            .toInt(),
+    )
 }
 
 dependencies {

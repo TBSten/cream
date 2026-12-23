@@ -6,7 +6,11 @@ plugins {
 
 kotlin {
     explicitApi()
-    jvmToolchain(17)
+    jvmToolchain(
+        libs.versions.jvm
+            .get()
+            .toInt(),
+    )
 
     compilerOptions.optIn.addAll(
         "com.google.devtools.ksp.KspExperimental",
