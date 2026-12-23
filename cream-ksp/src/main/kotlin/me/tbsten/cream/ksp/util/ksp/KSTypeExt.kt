@@ -35,7 +35,7 @@ internal fun KSType.asString(
         if (arguments.isNotEmpty()) {
             append("<")
             append(
-                arguments.joinToString(", ") { typeArgument ->
+                arguments.withIndex().joinToString(", ") { (index, typeArgument) ->
                     when (typeArgument.variance) {
                         Variance.STAR -> "*"
 
@@ -48,8 +48,12 @@ internal fun KSType.asString(
                         Variance.COVARIANT,
                         Variance.CONTRAVARIANT,
                         -> {
-                            append(typeArgument.variance.label)
-                            append(" ")
+                            // Repeating the declared variance (e.g. `List<out Any>`) is a compiler warning
+                            // in the generated file, so write the projection only when it adds something.
+                            if (typeArgument.variance != declaration.typeParameters.getOrNull(index)?.variance) {
+                                append(typeArgument.variance.label)
+                                append(" ")
+                            }
                             typeArgument.typeText(
                                 omitPackages = omitPackages,
                                 typeParameterToString = typeParameterToString,
