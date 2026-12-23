@@ -6,18 +6,48 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> {
-    val libA = dataClass("LibA", Prop("shared"), Prop("aProp", INT))
-    val libB = dataClass("LibB", Prop("shared"), Prop("bProp", INT))
-    val libC = dataClass("LibC", Prop("shared"), Prop("cProp", INT))
+    val libA =
+        dataClass(
+            name = "LibA",
+            Prop("shared"),
+            Prop(
+                name = "aProp",
+                type = INT,
+            ),
+        )
+    val libB =
+        dataClass(
+            name = "LibB",
+            Prop("shared"),
+            Prop(
+                name = "bProp",
+                type = INT,
+            ),
+        )
+    val libC =
+        dataClass(
+            name = "LibC",
+            Prop("shared"),
+            Prop(
+                name = "cProp",
+                type = INT,
+            ),
+        )
     return Generator.snapshotScenarios(
-        "multipleAnnotations" to
+        "multipleAnnotations" labels
             SnapshotScenario(
                 mappingHolder()
-                    .withCopyMapping(classNameOf("LibA"), classNameOf("LibB"))
-                    .withCopyMapping(classNameOf("LibB"), classNameOf("LibC")),
+                    .withCopyMapping(
+                        source = classNameOf("LibA"),
+                        target = classNameOf("LibB"),
+                    ).withCopyMapping(
+                        source = classNameOf("LibB"),
+                        target = classNameOf("LibC"),
+                    ),
                 libA,
                 libB,
                 libC,

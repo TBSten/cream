@@ -12,30 +12,65 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun sealedClassParent(): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Child")
-            .addModifiers(DATA)
-            .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("value", INT).build())
-            .addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
-    return TypeSpec
+private fun sealedClassParent(): TypeSpec =
+    TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
-        .addType(child)
+        .addType(sealedClassChild())
         .build()
-}
+
+private fun sealedClassChild(): TypeSpec =
+    TypeSpec
+        .classBuilder("Child")
+        .addModifiers(DATA)
+        .superclass(classNameOf("Source"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = "value",
+                    type = INT,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "value",
+                    type = INT,
+                ).initializer("value")
+                .build(),
+        ).build()
 
 internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sealedInterfaceParent" to
+        "sealedInterfaceParent" labels
             copyToChildren(
-                sealedInterfaceParent("Source", children = listOf(childClass("Child", classNameOf("Source"), extras = listOf(Prop("value", INT))))),
+                sealedInterfaceParent(
+                    name = "Source",
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                extras =
+                                    listOf(
+                                        Prop(
+                                            name = "value",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                        ),
+                ),
             ),
-        "sealedClassParent" to copyToChildren(sealedClassParent()),
-        "nonSealedParentRejected" to copyToChildren(dataClass("Source", Prop("name"))),
+        "sealedClassParent" labels copyToChildren(sealedClassParent()),
+        "nonSealedParentRejected" labels
+            copyToChildren(
+                dataClass(
+                    name = "Source",
+                    Prop("name"),
+                ),
+            ),
     )

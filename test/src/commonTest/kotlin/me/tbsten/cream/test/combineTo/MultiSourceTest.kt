@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class MultiSourceTest :
     FreeSpec({
-        "combineMultipleSources" {
+        "4 つのコピー元のプロパティの値が、1 つのコピー先にまとまる" {
             val sourceA = MultiSourceA(propertyA = "A")
             val sourceB = MultiSourceB(propertyB = 1)
             val sourceC = MultiSourceC(propertyC = true)

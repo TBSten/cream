@@ -9,7 +9,7 @@ import kotlin.reflect.KClass
  * that you cannot modify directly. It's similar to [CombineTo] and [CombineFrom], but works
  * with classes you don't control.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * // in library A
@@ -51,7 +51,7 @@ import kotlin.reflect.KClass
  * ): LibCModel = ...
  * ```
  *
- * # Property Mapping
+ * ## Property Mapping
  *
  * Use the `properties` parameter to map properties with different names:
  *
@@ -77,7 +77,7 @@ import kotlin.reflect.KClass
  * ): LibCModel = ...
  * ```
  *
- * # Excluding auto-copy defaults
+ * ## Excluding auto-copy defaults
  *
  * Use the `excludes` parameter to remove the auto-copy default of generated parameters.
  * Each entry names a generated parameter — i.e. a **target-side** property name (consistent
@@ -123,7 +123,10 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 @Retention(AnnotationRetention.SOURCE)
 @Repeatable
 public annotation class CombineMapping(
@@ -140,10 +143,7 @@ public annotation class CombineMapping(
      *
      * This allows you to map properties with different names when generating combine copy functions.
      *
-     * @param source The property name in one of the source classes
-     * @param target The property name in the target class
-     *
-     * ## Example Usage
+     * ## Example
      *
      * ```kt
      * @CombineMapping(
@@ -154,7 +154,11 @@ public annotation class CombineMapping(
      *         CombineMapping.Map(source = "streetAddr", target = "street")
      *     ]
      * )
+     * private object Mapping
      * ```
+     *
+     * @param source The property name in one of the source classes
+     * @param target The property name in the target class
      */
     @Target()
     public annotation class Map(

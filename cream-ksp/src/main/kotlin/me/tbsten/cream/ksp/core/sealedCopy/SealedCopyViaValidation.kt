@@ -1,12 +1,12 @@
 package me.tbsten.cream.ksp.core.sealedCopy
 
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSNode
 import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.google.devtools.ksp.symbol.KSValueParameter
 import me.tbsten.cream.SealedCopy
-import me.tbsten.cream.ksp.core.common.annotationsOf
 import me.tbsten.cream.ksp.core.common.underPackageName
-import me.tbsten.cream.ksp.util.ksp.getArgument
 
 /**
  * A single `@SealedCopy.Via` misuse, ready to be reported as a positioned `COMPILATION_ERROR`
@@ -39,111 +39,123 @@ internal fun KSClassDeclaration.collectSealedCopyViaErrors(abstractProperties: L
     val viaFunctions = viaFunctions().toList()
     if (viaFunctions.isEmpty()) return emptyList()
 
-    if (viaFunctions.size > 1) {
-        val names = viaFunctions.joinToString { it.simpleName.asString() }
-        return listOf(
-            SealedCopyViaError(
-                message =
-                    "Subtype '$underPackageName' declares more than one @SealedCopy.Via function ($names). " +
-                        "Mark exactly one function with @SealedCopy.Via.",
-                node = this,
+    // Rule 0.
+    val via = viaFunctions.singleOrNull() ?: return listOf(multipleViaFunctionsError(viaFunctions))
+
+    val abstractPropertyByName = abstractProperties.associateBy { it.simpleName.asString() }
+    val parameterErrors = via.parameters.mapNotNull { it.viaParameterErrorOrNull(abstractPropertyByName) }
+    val functionErrors =
+        listOfNotNull(
+            viaReturnTypeErrorOrNull(via),
+            missingAbstractPropertiesErrorOrNull(
+                via = via,
+                abstractProperties = abstractProperties,
             ),
         )
-    }
+    return parameterErrors + functionErrors
+}
 
-    val via = viaFunctions.first()
-    val abstractByName = abstractProperties.associateBy { it.simpleName.asString() }
-    val errors = mutableListOf<SealedCopyViaError>()
+private fun KSClassDeclaration.multipleViaFunctionsError(viaFunctions: List<KSFunctionDeclaration>): SealedCopyViaError {
+    val names = viaFunctions.joinToString { it.simpleName.asString() }
+    return SealedCopyViaError(
+        message =
+            "Subtype '$underPackageName' declares more than one @SealedCopy.Via function ($names). " +
+                "Mark exactly one function with @SealedCopy.Via.",
+        node = this,
+    )
+}
 
-    // Rules 2 & 3, per parameter.
-    via.parameters.forEach { param ->
-        val paramName = param.name?.asString() ?: return@forEach
-        val mapValue =
-            param
-                .annotationsOf(SealedCopy.Map::class)
-                .firstOrNull()
-                ?.getArgument<String>("value")
-        val abstractName = mapValue ?: paramName
-        val abstractProperty = abstractByName[abstractName]
+/** Rules 2 & 3, for one parameter of the `@Via` function. */
+private fun KSValueParameter.viaParameterErrorOrNull(abstractPropertyByName: Map<String, KSPropertyDeclaration>): SealedCopyViaError? {
+    val paramName = name?.asString() ?: return null
+    val mapValue = sealedCopyMapValueOrNull()
+    val abstractName = mapValue ?: paramName
+    val abstractProperty = abstractPropertyByName[abstractName]
 
-        when {
-            abstractProperty != null -> {
-                // Rule 3 (type): the parameter must accept the abstract property's value.
-                if (!isParameterAssignableFromProperty(
-                        abstractProperty.type.resolve(),
-                        param.type.resolve(),
-                    )
-                ) {
-                    errors +=
-                        SealedCopyViaError(
-                            message =
-                                "@SealedCopy.Via parameter '$paramName' is not assignable from abstract property " +
-                                    "'$abstractName'. Its type must accept the property's value.",
-                            node = param,
-                        )
-                }
-            }
+    return when {
+        abstractProperty != null ->
+            viaParameterTypeErrorOrNull(
+                paramName = paramName,
+                abstractName = abstractName,
+                abstractProperty = abstractProperty,
+            )
 
-            // Rule 3 (existence): @SealedCopy.Map("x") named a property that is not an abstract property.
-            mapValue != null ->
-                errors +=
-                    SealedCopyViaError(
-                        message =
-                            "@SealedCopy.Map(\"$mapValue\") on @SealedCopy.Via parameter '$paramName' does not " +
-                                "reference an abstract property of the sealed parent. " +
-                                "Known abstract properties: ${abstractByName.keys.joinToString()}.",
-                        node = param,
-                    )
-
-            // Rule 2: an unmapped parameter with no default cannot be supplied by cream.
-            !param.hasDefault ->
-                errors +=
-                    SealedCopyViaError(
-                        message =
-                            "@SealedCopy.Via parameter '$paramName' neither matches an abstract property " +
-                                "(by name or @SealedCopy.Map) nor has a default value, so cream cannot supply it. " +
-                                "Rename it to an abstract property, add @SealedCopy.Map(\"<property>\"), or give it a default.",
-                        node = param,
-                    )
-        }
-    }
-
-    // Rule 4: the delegate's result stands in for this subtype in the generated `when` branch, so its
-    // return type must be assignable to the subtype itself. Star-project both sides so generic subtypes
-    // (e.g. `Success<T>`) compare by declaration rather than by unresolvable type arguments. Error types
-    // are skipped: the user's compiler already reports them.
-    val returnType = via.returnType?.resolve()
-    if (returnType != null &&
-        !returnType.isError &&
-        !asStarProjectedType().isAssignableFrom(returnType.starProjection())
-    ) {
-        errors +=
+        // Rule 3 (existence): @SealedCopy.Map("x") named a property that is not an abstract property.
+        mapValue != null ->
             SealedCopyViaError(
                 message =
-                    "@SealedCopy.Via function '${via.simpleName.asString()}' returns '$returnType', " +
-                        "which is not assignable to '$underPackageName'. " +
-                        "Change its return type to '$underPackageName' (or a subtype of it).",
-                node = via,
+                    "@SealedCopy.Map(\"$mapValue\") on @SealedCopy.Via parameter '$paramName' does not " +
+                        "reference an abstract property of the sealed parent. " +
+                        "Known abstract properties: ${abstractPropertyByName.keys.joinToString()}.",
+                node = this,
             )
-    }
 
-    // Rule 1: every abstract property must be covered by some parameter.
-    val coveredNames =
-        via.parameters
-            .mapNotNull { param -> param.mappedAbstractPropertyName() }
-            .filter { abstractByName.containsKey(it) }
-            .toSet()
-    val missing = abstractProperties.map { it.simpleName.asString() }.filter { it !in coveredNames }
-    if (missing.isNotEmpty()) {
-        errors +=
+        hasDefault -> null
+
+        // Rule 2: an unmapped parameter with no default cannot be supplied by cream.
+        else ->
             SealedCopyViaError(
                 message =
-                    "@SealedCopy.Via function '${via.simpleName.asString()}' does not supply every abstract " +
-                        "property of '$underPackageName'. Missing: ${missing.joinToString()}. " +
-                        "Add a parameter named after each missing property (or @SealedCopy.Map(\"<property>\")).",
-                node = via,
+                    "@SealedCopy.Via parameter '$paramName' neither matches an abstract property " +
+                        "(by name or @SealedCopy.Map) nor has a default value, so cream cannot supply it. " +
+                        "Rename it to an abstract property, add @SealedCopy.Map(\"<property>\"), or give it a default.",
+                node = this,
             )
     }
+}
 
-    return errors
+/** Rule 3 (type): the parameter must accept the abstract property's value. */
+private fun KSValueParameter.viaParameterTypeErrorOrNull(
+    paramName: String,
+    abstractName: String,
+    abstractProperty: KSPropertyDeclaration,
+): SealedCopyViaError? {
+    val acceptsProperty =
+        isParameterAssignableFromProperty(
+            propertyType = abstractProperty.type.resolve(),
+            parameterType = type.resolve(),
+        )
+    if (acceptsProperty) return null
+    return SealedCopyViaError(
+        message =
+            "@SealedCopy.Via parameter '$paramName' is not assignable from abstract property " +
+                "'$abstractName'. Its type must accept the property's value.",
+        node = this,
+    )
+}
+
+/**
+ * Rule 4: the delegate's result stands in for this subtype in the generated `when` branch, so its
+ * return type must be assignable to the subtype itself. Star-project both sides so generic subtypes
+ * (e.g. `Success<T>`) compare by declaration rather than by unresolvable type arguments.
+ */
+private fun KSClassDeclaration.viaReturnTypeErrorOrNull(via: KSFunctionDeclaration): SealedCopyViaError? {
+    val returnType = via.returnType?.resolve() ?: return null
+    // The user's compiler already reports an error type.
+    if (returnType.isError) return null
+    if (asStarProjectedType().isAssignableFrom(returnType.starProjection())) return null
+    return SealedCopyViaError(
+        message =
+            "@SealedCopy.Via function '${via.simpleName.asString()}' returns '$returnType', " +
+                "which is not assignable to '$underPackageName'. " +
+                "Change its return type to '$underPackageName' (or a subtype of it).",
+        node = via,
+    )
+}
+
+/** Rule 1: every abstract property must be covered by some parameter. */
+private fun KSClassDeclaration.missingAbstractPropertiesErrorOrNull(
+    via: KSFunctionDeclaration,
+    abstractProperties: List<KSPropertyDeclaration>,
+): SealedCopyViaError? {
+    val coveredNames = via.parameters.mapNotNull(KSValueParameter::mappedAbstractPropertyName)
+    val missingNames = abstractProperties.map { it.simpleName.asString() }.filterNot(coveredNames::contains)
+    if (missingNames.isEmpty()) return null
+    return SealedCopyViaError(
+        message =
+            "@SealedCopy.Via function '${via.simpleName.asString()}' does not supply every abstract " +
+                "property of '$underPackageName'. Missing: ${missingNames.joinToString()}. " +
+                "Add a parameter named after each missing property (or @SealedCopy.Map(\"<property>\")).",
+        node = via,
+    )
 }

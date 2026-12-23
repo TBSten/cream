@@ -5,11 +5,15 @@ import io.kotest.matchers.shouldBe
 
 class FunNameTest :
     FreeSpec({
-        "token override renames the copyMapping function" {
-            FunNameMapA("x").toFunNameMapB(extra = 1) shouldBe FunNameMapB("x", 1)
+        "funName にトークンを使うと、コピー先の名前を含むコピー関数が生成される" {
+            FunNameMapA("x").toFunNameMapB(extra = 1) shouldBe
+                FunNameMapB(
+                    shared = "x",
+                    extra = 1,
+                )
         }
 
-        "canReverse with a token names both directions from their own targets" {
+        "canReverse のとき、双方向の関数名がそれぞれのコピー先の名前から決まる" {
             FunNameRevA("x").toFunNameRevB() shouldBe FunNameRevB("x")
             FunNameRevB("y").toFunNameRevA() shouldBe FunNameRevA("y")
         }

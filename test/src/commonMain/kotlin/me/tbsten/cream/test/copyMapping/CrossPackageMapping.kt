@@ -10,5 +10,8 @@ import me.tbsten.cream.test.copyMapping.lib.CrossTarget
  * `CrossSource.copyToCrossTarget(...)` must be emitted into THIS (the holder's) package, so the
  * test can call it without importing it from the library package.
  */
-@CopyMapping(CrossSource::class, CrossTarget::class)
+@CopyMapping(
+    CrossSource::class,
+    CrossTarget::class,
+)
 private object CrossPackageMapping

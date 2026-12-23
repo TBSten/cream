@@ -9,7 +9,7 @@ import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.ksp.getArgument
 
-internal val KSClassDeclaration.visibilityStr: String
+private val KSClassDeclaration.visibilityStr: String
     get() =
         when (getVisibility()) {
             Visibility.PUBLIC -> "public"
@@ -33,14 +33,26 @@ internal val KSClassDeclaration.visibilityStr: String
  * behaviour from before either knob existed.
  */
 context(options: CreamOptions)
-internal fun CopyVisibility.toModifierString(inheritFrom: KSClassDeclaration): String {
-    val effective = if (this == CopyVisibility.INHERIT) options.defaultVisibility else this
-    return when (effective) {
+internal fun CopyVisibility.toModifierString(inheritFrom: KSClassDeclaration): String =
+    when (orDefaultVisibility()) {
         CopyVisibility.INHERIT -> inheritFrom.visibilityStr
         CopyVisibility.PUBLIC -> "public"
         CopyVisibility.INTERNAL -> "internal"
     }
-}
+
+/**
+ * This visibility, or the project-level `cream.defaultVisibility` option when it is left
+ * unspecified ([CopyVisibility.INHERIT]).
+ */
+context(options: CreamOptions)
+internal fun CopyVisibility.orDefaultVisibility(): CopyVisibility =
+    when (this) {
+        CopyVisibility.INHERIT -> options.defaultVisibility
+
+        CopyVisibility.PUBLIC,
+        CopyVisibility.INTERNAL,
+        -> this
+    }
 
 /**
  * Read a [CopyVisibility] from a `visibility` annotation argument. KSP surfaces enum
@@ -58,5 +70,5 @@ internal fun KSAnnotation.copyVisibilityArgument(name: String = "visibility"): C
             is String -> value
             else -> return CopyVisibility.INHERIT
         }
-    return runCatching { CopyVisibility.valueOf(entryName) }.getOrDefault(CopyVisibility.INHERIT)
+    return CopyVisibility.entries.find { it.name == entryName } ?: CopyVisibility.INHERIT
 }

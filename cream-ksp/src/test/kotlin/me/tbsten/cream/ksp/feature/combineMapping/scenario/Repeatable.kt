@@ -6,20 +6,70 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> {
-    val libA = dataClass("LibA", Prop("shared"), Prop("aProp", INT))
-    val libB = dataClass("LibB", Prop("shared"), Prop("bProp", INT))
-    val libC = dataClass("LibC", Prop("shared"), Prop("cProp", INT))
-    val target = dataClass("Target", Prop("shared"), Prop("aProp", INT), Prop("bProp", INT))
+    val libA =
+        dataClass(
+            name = "LibA",
+            Prop("shared"),
+            Prop(
+                name = "aProp",
+                type = INT,
+            ),
+        )
+    val libB =
+        dataClass(
+            name = "LibB",
+            Prop("shared"),
+            Prop(
+                name = "bProp",
+                type = INT,
+            ),
+        )
+    val libC =
+        dataClass(
+            name = "LibC",
+            Prop("shared"),
+            Prop(
+                name = "cProp",
+                type = INT,
+            ),
+        )
+    val target =
+        dataClass(
+            name = "Target",
+            Prop("shared"),
+            Prop(
+                name = "aProp",
+                type = INT,
+            ),
+            Prop(
+                name = "bProp",
+                type = INT,
+            ),
+        )
     return Generator.snapshotScenarios(
-        "multipleAnnotations" to
+        "multipleAnnotations" labels
             SnapshotScenario(
                 listOf(
                     mappingHolder()
-                        .withCombineMapping(listOf(classNameOf("LibA"), classNameOf("LibB")), classNameOf("Target"))
-                        .withCombineMapping(listOf(classNameOf("LibB"), classNameOf("LibC")), classNameOf("Target")),
+                        .withCombineMapping(
+                            sources =
+                                listOf(
+                                    classNameOf("LibA"),
+                                    classNameOf("LibB"),
+                                ),
+                            target = classNameOf("Target"),
+                        ).withCombineMapping(
+                            sources =
+                                listOf(
+                                    classNameOf("LibB"),
+                                    classNameOf("LibC"),
+                                ),
+                            target = classNameOf("Target"),
+                        ),
                     libA,
                     libB,
                     libC,

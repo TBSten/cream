@@ -5,7 +5,10 @@ import me.tbsten.cream.CopyToChildren
 // Property mapping with @CopyToChildren.Map
 @CopyToChildren
 sealed interface MappedState {
-    @CopyToChildren.Map("loadingId", "successId")
+    @CopyToChildren.Map(
+        "loadingId",
+        "successId",
+    )
     val stateId: String
     val name: String
 }

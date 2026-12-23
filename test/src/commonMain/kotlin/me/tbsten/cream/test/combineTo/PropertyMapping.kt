@@ -2,7 +2,7 @@ package me.tbsten.cream.test.combineTo
 
 import me.tbsten.cream.CombineTo
 
-// Test case 1: Simple property name mapping
+// Simple property name mapping
 
 /**
  * Test property mapping with @CombineTo.Map annotation
@@ -25,10 +25,13 @@ data class MappedTarget(
     val normalProperty: String,
 )
 
-// Test case 2: Multiple property names mapping (same source property maps to multiple target properties)
+// Multiple property names mapping (same source property maps to multiple target properties)
 @CombineTo(MultiMappedTarget::class)
 data class MultiMappingSource(
-    @CombineTo.Map("targetName1", "targetName2")
+    @CombineTo.Map(
+        "targetName1",
+        "targetName2",
+    )
     val sourceName: String,
 )
 
@@ -43,7 +46,7 @@ data class MultiMappedTarget(
     val otherProp: Int,
 )
 
-// Test case 3: Overlapping property mapping (both name matching and explicit mapping)
+// Mixed mapping (both direct match and explicit mapping)
 @CombineTo(MixedMappingTarget::class)
 data class MixedMappingSourceA(
     val directMatch: String,
@@ -61,7 +64,7 @@ data class MixedMappingTarget(
     val extraProperty: Boolean,
 )
 
-// Test case 3: Overlapping property mapping (both name matching and explicit mapping)
+// Merge mapping (multiple sources map to same target property)
 @CombineTo(MergeMappingTarget::class)
 data class MergeMappingSourceA(
     val sourcePropertyA: String,

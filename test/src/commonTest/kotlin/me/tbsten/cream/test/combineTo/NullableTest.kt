@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class NullableTest :
     FreeSpec({
-        "combineWithNullableProperties" {
+        "nullable なプロパティに値があるとき、その値が引き継がれる" {
             val sourceA = NullableSourceA(nullableProperty = "nullable value")
             val sourceB = NullableSourceB(requiredProperty = "required")
 
@@ -23,7 +23,7 @@ class NullableTest :
             result shouldBe expected
         }
 
-        "combineWithNullableNull" {
+        "nullable なプロパティが null のとき、コピー先でも null になる" {
             val sourceA = NullableSourceA(nullableProperty = null)
             val sourceB = NullableSourceB(requiredProperty = "required")
 

@@ -14,40 +14,20 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun internalSealedClassParent(): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Child")
-            .addModifiers(DATA)
-            .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("name", STRING).build())
-            .addProperty(
-                PropertySpec
-                    .builder("name", STRING)
-                    .addModifiers(OVERRIDE)
-                    .initializer("name")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .classBuilder("Source")
-        .addModifiers(INTERNAL, SEALED)
-        .addProperty(PropertySpec.builder("name", STRING).addModifiers(ABSTRACT).build())
-        .addType(child)
-        .build()
-}
-
-private fun publicParent(): TypeSpec =
-    sealedInterfaceParent(
-        "Source",
-        abstractProps = listOf(Prop("name")),
-        children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name")))),
-    )
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "internalSealedParent" to sealedCopy(internalSealedClassParent()),
-        "visibilityOverridePublic" to sealedCopy(publicParent(), visibility = CopyVisibility.PUBLIC),
-        "visibilityOverrideInternal" to sealedCopy(publicParent(), visibility = CopyVisibility.INTERNAL),
+        "internalSealedParent" labels sealedCopy(sealedClassParent(visibility = INTERNAL)),
+        "visibilityOverridePublic" labels
+            sealedCopy(
+                sealedParent = singleChildParent(),
+                visibility = CopyVisibility.PUBLIC,
+            ),
+        "visibilityOverrideInternal" labels
+            sealedCopy(
+                sealedParent = singleChildParent(),
+                visibility = CopyVisibility.INTERNAL,
+            ),
     )

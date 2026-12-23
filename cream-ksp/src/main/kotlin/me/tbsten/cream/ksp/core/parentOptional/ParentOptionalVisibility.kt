@@ -6,10 +6,10 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.KSTypeAlias
-import com.google.devtools.ksp.symbol.KSTypeParameter
 import com.google.devtools.ksp.symbol.Visibility
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.core.common.fullName
+import me.tbsten.cream.ksp.core.common.orDefaultVisibility
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.options.CreamOptions
@@ -35,17 +35,19 @@ import me.tbsten.cream.ksp.options.CreamOptions
  * Internal *children* are fine either way: they only appear in the getter body (`is Child`),
  * which exposure rules do not constrain.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun ParentOptionalAccessorSpec.validatedVisibilityModifierOrNull(): String? {
     val annotationVisibilities = entries.map { it.sourceAnnotation.visibility }
     val fromAnnotation =
         when {
-            annotationVisibilities.any { it == CopyVisibility.INTERNAL } -> CopyVisibility.INTERNAL
-            annotationVisibilities.any { it == CopyVisibility.PUBLIC } -> CopyVisibility.PUBLIC
+            CopyVisibility.INTERNAL in annotationVisibilities -> CopyVisibility.INTERNAL
+            CopyVisibility.PUBLIC in annotationVisibilities -> CopyVisibility.PUBLIC
             else -> CopyVisibility.INHERIT
         }
-    val effective = if (fromAnnotation == CopyVisibility.INHERIT) options.defaultVisibility else fromAnnotation
-    return when (effective) {
+    return when (fromAnnotation.orDefaultVisibility()) {
         CopyVisibility.INHERIT -> inheritedNarrowestModifier()
         CopyVisibility.INTERNAL -> "internal"
         CopyVisibility.PUBLIC -> {
@@ -53,7 +55,10 @@ internal fun ParentOptionalAccessorSpec.validatedVisibilityModifierOrNull(): Str
             if (exposedInternal == null) {
                 "public"
             } else {
-                reportPublicAccessorExposesInternal(exposedInternal, forcedByAnnotation = fromAnnotation == CopyVisibility.PUBLIC)
+                reportPublicAccessorExposesInternal(
+                    exposedInternal = exposedInternal,
+                    forcedByAnnotation = fromAnnotation == CopyVisibility.PUBLIC,
+                )
                 null
             }
         }
@@ -98,13 +103,13 @@ private fun KSType.referencedClassDeclarations(): Sequence<KSClassDeclaration> =
         when (val declaration = declaration) {
             is KSClassDeclaration -> yieldAll(declaration.classChain())
             is KSTypeAlias -> yieldAll(declaration.type.resolve().referencedClassDeclarations())
-            else -> {} // KSTypeParameter etc.
+            // A type parameter: its bounds are exposure-checked on the parent declaration itself.
+            else -> Unit
         }
         arguments.forEach { argument ->
+            // A star projection has no type.
             val argumentType = argument.type?.resolve() ?: return@forEach
-            if (argumentType.declaration !is KSTypeParameter) {
-                yieldAll(argumentType.referencedClassDeclarations())
-            }
+            yieldAll(argumentType.referencedClassDeclarations())
         }
     }
 
@@ -113,7 +118,8 @@ private fun ParentOptionalAccessorSpec.reportPublicAccessorExposesInternal(
     exposedInternal: KSDeclaration,
     forcedByAnnotation: Boolean,
 ) {
-    val annotationName = entries.firstOrNull()?.sourceAnnotation?.annotationSimpleName ?: return
+    val representative = entries.firstOrNull() ?: return
+    val annotationName = representative.sourceAnnotation.annotationSimpleName
     // Not `fullName`, which throws UnknownCreamException when qualifiedName is null and would
     // mask this InvalidCreamUsageException.
     val exposedName = exposedInternal.qualifiedName?.asString() ?: exposedInternal.simpleName.asString()
@@ -124,17 +130,19 @@ private fun ParentOptionalAccessorSpec.reportPublicAccessorExposesInternal(
             "the cream.defaultVisibility=PUBLIC option"
         }
     logger.reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName accessor \"${parent.fullName}.$accessorName\" is forced public " +
-                    "(via $forcedBy) but its signature would expose the internal declaration " +
-                    "$exposedName, which Kotlin rejects " +
-                    "('public' member exposes its 'internal' type).",
-            solution =
-                "Use CopyVisibility.INTERNAL (or INHERIT) for this accessor, " +
-                    "or make $exposedName public.",
-        ),
-        entries.firstOrNull { it.sourceAnnotation.visibility == CopyVisibility.PUBLIC }?.property
-            ?: entries.first().property,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName accessor \"${parent.fullName}.$accessorName\" is forced public " +
+                        "(via $forcedBy) but its signature would expose the internal declaration " +
+                        "$exposedName, which Kotlin rejects " +
+                        "('public' member exposes its 'internal' type).",
+                solution =
+                    "Use CopyVisibility.INTERNAL (or INHERIT) for this accessor, " +
+                        "or make $exposedName public.",
+            ),
+        ksNode =
+            entries.find { it.sourceAnnotation.visibility == CopyVisibility.PUBLIC }?.property
+                ?: representative.property,
     )
 }

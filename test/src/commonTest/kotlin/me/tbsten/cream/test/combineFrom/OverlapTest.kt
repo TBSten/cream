@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class OverlapTest :
     FreeSpec({
-        "overlappingPropertyPriority" {
+        "同名プロパティが複数のコピー元にあるとき、最後のコピー元の値が使われる" {
             val sourceA =
                 OverlapSourceA(
                     shared = "from A",
@@ -22,13 +22,12 @@ class OverlapTest :
                     overlapSourceB = sourceB,
                 )
 
-            // The last source class (SourceB) should take precedence for 'shared'
             result.shared shouldBe "from B"
             result.uniqueA shouldBe "unique A"
             result.uniqueB shouldBe 42
         }
 
-        "overlappingPropertyWithExplicitOverride" {
+        "同名プロパティが複数のコピー元にあっても、引数で渡した値が優先される" {
             val sourceA =
                 OverlapSourceA(
                     shared = "from A",
@@ -46,7 +45,6 @@ class OverlapTest :
                     shared = "explicitly set",
                 )
 
-            // Explicit parameter should override both sources
             result.shared shouldBe "explicitly set"
             result.uniqueA shouldBe "unique A"
             result.uniqueB shouldBe 42

@@ -5,67 +5,94 @@ import io.kotest.property.arbitrary.arbitrary
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.GeneratorValue
 
+/** One value of each of two axes, picked together. Destructure it into names that say what the axes are. */
+internal data class Combination<A, B>(
+    val valueA: A,
+    val valueB: B,
+)
+
 /**
- * Combines [a] and [b] into a `Generator<Pair>` of the full cartesian product (every left × every
- * right). Customize how the two labels are merged via [label] (defaults to a ", " join).
+ * Combines [a] and [b] into a [Combination] generator of the full cartesian product (every left × every
+ * right). [label] merges the two labels (see [joinLabels]). For three or more axes, or to build a value
+ * from the axes right away, use [combine].
  */
 internal fun <A, B> cartesian(
     a: Generator<A>,
     b: Generator<B>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
-): Generator<Pair<A, B>> =
-    object : Generator<Pair<A, B>> {
-        override fun representativeValues(): Sequence<GeneratorValue<Pair<A, B>>> =
-            sequence {
-                val rights = b.representativeValues().toList()
-                a.representativeValues().forEach { leftValue ->
-                    rights.forEach { rightValue -> yield(leftValue.pairedWith(rightValue, label)) }
-                }
-            }
-
-        override fun arb(): Arb<Pair<A, B>> = arbitrary { rng -> a.arb().sample(rng).value to b.arb().sample(rng).value }
-    }
-
-private fun <A, B> GeneratorValue<A>.pairedWith(
-    other: GeneratorValue<B>,
     label: (String?, String?) -> String?,
-): GeneratorValue<Pair<A, B>> =
-    GeneratorValue(
-        label = label(this.label, other.label),
-        value = value to other.value,
+): Generator<Combination<A, B>> =
+    Generator.combine(
+        a = a,
+        b = b,
+        label = label,
+        transform = ::Combination,
     )
 
 /**
- * Combines [a], [b] and [c] into a `Generator<Triple>` of the full cartesian product, built on the
- * 2-arg [cartesian] (nested [Pair], then mapped to [Triple]). Labels are folded pairwise with [label]
- * — the same convention as the [combine] family. Kotlin has no built-in tuple beyond [Triple], so for
- * 4+ axes use the [combine] family (with a transform) or [combineToList].
+ * Combines two generators into one via [transform] (full cartesian product: every left × every right).
+ * Merge labels via [label].
  */
-internal fun <A, B, C> cartesian(
-    a: Generator<A>,
-    b: Generator<B>,
-    c: Generator<C>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
-): Generator<Triple<A, B, C>> =
-    cartesian(cartesian(a, b, label), c, label)
-        .map { (ab, cValue) -> Triple(ab.first, ab.second, cValue) }
-
-/** Combines two generators into one via [transform] (full cartesian product). Merge labels via [label]. */
 internal fun <A, B, R> Generator.Companion.combine(
     a: Generator<A>,
     b: Generator<B>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
+    label: (String?, String?) -> String?,
     transform: (A, B) -> R,
-): Generator<R> = cartesian(a, b, label).map { (x, y) -> transform(x, y) }
+): Generator<R> =
+    object : Generator<R> {
+        override fun representativeValues(): Sequence<GeneratorValue<R>> =
+            sequence {
+                val rights = b.representativeValues().toList()
+                a.representativeValues().forEach { left ->
+                    rights.forEach { right ->
+                        yield(
+                            left.combineWith(
+                                other = right,
+                                label = label,
+                                transform = transform,
+                            ),
+                        )
+                    }
+                }
+            }
+
+        override fun arb(): Arb<R> =
+            arbitrary { rng ->
+                transform(
+                    a.arb().sample(rng).value,
+                    b.arb().sample(rng).value,
+                )
+            }
+    }
+
+// The versions below fold one axis at a time: the first axes are combined into a function that still
+// waits for the last value, and the last axis is then applied to it. Labels are folded pairwise the same way.
 
 /** Combines three generators into one via [transform] (full cartesian product). Merge labels via [label]. */
 internal fun <A, B, C, R> Generator.Companion.combine(
     a: Generator<A>,
     b: Generator<B>,
     c: Generator<C>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
+    label: (String?, String?) -> String?,
     transform: (A, B, C) -> R,
-): Generator<R> = cartesian(cartesian(a, b, label), c, label).map { (ab, value) -> transform(ab.first, ab.second, value) }
+): Generator<R> =
+    combine(
+        a =
+            combine(
+                a = a,
+                b = b,
+                label = label,
+            ) { valueA, valueB ->
+                { valueC: C ->
+                    transform(
+                        valueA,
+                        valueB,
+                        valueC,
+                    )
+                }
+            },
+        b = c,
+        label = label,
+    ) { applyLast, valueC -> applyLast(valueC) }
 
 /** Combines four generators into one via [transform] (full cartesian product). Merge labels via [label]. */
 internal fun <A, B, C, D, R> Generator.Companion.combine(
@@ -73,11 +100,29 @@ internal fun <A, B, C, D, R> Generator.Companion.combine(
     b: Generator<B>,
     c: Generator<C>,
     d: Generator<D>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
+    label: (String?, String?) -> String?,
     transform: (A, B, C, D) -> R,
 ): Generator<R> =
-    cartesian(cartesian(cartesian(a, b, label), c, label), d, label)
-        .map { (abc, value) -> transform(abc.first.first, abc.first.second, abc.second, value) }
+    combine(
+        a =
+            combine(
+                a = a,
+                b = b,
+                c = c,
+                label = label,
+            ) { valueA, valueB, valueC ->
+                { valueD: D ->
+                    transform(
+                        valueA,
+                        valueB,
+                        valueC,
+                        valueD,
+                    )
+                }
+            },
+        b = d,
+        label = label,
+    ) { applyLast, valueD -> applyLast(valueD) }
 
 /** Combines five generators into one via [transform] (full cartesian product). Merge labels via [label]. */
 internal fun <A, B, C, D, E, R> Generator.Companion.combine(
@@ -86,11 +131,31 @@ internal fun <A, B, C, D, E, R> Generator.Companion.combine(
     c: Generator<C>,
     d: Generator<D>,
     e: Generator<E>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
+    label: (String?, String?) -> String?,
     transform: (A, B, C, D, E) -> R,
 ): Generator<R> =
-    cartesian(cartesian(cartesian(cartesian(a, b, label), c, label), d, label), e, label)
-        .map { (abcd, value) -> transform(abcd.first.first.first, abcd.first.first.second, abcd.first.second, abcd.second, value) }
+    combine(
+        a =
+            combine(
+                a = a,
+                b = b,
+                c = c,
+                d = d,
+                label = label,
+            ) { valueA, valueB, valueC, valueD ->
+                { valueE: E ->
+                    transform(
+                        valueA,
+                        valueB,
+                        valueC,
+                        valueD,
+                        valueE,
+                    )
+                }
+            },
+        b = e,
+        label = label,
+    ) { applyLast, valueE -> applyLast(valueE) }
 
 /** Combines six generators into one via [transform] (full cartesian product). Merge labels via [label]. */
 internal fun <A, B, C, D, E, F, R> Generator.Companion.combine(
@@ -100,42 +165,33 @@ internal fun <A, B, C, D, E, F, R> Generator.Companion.combine(
     d: Generator<D>,
     e: Generator<E>,
     f: Generator<F>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
+    label: (String?, String?) -> String?,
     transform: (A, B, C, D, E, F) -> R,
 ): Generator<R> =
-    cartesian(cartesian(cartesian(cartesian(cartesian(a, b, label), c, label), d, label), e, label), f, label)
-        .map { (abcde, value) ->
-            transform(
-                abcde.first.first.first.first,
-                abcde.first.first.first.second,
-                abcde.first.first.second,
-                abcde.first.second,
-                abcde.second,
-                value,
-            )
-        }
-
-/**
- * Combines a list of generators into a `Generator<List>` of the full cartesian product of their reps.
- * Merge the per-element labels via [label] (defaults to a ", " join).
- */
-internal fun <T> List<Generator<T>>.combineToList(label: (List<String?>) -> String? = { labels -> labels.filterNotNull().joinToString(", ") }): Generator<List<T>> {
-    val generators = this
-    return object : Generator<List<T>> {
-        override fun representativeValues(): Sequence<GeneratorValue<List<T>>> =
-            sequence {
-                if (generators.isEmpty()) {
-                    yield(GeneratorValue(label = null, value = emptyList()))
-                    return@sequence
+    combine(
+        a =
+            combine(
+                a = a,
+                b = b,
+                c = c,
+                d = d,
+                e = e,
+                label = label,
+            ) { valueA, valueB, valueC, valueD, valueE ->
+                { valueF: F ->
+                    transform(
+                        valueA,
+                        valueB,
+                        valueC,
+                        valueD,
+                        valueE,
+                        valueF,
+                    )
                 }
-                val perGenerator = generators.map { it.representativeValues().toList() }
-                if (perGenerator.any { it.isEmpty() }) return@sequence
-                cartesianProduct(perGenerator).forEach { combo -> yield(combo.toListValue(label)) }
-            }
-
-        override fun arb(): Arb<List<T>> = arbitrary { rng -> generators.map { it.arb().sample(rng).value } }
-    }
-}
+            },
+        b = f,
+        label = label,
+    ) { applyLast, valueF -> applyLast(valueF) }
 
 /**
  * Vary-one-at-a-time pair: baseline (first rep of each) + each axis varied once — **not** the full
@@ -144,61 +200,65 @@ internal fun <T> List<Generator<T>>.combineToList(label: (List<String?>) -> Stri
 internal fun <A, B> varyingOnePair(
     a: Generator<A>,
     b: Generator<B>,
-    label: (String?, String?) -> String? = { labelA, labelB -> listOfNotNull(labelA, labelB).joinToString(", ") },
-): Generator<Pair<A, B>> =
-    object : Generator<Pair<A, B>> {
-        override fun representativeValues(): Sequence<GeneratorValue<Pair<A, B>>> =
+    label: (String?, String?) -> String?,
+): Generator<Combination<A, B>> =
+    object : Generator<Combination<A, B>> {
+        override fun representativeValues(): Sequence<GeneratorValue<Combination<A, B>>> =
             sequence {
                 val lefts = a.representativeValues().toList()
                 val rights = b.representativeValues().toList()
-                if (lefts.isEmpty() || rights.isEmpty()) return@sequence
-                val left0 = lefts.first()
-                val right0 = rights.first()
-                yield(left0.pairedWith(right0, label))
-                lefts.drop(1).forEach { yield(it.pairedWith(right0, label)) }
-                rights.drop(1).forEach { yield(left0.pairedWith(it, label)) }
-            }
-
-        override fun arb(): Arb<Pair<A, B>> = arbitrary { rng -> a.arb().sample(rng).value to b.arb().sample(rng).value }
-    }
-
-/** Vary-one-at-a-time list version of [combineToList] (opt-in). Merge labels via [label]. */
-internal fun <T> List<Generator<T>>.combineToListVaryingOne(label: (List<String?>) -> String? = { labels -> labels.filterNotNull().joinToString(", ") }): Generator<List<T>> {
-    val generators = this
-    return object : Generator<List<T>> {
-        override fun representativeValues(): Sequence<GeneratorValue<List<T>>> =
-            sequence {
-                if (generators.isEmpty()) {
-                    yield(GeneratorValue(label = null, value = emptyList()))
-                    return@sequence
+                val baselineLeft = lefts.firstOrNull() ?: return@sequence
+                val baselineRight = rights.firstOrNull() ?: return@sequence
+                yield(
+                    baselineLeft.combineWith(
+                        other = baselineRight,
+                        label = label,
+                        transform = ::Combination,
+                    ),
+                )
+                lefts.drop(1).forEach { left ->
+                    yield(
+                        left.combineWith(
+                            other = baselineRight,
+                            label = label,
+                            transform = ::Combination,
+                        ),
+                    )
                 }
-                val perGenerator = generators.map { it.representativeValues().toList() }
-                if (perGenerator.any { it.isEmpty() }) return@sequence
-                val baseline = perGenerator.map { it.first() }
-                yield(baseline.toListValue(label))
-                perGenerator.forEachIndexed { index, reps ->
-                    reps.drop(1).forEach { rep ->
-                        val variant = baseline.toMutableList().also { it[index] = rep }
-                        yield(variant.toListValue(label))
-                    }
+                rights.drop(1).forEach { right ->
+                    yield(
+                        baselineLeft.combineWith(
+                            other = right,
+                            label = label,
+                            transform = ::Combination,
+                        ),
+                    )
                 }
             }
 
-        override fun arb(): Arb<List<T>> = arbitrary { rng -> generators.map { it.arb().sample(rng).value } }
+        override fun arb(): Arb<Combination<A, B>> =
+            arbitrary { rng ->
+                Combination(
+                    valueA = a.arb().sample(rng).value,
+                    valueB = b.arb().sample(rng).value,
+                )
+            }
     }
-}
 
-private fun <T> List<GeneratorValue<T>>.toListValue(label: (List<String?>) -> String?): GeneratorValue<List<T>> =
+private fun <A, B, R> GeneratorValue<A>.combineWith(
+    other: GeneratorValue<B>,
+    label: (String?, String?) -> String?,
+    transform: (A, B) -> R,
+): GeneratorValue<R> =
     GeneratorValue(
-        label = label(map { it.label }),
-        value = map { it.value },
+        label =
+            label(
+                this.label,
+                other.label,
+            ),
+        value =
+            transform(
+                value,
+                other.value,
+            ),
     )
-
-private fun <T> cartesianProduct(lists: List<List<T>>): Sequence<List<T>> =
-    if (lists.isEmpty()) {
-        sequenceOf(emptyList())
-    } else {
-        lists.first().asSequence().flatMap { head ->
-            cartesianProduct(lists.drop(1)).map { tail -> listOf(head) + tail }
-        }
-    }

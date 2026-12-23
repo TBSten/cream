@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class MultiSourceTest :
     FreeSpec({
-        "tripleSourceCombineMapping" {
+        "3 つのコピー元のプロパティの値が、1 つのコピー先にまとまる" {
             val libA =
                 LibAModel(
                     nameA = "A",
@@ -41,7 +41,7 @@ class MultiSourceTest :
             result shouldBe expected
         }
 
-        "tripleSourceCombineMappingWithOverride" {
+        "2 つ目以降のコピー元のプロパティでも、引数で渡した値が優先される" {
             val libA =
                 LibAModel(
                     nameA = "A",

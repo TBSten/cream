@@ -19,7 +19,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class SealedCopyInvalidUsageTest :
     FreeSpec({
-        "viaMissingAbstractProperty" {
+        "@SealedCopy.Via の関数が受け取らない抽象プロパティがあるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -47,12 +47,16 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "count"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaMissingAbstractProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "viaUnmappedParameterWithoutDefault" {
+        "@SealedCopy.Via の関数に、対応するプロパティもデフォルト値も無い引数があるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -78,12 +82,16 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "extra"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaUnmappedParameterWithoutDefault.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "viaReturnTypeNotAssignable" {
+        "@SealedCopy.Via の関数の戻り値の型が子の型に代入できないとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -109,12 +117,16 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "not assignable"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaReturnTypeNotAssignable.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "multipleViaFunctions" {
+        "1 つの子に @SealedCopy.Via の関数が複数あるとき、コンパイルエラーになる" {
             val source =
                 """
                 package sealed.diag
@@ -143,12 +155,16 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "@SealedCopy.Via"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.multipleViaFunctions.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "viaErrorReportedOncePerSealedClass" {
+        "@SealedCopy を重ねて付けたとき、@SealedCopy.Via のエラーは sealed 型ごとに 1 回だけ報告される" {
             val source =
                 """
                 package sealed.diag
@@ -177,7 +193,11 @@ internal class SealedCopyInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContainOnlyOnce "does not supply every abstract property"
             }
             assertMatchesSnapshot(name = "SealedCopyInvalidUsageTest.viaErrorReportedOncePerSealedClass.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

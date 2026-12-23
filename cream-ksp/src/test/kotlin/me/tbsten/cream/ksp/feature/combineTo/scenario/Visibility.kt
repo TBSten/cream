@@ -11,39 +11,118 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyVisibilities" to
+        "propertyVisibilities" labels
             combinedInto(
-                dataClass("Target", Prop("publicProp"), Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("publicProp"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 dataClass(
-                    "SourceA",
+                    name = "SourceA",
                     Prop("publicProp"),
-                    Prop("internalProp", INT, visibility = INTERNAL),
-                    Prop("privateProp", BOOLEAN, visibility = PRIVATE),
+                    Prop(
+                        name = "internalProp",
+                        type = INT,
+                        visibility = INTERNAL,
+                    ),
+                    Prop(
+                        name = "privateProp",
+                        type = BOOLEAN,
+                        visibility = PRIVATE,
+                    ),
                 ),
-                dataClass("SourceB", Prop("extra", INT)),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "internalTargetClass" to
+        "internalTargetClass" labels
             combinedInto(
-                clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(INTERNAL, DATA)),
-                dataClass("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers =
+                            listOf(
+                                INTERNAL,
+                                DATA,
+                            ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "visibilityOverridePublic" to
+        "visibilityOverridePublic" labels
             combinedInto(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
                 visibility = CopyVisibility.PUBLIC,
             ),
-        "visibilityOverrideInternal" to
+        "visibilityOverrideInternal" labels
             combinedInto(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
                 visibility = CopyVisibility.INTERNAL,
             ),
     )

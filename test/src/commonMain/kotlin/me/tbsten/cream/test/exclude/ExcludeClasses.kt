@@ -48,7 +48,10 @@ data class CombineFromAction(
     val data: String,
 )
 
-@CombineFrom(CombineFromLoading::class, CombineFromAction::class)
+@CombineFrom(
+    CombineFromLoading::class,
+    CombineFromAction::class,
+)
 data class CombineFromSuccess(
     val itemId: String,
     @CombineFrom.Exclude val data: String,

@@ -12,8 +12,10 @@ internal fun copyFunctionName(
     val targetName =
         options
             .copyFunNamingStrategy
-            .funName(source, target)
-            .let(options.escapeDot.escape)
+            .funName(
+                source,
+                target,
+            ).let(options.escapeDot.escape)
             .let { if (prefix.lastOrNull()?.isLetter() ?: false) it.replaceFirstChar { it.uppercase() } else it }
     return CopyFunctionName(
         prefix = prefix,

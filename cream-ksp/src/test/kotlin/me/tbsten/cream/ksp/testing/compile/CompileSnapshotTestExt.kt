@@ -11,17 +11,17 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  * cream の KSP プロセッサで [inputs] を実コンパイルし、その結果を 1 つの golden に snapshot する。facet:
  * - `Input:<file>`             : 入力ソース（[FileSpec] ごと）
  * - `KSP options`              : [options] を `ksp { arg(...) }` 形式で
+ * - `Output:ExitCode`          : コンパイルの終了コード
  * - `Output:Console`           : 正規化したコンパイラ / KSP 出力（[normalizedCompilerOutput]）
  * - `Output:Generated sources` : 生成された全ソースを連結（[generatedSourceText]）
  *
- * [additionalFacets] で facet を追加でき、[assertions] でコンパイル結果に追加検証ができる。
- * [CreamCompilationResult] を返すので呼び出し側でさらに調べられる。
+ * [additionalFacets] で facet を追加できる。[CreamCompilationResult] を返すので、コンパイル結果への
+ * 追加検証は呼び出し側で行える。
  */
 internal inline fun TestScope.runCompileSnapshotTest(
     inputs: List<FileSpec>,
     options: CreamOptions,
-    crossinline assertions: (CreamCompilationResult) -> Unit = { },
-    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { },
+    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { /* 上の facet だけで足りるテストが大半 */ },
 ): CreamCompilationResult {
     val compileResult =
         compileWithCream(options = options.toKspArgs()) {
@@ -41,32 +41,18 @@ internal inline fun TestScope.runCompileSnapshotTest(
         additionalFacets(compileResult)
     }
 
-    assertions(compileResult)
-
     return compileResult
 }
 
-/** 単一入力版の [runCompileSnapshotTest]。 */
+/** 単一入力版の [runCompileSnapshotTest]。golden との比較のあとに [assertions] で追加検証をする。 */
 internal inline fun TestScope.runCompileSnapshotTest(
     input: FileSpec,
     options: CreamOptions,
-    crossinline assertions: (CreamCompilationResult) -> Unit = { },
-    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { },
+    assertions: (CreamCompilationResult) -> Unit,
+    crossinline additionalFacets: SnapshotFacetBuilder.(CreamCompilationResult) -> Unit = { /* 標準の facet だけで足りるテストが大半 */ },
 ): CreamCompilationResult =
     runCompileSnapshotTest(
         inputs = listOf(input),
         options = options,
-        assertions = assertions,
         additionalFacets = additionalFacets,
-    )
-
-/**
- * [CreamOptions] を KSP の arg（`cream.<プロパティ名>` キー）Map に変換する。[Map.toCreamOptions] の逆。
- * 値は enum なら [Enum.name]（= `under-package` 等の serialized 名）、それ以外は `toString()`。
- * [CreamOptions.properties] を回すので、option を追加しても自動で追従する。
- */
-internal fun CreamOptions.toKspArgs(): Map<String, String> =
-    CreamOptions.properties.associate { property ->
-        val value = property.get(this)
-        "cream.${property.name}" to if (value is Enum<*>) value.name else value.toString()
-    }
+    ).also(assertions)

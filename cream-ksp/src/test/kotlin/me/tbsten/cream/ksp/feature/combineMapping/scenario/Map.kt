@@ -1,42 +1,143 @@
 package me.tbsten.cream.ksp.feature.combineMapping.scenario
 
 import com.squareup.kotlinpoet.INT
+import me.tbsten.cream.CombineMapping
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val partnerSource = dataClass("SourceB", Prop("extra", INT))
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "singleMapping" to
+        "singleMapping" labels
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("sourceName"), Prop("shared")), partnerSource),
-                dataClass("Target", Prop("targetName"), Prop("shared"), Prop("extra", INT)),
-                properties = listOf("sourceName" to "targetName"),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("sourceName"),
+                            Prop("shared"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "sourceName",
+                            target = "targetName",
+                        ),
+                    ),
             ),
-        "multipleMappings" to
+        "multipleMappings" labels
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("firstSource"), Prop("secondSource", INT)), partnerSource),
-                dataClass("Target", Prop("firstTarget"), Prop("secondTarget", INT), Prop("extra", INT)),
-                properties = listOf("firstSource" to "firstTarget", "secondSource" to "secondTarget"),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("firstSource"),
+                            Prop(
+                                name = "secondSource",
+                                type = INT,
+                            ),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("firstTarget"),
+                        Prop(
+                            name = "secondTarget",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "firstSource",
+                            target = "firstTarget",
+                        ),
+                        CombineMapping.Map(
+                            source = "secondSource",
+                            target = "secondTarget",
+                        ),
+                    ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("sourceName"), Prop("shared")), partnerSource),
-                dataClass("Target", Prop("targetName"), Prop("shared"), Prop("extra", INT)),
-                properties = listOf("missing" to "targetName"),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("sourceName"),
+                            Prop("shared"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "missing",
+                            target = "targetName",
+                        ),
+                    ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             combineMapping(
-                mappingHolder(),
-                listOf(dataClass("SourceA", Prop("alpha"), Prop("beta")), partnerSource),
-                dataClass("Target", Prop("alpha"), Prop("extra", INT)),
-                properties = listOf("beta" to "alpha"),
+                holder = mappingHolder(),
+                sources =
+                    listOf(
+                        dataClass(
+                            name = "SourceA",
+                            Prop("alpha"),
+                            Prop("beta"),
+                        ),
+                        partnerSource,
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("alpha"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                properties =
+                    listOf(
+                        CombineMapping.Map(
+                            source = "beta",
+                            target = "alpha",
+                        ),
+                    ),
             ),
     )

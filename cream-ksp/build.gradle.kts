@@ -6,7 +6,11 @@ plugins {
 
 kotlin {
     explicitApi()
-    jvmToolchain(17)
+    jvmToolchain(
+        libs.versions.jvm
+            .get()
+            .toInt(),
+    )
 
     compilerOptions.optIn.addAll(
         "com.google.devtools.ksp.KspExperimental",
@@ -40,18 +44,25 @@ tasks.named<Test>("test") {
     forkEvery = 25L
     // Allow snapshot regeneration via `-Dcream.snapshot.update=true` on the gradle command line.
     System.getProperty("cream.snapshot.update")?.let {
-        systemProperty("cream.snapshot.update", it)
+        systemProperty(
+            "cream.snapshot.update",
+            it,
+        )
     }
 }
 
 mavenPublishing {
     publishToMavenCentral()
 
-    if (!(gradle.startParameter.taskNames.contains("publishToMavenLocal"))) {
+    if (gradle.startParameter.taskNames.none { it == "publishToMavenLocal" }) {
         signAllPublications()
     }
 
-    coordinates(group.toString(), "cream-ksp", version.toString())
+    coordinates(
+        group.toString(),
+        "cream-ksp",
+        version.toString(),
+    )
 
     pom {
         name = "cream.kt ksp plugin"

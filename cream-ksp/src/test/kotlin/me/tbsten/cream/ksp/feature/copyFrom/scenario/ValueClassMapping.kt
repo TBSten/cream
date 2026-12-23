@@ -8,13 +8,10 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
-
-private fun copyFromMapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CopyFrom.Map::class).apply { sourcePropertyNames.forEach { addMember("%S", it) } }.build()
-
-private val COPY_FROM_EXCLUDE = AnnotationSpec.builder(CopyFrom.Exclude::class).build()
 
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) through `@CopyFrom`: wrap / unwrap
@@ -29,42 +26,105 @@ private val COPY_FROM_EXCLUDE = AnnotationSpec.builder(CopyFrom.Exclude::class).
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // String -> DomainId(value: String): id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
-            SnapshotScenario(
-                dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")).withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("id"), Prop("name")),
-                valueClass("DomainId"),
-            ),
+        "wrapIntoValueClass" labels
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("id"),
+                        Prop("name"),
+                    ),
+            ).plusDeclarations(valueClass("DomainId")),
         // DomainId(value: String) -> String: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
-            SnapshotScenario(
-                dataClass("Target", Prop("id"), Prop("name")).withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("id", classNameOf("DomainId")), Prop("name")),
-                valueClass("DomainId"),
-            ),
+        "unwrapFromValueClass" labels
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("id"),
+                        Prop("name"),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
+            ).plusDeclarations(valueClass("DomainId")),
         // Source `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
-        "underlyingTypeMismatch" to
-            SnapshotScenario(
-                dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")).withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("id", INT), Prop("name")),
-                valueClass("DomainId"),
-            ),
+        "underlyingTypeMismatch" labels
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "id",
+                            type = INT,
+                        ),
+                        Prop("name"),
+                    ),
+            ).plusDeclarations(valueClass("DomainId")),
         // @CopyFrom.Map("rawId") on the target parameter renames AND the types differ by the value
         // class: the `.Map` resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "mapRenamedWrap" to
-            SnapshotScenario(
-                dataClass("Target", Prop("id", classNameOf("DomainId"), paramAnnotation = copyFromMapAnno("rawId")), Prop("name"))
-                    .withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("rawId"), Prop("name")),
-                valueClass("DomainId"),
-            ),
+        "mapRenamedWrap" labels
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                            paramAnnotation = mapAnno("rawId"),
+                        ),
+                        Prop("name"),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("rawId"),
+                        Prop("name"),
+                    ),
+            ).plusDeclarations(valueClass("DomainId")),
         // @CopyFrom.Exclude wins over the conversion: id stays required, no default, and NO
         // "@Exclude ... has no effect" warning (suppressing a conversion default IS effective).
-        "excludeSuppressesConversion" to
-            SnapshotScenario(
-                dataClass("Target", Prop("id", classNameOf("DomainId"), paramAnnotation = COPY_FROM_EXCLUDE), Prop("name"))
-                    .withCopyFrom(classNameOf("Source")),
-                dataClass("Source", Prop("id"), Prop("name")),
-                valueClass("DomainId"),
-            ),
+        "excludeSuppressesConversion" labels
+            copyFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                            paramAnnotation = EXCLUDE,
+                        ),
+                        Prop("name"),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("id"),
+                        Prop("name"),
+                    ),
+            ).plusDeclarations(valueClass("DomainId")),
     )

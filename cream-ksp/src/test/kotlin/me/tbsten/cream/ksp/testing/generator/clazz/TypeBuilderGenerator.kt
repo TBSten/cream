@@ -4,6 +4,7 @@ import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
+import me.tbsten.cream.ksp.testing.generator.util.joinLabels
 import me.tbsten.cream.ksp.testing.generator.util.mapLabel
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -21,15 +22,43 @@ internal fun Generator.Companion.typeSpec(
     typeParameters: Generator<List<PropertySpec>> = Generator.typeParameters(),
     functions: List<Generator<FunSpec>> = emptyList(),
 ): Generator<TypeSpec> {
-    require(kinds.isNotEmpty()) { "kinds must not be empty" }
-    val typeParamCapable = listOf(properties, typeParameters).union()
+    val typeParamCapable =
+        listOf(
+            properties,
+            typeParameters,
+        ).union()
     return kinds
         .map { kind ->
             when (kind) {
-                TypeKind.Class -> classSpec(name = name, constructors = typeParamCapable.asPrimaryConstructor(), functions = functions)
-                TypeKind.Enum -> enumSpec(name = name, constructors = properties.asPrimaryConstructor(), functions = functions)
-                TypeKind.Object -> objectSpec(name, properties, functions)
-                TypeKind.Interface -> interfaceSpec(name, typeParamCapable, functions)
-            }.mapLabel { repLabel -> listOfNotNull(kind.name.lowercase(), repLabel).joinToString(", ") }
+                TypeKind.Class ->
+                    classSpec(
+                        name = name,
+                        constructors = typeParamCapable.asPrimaryConstructor(),
+                        functions = functions,
+                    )
+                TypeKind.Enum ->
+                    enumSpec(
+                        name = name,
+                        constructors = properties.asPrimaryConstructor(),
+                        functions = functions,
+                    )
+                TypeKind.Object ->
+                    objectSpec(
+                        name = name,
+                        properties = properties,
+                        functions = functions,
+                    )
+                TypeKind.Interface ->
+                    interfaceSpec(
+                        name = name,
+                        properties = typeParamCapable,
+                        functions = functions,
+                    )
+            }.mapLabel { repLabel ->
+                joinLabels(
+                    labelA = kind.name.lowercase(),
+                    labelB = repLabel,
+                )
+            }
         }.union()
 }

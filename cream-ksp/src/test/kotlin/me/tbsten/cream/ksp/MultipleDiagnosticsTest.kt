@@ -17,7 +17,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class MultipleDiagnosticsTest :
     FreeSpec({
-        "reportsEveryMisuseInOneRound" {
+        "無関係な誤用が 2 つあるとき、1 回のコンパイルで両方のエラーが報告される" {
             val source =
                 """
                 package multi.diag
@@ -40,7 +40,11 @@ internal class MultipleDiagnosticsTest :
                 result.normalizedCompilerOutput() shouldContain "NotSealedForSelfCopy"
             }
             assertMatchesSnapshot(name = "MultipleDiagnosticsTest.reportsEveryMisuseInOneRound.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

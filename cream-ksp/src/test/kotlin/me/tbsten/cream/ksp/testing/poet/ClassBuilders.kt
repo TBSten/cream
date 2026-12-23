@@ -12,10 +12,14 @@ import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 
-/** [GENERATED_PACKAGE] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
-internal fun classNameOf(vararg simpleNames: String): ClassName = ClassName(GENERATED_PACKAGE, *simpleNames)
+/** [GeneratedPackage] 配下の [ClassName] を作る（`classNameOf("Foo", "Bar")` -> `…generated.Foo.Bar`）。 */
+internal fun classNameOf(vararg simpleNames: String): ClassName =
+    ClassName(
+        packageName = GeneratedPackage,
+        *simpleNames,
+    )
 
 /** primary-constructor の `val` プロパティ。型（型変数も可）・可視性・param 注釈（@Map / @Exclude 等）を持てる。 */
 internal class Prop(
@@ -38,30 +42,42 @@ internal fun clazz(
     secondaryConstructors: List<FunSpec> = emptyList(),
     constructorVisibility: KModifier? = null,
 ): TypeSpec {
-    val builder = TypeSpec.classBuilder(name).addModifiers(modifiers).addTypeVariables(typeVariables)
-    annotations.forEach { builder.addAnnotation(it) }
+    val builder =
+        TypeSpec
+            .classBuilder(name)
+            .addModifiers(modifiers)
+            .addTypeVariables(typeVariables)
+            .addAnnotations(annotations)
+            .addFunctions(secondaryConstructors)
     if (props.isNotEmpty()) {
-        val constructor = FunSpec.constructorBuilder()
-        constructorVisibility?.let { constructor.addModifiers(it) }
-        props.forEach { p ->
-            constructor.addParameter(
-                ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
-            )
-        }
-        builder.primaryConstructor(constructor.build())
-        props.forEach { p ->
-            builder.addProperty(
-                PropertySpec
-                    .builder(p.name, p.type)
-                    .apply { p.visibility?.let { addModifiers(it) } }
-                    .initializer(p.name)
+        builder
+            .primaryConstructor(
+                FunSpec
+                    .constructorBuilder()
+                    .addModifiers(listOfNotNull(constructorVisibility))
+                    .addParameters(props.map(Prop::toParameterSpec))
                     .build(),
-            )
-        }
+            ).addProperties(props.map(Prop::toPropertySpec))
     }
-    secondaryConstructors.forEach { builder.addFunction(it) }
     return builder.build()
 }
+
+private fun Prop.toParameterSpec(): ParameterSpec =
+    ParameterSpec
+        .builder(
+            name = name,
+            type = type,
+        ).addAnnotations(listOfNotNull(paramAnnotation))
+        .build()
+
+private fun Prop.toPropertySpec(): PropertySpec =
+    PropertySpec
+        .builder(
+            name = name,
+            type = type,
+        ).addModifiers(listOfNotNull(visibility))
+        .initializer(name)
+        .build()
 
 /** [clazz] の data class ショートハンド。 */
 internal fun dataClass(
@@ -69,7 +85,14 @@ internal fun dataClass(
     vararg props: Prop,
     typeVariables: List<TypeVariableName> = emptyList(),
     secondaryConstructors: List<FunSpec> = emptyList(),
-): TypeSpec = clazz(name, *props, modifiers = listOf(DATA), typeVariables = typeVariables, secondaryConstructors = secondaryConstructors)
+): TypeSpec =
+    clazz(
+        name = name,
+        *props,
+        modifiers = listOf(DATA),
+        typeVariables = typeVariables,
+        secondaryConstructors = secondaryConstructors,
+    )
 
 /** sealed interface（abstract な val のみ）。 */
 internal fun sealedInterface(
@@ -79,8 +102,15 @@ internal fun sealedInterface(
     TypeSpec
         .interfaceBuilder(name)
         .addModifiers(SEALED)
-        .apply { abstractProperties.forEach { addProperty(PropertySpec.builder(it, STRING).build()) } }
-        .build()
+        .addProperties(
+            abstractProperties.map { propertyName ->
+                PropertySpec
+                    .builder(
+                        name = propertyName,
+                        type = STRING,
+                    ).build()
+            },
+        ).build()
 
 /**
  * `@JvmInline value class <name>(val <underlyingName>: <underlyingType>)`。kctfork は JVM コンパイル
@@ -102,13 +132,17 @@ internal fun valueClass(
         .primaryConstructor(
             FunSpec
                 .constructorBuilder()
-                .apply { constructorVisibility?.let { addModifiers(it) } }
-                .addParameter(underlyingName, underlyingType)
-                .build(),
+                .addModifiers(listOfNotNull(constructorVisibility))
+                .addParameter(
+                    name = underlyingName,
+                    type = underlyingType,
+                ).build(),
         ).addProperty(
             PropertySpec
-                .builder(underlyingName, underlyingType)
-                .apply { propertyVisibility?.let { addModifiers(it) } }
+                .builder(
+                    name = underlyingName,
+                    type = underlyingType,
+                ).addModifiers(listOfNotNull(propertyVisibility))
                 .initializer(underlyingName)
                 .build(),
         ).build()
@@ -117,10 +151,10 @@ internal fun valueClass(
 internal fun TypeSpec.asInner(): TypeSpec = toBuilder().addModifiers(KModifier.INNER).build()
 
 /** [this] に [nested] を入れ子として加えたコピーを返す。 */
-internal fun TypeSpec.containing(vararg nested: TypeSpec): TypeSpec = toBuilder().apply { nested.forEach { addType(it) } }.build()
+internal fun TypeSpec.containing(vararg nested: TypeSpec): TypeSpec = toBuilder().addTypes(nested.asList()).build()
 
 /** [name] という空クラスに [nested] を入れた TypeSpec（Outer / Middle / Parent のような容器用）。 */
 internal fun classWithNested(
     name: String,
     vararg nested: TypeSpec,
-): TypeSpec = TypeSpec.classBuilder(name).apply { nested.forEach { addType(it) } }.build()
+): TypeSpec = TypeSpec.classBuilder(name).addTypes(nested.asList()).build()

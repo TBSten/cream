@@ -11,121 +11,171 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "parentVisiblePropertiesSkipped" to
+        "parentVisiblePropertiesSkipped" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("shared")),
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), overrides = listOf(Prop("shared")), props = listOf(Prop("data"))),
-                            childClass("Failure", classNameOf("Source"), overrides = listOf(Prop("shared"))),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("shared")),
+                                props = listOf(Prop("data")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("shared")),
+                            ),
                         ),
                 ),
             ),
-        "privatePropertiesSkippedSilently" to
+        "privatePropertiesSkippedSilently" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
-                                props = listOf(Prop("data"), Prop("secret", visibility = PRIVATE)),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop("data"),
+                                        Prop(
+                                            name = "secret",
+                                            visibility = PRIVATE,
+                                        ),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
-        "privateChildClassSkippedSilently" to
+        "privateChildClassSkippedSilently" labels
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
-                        listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("data"))),
-                        ),
-                ),
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Success",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("data")),
+                                ),
+                            ),
+                    ),
                 // A file-private leaf: the generated `is` branch could not reference it, so the
                 // blanket sweep skips the whole leaf silently (its `secret` gets no accessor).
                 childClass(
-                    "Hidden",
-                    classNameOf("Source"),
+                    name = "Hidden",
+                    parent = classNameOf("Source"),
                     props = listOf(Prop("secret")),
-                    modifiers = listOf(PRIVATE, DATA),
+                    modifiers =
+                        listOf(
+                            PRIVATE,
+                            DATA,
+                        ),
                 ),
             ),
-        "bodyPropertiesIncluded" to
+        "bodyPropertiesIncluded" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props = listOf(Prop("data")),
-                                bodyProps = listOf(PropertySpec.builder("note", STRING).initializer("%S", "memo").build()),
+                                bodyProps =
+                                    listOf(
+                                        PropertySpec
+                                            .builder(
+                                                name = "note",
+                                                type = STRING,
+                                            ).initializer(
+                                                format = "%S",
+                                                "memo",
+                                            ).build(),
+                                    ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         // `Tagged<M>`'s `meta: M` references a type parameter the parent does not pin: the sweep
         // skips it WITH a warning (pinned in the Console facet) while `label` still generates —
         // an explicit @ParentOptional on such a property errors instead (see
-        // ParentOptionalInvalidUsageTest.typeParameterNotPinnedByParent).
-        "unpinnedGenericPropertySkippedWithWarning" to
+        // the golden ParentOptionalInvalidUsageTest/typeParameterNotPinnedByParent.output.md).
+        "unpinnedGenericPropertySkippedWithWarning" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            TypeSpec
-                                .classBuilder("Tagged")
-                                .addModifiers(DATA)
+                            childClass(
+                                name = "Tagged",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "meta",
+                                            type = TypeVariableName("M"),
+                                        ),
+                                        Prop("label"),
+                                    ),
+                            ).toBuilder()
                                 .addTypeVariable(TypeVariableName("M"))
-                                .addSuperinterface(classNameOf("Source"))
-                                .primaryConstructor(
-                                    FunSpec
-                                        .constructorBuilder()
-                                        .addParameter("meta", TypeVariableName("M"))
-                                        .addParameter("label", STRING)
-                                        .build(),
-                                ).addProperty(PropertySpec.builder("meta", TypeVariableName("M")).initializer("meta").build())
-                                .addProperty(PropertySpec.builder("label", STRING).initializer("label").build())
                                 .build(),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
         // A member *extension* property (`val String.suffix`) cannot be read by an accessor
         // (no extension receiver to supply) — the sweep skips it silently; `data` still generates.
-        "extensionPropertiesSkippedSilently" to
+        "extensionPropertiesSkippedSilently" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props = listOf(Prop("data")),
                                 bodyProps =
                                     listOf(
                                         PropertySpec
-                                            .builder("suffix", STRING)
-                                            .receiver(STRING)
+                                            .builder(
+                                                name = "suffix",
+                                                type = STRING,
+                                            ).receiver(STRING)
                                             .getter(FunSpec.getterBuilder().addStatement("return takeLast(1)").build())
                                             .build(),
                                     ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

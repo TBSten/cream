@@ -6,7 +6,11 @@ import io.kotest.matchers.shouldBe
 class ExcludeTest :
     FreeSpec({
         "@ChildOptionals.Exclude を付けたプロパティにはアクセサが生成されず、兄弟プロパティは生成される" {
-            val uploading: UploadState = UploadState.Uploading(progress = 42, tempToken = "secret")
+            val uploading: UploadState =
+                UploadState.Uploading(
+                    progress = 42,
+                    tempToken = "secret",
+                )
             val idle: UploadState = UploadState.Idle
             // 除外していない兄弟 progress はアクセサが生成される
             uploading.progress shouldBe 42
@@ -17,7 +21,11 @@ class ExcludeTest :
         }
 
         "同名にマージされる子のうち除外された子は when 分岐から外れる" {
-            val email: NotifyState = NotifyState.Email(address = "a@example.com", subject = "hi")
+            val email: NotifyState =
+                NotifyState.Email(
+                    address = "a@example.com",
+                    subject = "hi",
+                )
             val sms: NotifyState = NotifyState.Sms(address = "090-0000-0000")
             val silent: NotifyState = NotifyState.Silent
             // address は Sms の分岐だけが残る (Email は除外) -> Email インスタンスでは null

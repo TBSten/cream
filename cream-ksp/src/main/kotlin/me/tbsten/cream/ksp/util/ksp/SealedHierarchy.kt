@@ -47,9 +47,11 @@ internal fun KSClassDeclaration.collectSealedAncestors(): List<KSClassDeclaratio
         current.superTypes.forEach { superTypeRef ->
             val superDeclaration = superTypeRef.resolve().declaration as? KSClassDeclaration ?: return@forEach
             val key = superDeclaration.qualifiedName?.asString() ?: return@forEach
-            if (!seen.add(key)) return@forEach
-            if (superDeclaration.isSealed()) sealedAncestors += superDeclaration
-            queue += superDeclaration
+            val isFirstEncounter = seen.add(key)
+            if (isFirstEncounter) {
+                if (superDeclaration.isSealed()) sealedAncestors += superDeclaration
+                queue += superDeclaration
+            }
         }
     }
     return sealedAncestors

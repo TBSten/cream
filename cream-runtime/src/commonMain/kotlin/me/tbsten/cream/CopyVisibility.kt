@@ -11,7 +11,7 @@ package me.tbsten.cream
  * valid on top-level declarations. Either one would make the generated function unusable,
  * defeating the purpose of generating it, so they are excluded.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @CopyTo(MergedState::class, visibility = CopyVisibility.INTERNAL)

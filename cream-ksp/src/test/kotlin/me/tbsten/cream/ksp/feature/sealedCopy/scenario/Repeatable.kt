@@ -11,45 +11,69 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun overridingObject(
-    name: String,
-    parent: ClassName,
-): TypeSpec =
-    TypeSpec
-        .objectBuilder(name)
-        .addSuperinterface(parent)
-        .addProperty(
-            PropertySpec
-                .builder("name", STRING)
-                .addModifiers(OVERRIDE)
-                .initializer("%S", "empty")
-                .build(),
-        ).build()
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "stackedVariants" to
+        "stackedVariants" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                            overridingObject("Empty", classNameOf("Source")),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                            overridingObject(
+                                name = "Empty",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
-                ).withSealedCopy(nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS, funName = CodeBlock.of("%S", "withUpdated"))
-                    .withSealedCopy(nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL, funName = CodeBlock.of("%S", "withUpdatedOrNull")),
+                ).withSealedCopy(
+                    nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
+                    funName =
+                        CodeBlock.of(
+                            format = "%S",
+                            "withUpdated",
+                        ),
+                ).withSealedCopy(
+                    nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
+                    funName =
+                        CodeBlock.of(
+                            format = "%S",
+                            "withUpdatedOrNull",
+                        ),
+                ),
             ),
-        "duplicateFunNameRejected" to
+        "duplicateFunNameRejected" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
-                    children = listOf(childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name")))),
-                ).withSealedCopy(funName = CodeBlock.of("%S", "snapshot"))
-                    .withSealedCopy(funName = CodeBlock.of("%S", "snapshot")),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                        ),
+                ).withSealedCopy(
+                    funName =
+                        CodeBlock.of(
+                            format = "%S",
+                            "snapshot",
+                        ),
+                ).withSealedCopy(
+                    funName =
+                        CodeBlock.of(
+                            format = "%S",
+                            "snapshot",
+                        ),
+                ),
             ),
     )

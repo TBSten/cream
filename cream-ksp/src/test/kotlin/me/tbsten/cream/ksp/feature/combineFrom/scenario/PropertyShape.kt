@@ -12,33 +12,128 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
+import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun singlePropScenario(axisProp: Prop): SnapshotScenario =
+private fun singlePropScenario(prop: Prop): SnapshotScenario =
     combineFrom(
-        dataClass("Target", axisProp, Prop("extra", INT)),
-        dataClass("SourceA", axisProp),
-        dataClass("SourceB", Prop("extra", INT)),
+        target =
+            dataClass(
+                name = "Target",
+                prop,
+                Prop(
+                    name = "extra",
+                    type = INT,
+                ),
+            ),
+        dataClass(
+            name = "SourceA",
+            prop,
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
     )
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to combineFrom(clazz("Target"), clazz("SourceA"), clazz("SourceB")),
-        "stringProp" to singlePropScenario(Prop("name")),
-        "mixedPrimitives" to
+        "zeroProps" labels
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("age", INT), Prop("active", BOOLEAN), Prop("score", DOUBLE)),
-                dataClass("SourceA", Prop("name"), Prop("age", INT)),
-                dataClass("SourceB", Prop("active", BOOLEAN), Prop("score", DOUBLE)),
+                target = clazz("Target"),
+                clazz("SourceA"),
+                clazz("SourceB"),
             ),
-        "nullableProp" to singlePropScenario(Prop("name", STRING.copy(nullable = true))),
-        "collectionProp" to singlePropScenario(Prop("tags", LIST.parameterizedBy(STRING))),
-        "customTypeProp" to
-            SnapshotScenario(
-                dataClass("Target", Prop("data", classNameOf("Data")), Prop("extra", INT))
-                    .withCombineFrom(classNameOf("SourceA"), classNameOf("SourceB")),
-                dataClass("SourceA", Prop("data", classNameOf("Data"))),
-                dataClass("SourceB", Prop("extra", INT)),
-                dataClass("Data", Prop("value")),
+        "stringProp" labels singlePropScenario(Prop("name")),
+        "mixedPrimitives" labels
+            combineFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "age",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "active",
+                            type = BOOLEAN,
+                        ),
+                        Prop(
+                            name = "score",
+                            type = DOUBLE,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                    Prop(
+                        name = "age",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "active",
+                        type = BOOLEAN,
+                    ),
+                    Prop(
+                        name = "score",
+                        type = DOUBLE,
+                    ),
+                ),
+            ),
+        "nullableProp" labels
+            singlePropScenario(
+                Prop(
+                    name = "name",
+                    type = STRING.copy(nullable = true),
+                ),
+            ),
+        "collectionProp" labels
+            singlePropScenario(
+                Prop(
+                    name = "tags",
+                    type = LIST.parameterizedBy(STRING),
+                ),
+            ),
+        "customTypeProp" labels
+            combineFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "data",
+                            type = classNameOf("Data"),
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "data",
+                        type = classNameOf("Data"),
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
+            ).plusDeclarations(
+                dataClass(
+                    name = "Data",
+                    Prop("value"),
+                ),
             ),
     )

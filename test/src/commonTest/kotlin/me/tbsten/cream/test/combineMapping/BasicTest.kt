@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class BasicTest :
     FreeSpec({
-        "basicCombineMapping" {
+        "2 つのコピー元のプロパティの値が、1 つのコピー先にまとまる" {
             val libA =
                 LibAModel(
                     nameA = "NameA",
@@ -35,7 +35,7 @@ class BasicTest :
             result shouldBe expected
         }
 
-        "basicCombineMappingWithOverride" {
+        "どちらのコピー元のプロパティでも、引数で渡した値が優先される" {
             val libA =
                 LibAModel(
                     nameA = "NameA",

@@ -10,60 +10,239 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val EXCLUDE = AnnotationSpec.builder(CombineFrom.Exclude::class).build()
-
-private fun mapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CombineFrom.Map::class).apply { sourcePropertyNames.forEach { addMember("%S", it) } }.build()
 
 internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     val u = TypeVariableName("U")
     return Generator.snapshotScenarios(
-        "noSourcesRejected" to
-            SnapshotScenario(dataClass("Target", Prop("name"), Prop("extra", INT)).withCombineFrom()),
-        "singleSource" to
-            combineFrom(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name"), Prop("extra", INT)),
+        "noSourcesRejected" labels
+            SnapshotScenario(
+                dataClass(
+                    name = "Target",
+                    Prop("name"),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ).withCombineFrom(),
             ),
-        "twoSources" to
+        "singleSource" labels
             combineFrom(
-                dataClass("Target", Prop("propertyA"), Prop("propertyB", INT), Prop("propertyC", BOOLEAN)),
-                dataClass("SourceA", Prop("propertyA")),
-                dataClass("SourceB", Prop("propertyB", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "threeSources" to
+        "twoSources" labels
             combineFrom(
-                dataClass("Target", Prop("propertyA"), Prop("propertyB", INT), Prop("propertyC", BOOLEAN), Prop("propertyD", DOUBLE)),
-                dataClass("SourceA", Prop("propertyA")),
-                dataClass("SourceB", Prop("propertyB", INT)),
-                dataClass("SourceC", Prop("propertyC", BOOLEAN)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("propertyA"),
+                        Prop(
+                            name = "propertyB",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "propertyC",
+                            type = BOOLEAN,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("propertyA"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "propertyB",
+                        type = INT,
+                    ),
+                ),
             ),
-        "overlappingProperty" to
+        "threeSources" labels
             combineFrom(
-                dataClass("Target", Prop("shared"), Prop("uniqueA", INT), Prop("uniqueB", BOOLEAN)),
-                dataClass("SourceA", Prop("shared"), Prop("uniqueA", INT)),
-                dataClass("SourceB", Prop("shared"), Prop("uniqueB", BOOLEAN)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("propertyA"),
+                        Prop(
+                            name = "propertyB",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "propertyC",
+                            type = BOOLEAN,
+                        ),
+                        Prop(
+                            name = "propertyD",
+                            type = DOUBLE,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("propertyA"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "propertyB",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceC",
+                    Prop(
+                        name = "propertyC",
+                        type = BOOLEAN,
+                    ),
+                ),
             ),
-        "excludeOverlappingProperty" to
+        "overlappingProperty" labels
             combineFrom(
-                dataClass("Target", Prop("shared", paramAnnotation = EXCLUDE), Prop("uniqueA", INT), Prop("uniqueB", BOOLEAN)),
-                dataClass("SourceA", Prop("shared"), Prop("uniqueA", INT)),
-                dataClass("SourceB", Prop("shared"), Prop("uniqueB", BOOLEAN)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "uniqueA",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "uniqueB",
+                            type = BOOLEAN,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("shared"),
+                    Prop(
+                        name = "uniqueA",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop("shared"),
+                    Prop(
+                        name = "uniqueB",
+                        type = BOOLEAN,
+                    ),
+                ),
             ),
-        "mapAcrossSources" to
+        "excludeOverlappingProperty" labels
             combineFrom(
-                dataClass("Target", Prop("fromA"), Prop("renamed", paramAnnotation = mapAnno("originalB")), Prop("extra", INT)),
-                dataClass("SourceA", Prop("fromA")),
-                dataClass("SourceB", Prop("originalB"), Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "shared",
+                            paramAnnotation = EXCLUDE,
+                        ),
+                        Prop(
+                            name = "uniqueA",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "uniqueB",
+                            type = BOOLEAN,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("shared"),
+                    Prop(
+                        name = "uniqueA",
+                        type = INT,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop("shared"),
+                    Prop(
+                        name = "uniqueB",
+                        type = BOOLEAN,
+                    ),
+                ),
             ),
-        "multiSourceGenerics" to
+        "mapAcrossSources" labels
             combineFrom(
-                dataClass("Target", Prop("a", t), Prop("b", u), typeVariables = listOf(t, u)),
-                dataClass("SourceA", Prop("a", t), typeVariables = listOf(t)),
-                dataClass("SourceB", Prop("b", u), typeVariables = listOf(u)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("fromA"),
+                        Prop(
+                            name = "renamed",
+                            paramAnnotation = mapAnno("originalB"),
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("fromA"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop("originalB"),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
+            ),
+        "multiSourceGenerics" labels
+            combineFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "a",
+                            type = t,
+                        ),
+                        Prop(
+                            name = "b",
+                            type = u,
+                        ),
+                        typeVariables =
+                            listOf(
+                                t,
+                                u,
+                            ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop(
+                        name = "a",
+                        type = t,
+                    ),
+                    typeVariables = listOf(t),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "b",
+                        type = u,
+                    ),
+                    typeVariables = listOf(u),
+                ),
             ),
     )
 }

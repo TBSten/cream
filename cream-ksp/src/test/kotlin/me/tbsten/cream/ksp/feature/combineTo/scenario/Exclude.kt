@@ -7,22 +7,69 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val EXCLUDE = AnnotationSpec.builder(CombineTo.Exclude::class).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludedProperty" to
+        "excludedProperty" labels
             combinedInto(
-                dataClass("Target", Prop("name"), Prop("count", INT), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "count",
+                            type = INT,
+                        ),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                    Prop(
+                        name = "count",
+                        type = INT,
+                        paramAnnotation = EXCLUDE,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "excludeNoEffect" to
+        "excludeNoEffect" labels
             combinedInto(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                dataClass("SourceA", Prop("name"), Prop("sourceOnly", INT, paramAnnotation = EXCLUDE)),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("name"),
+                    Prop(
+                        name = "sourceOnly",
+                        type = INT,
+                        paramAnnotation = EXCLUDE,
+                    ),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
     )

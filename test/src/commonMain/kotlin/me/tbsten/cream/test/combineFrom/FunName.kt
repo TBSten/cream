@@ -11,7 +11,11 @@ data class FunNameB(
     val b: Int,
 )
 
-@CombineFrom(FunNameA::class, FunNameB::class, funName = "build" + CopyTargetSimpleName)
+@CombineFrom(
+    FunNameA::class,
+    FunNameB::class,
+    funName = "build" + CopyTargetSimpleName,
+)
 data class FunNameDst(
     val a: String,
     val b: Int,

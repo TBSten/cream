@@ -31,41 +31,65 @@ internal class OptionsDiagnosticTest :
             data class Target(val shared: String, val extra: Int)
             """.trimIndent()
 
-        "invalidNamingStrategy" {
-            val result = compileWithCream(source, options = mapOf("cream.copyFunNamingStrategy" to "not-a-strategy"))
+        "cream.copyFunNamingStrategy が未知の値のとき、option 名を示してビルドが失敗する" {
+            val result =
+                compileWithCream(
+                    source = source,
+                    options = mapOf("cream.copyFunNamingStrategy" to "not-a-strategy"),
+                )
 
             withClue(result.messages) {
                 result.exitCode shouldNotBe KotlinCompilation.ExitCode.OK
                 result.normalizedCompilerOutput() shouldContain "cream.copyFunNamingStrategy"
             }
             assertMatchesSnapshot(name = "OptionsDiagnosticTest.invalidNamingStrategy.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "invalidEscapeDot" {
-            val result = compileWithCream(source, options = mapOf("cream.escapeDot" to "not-an-escape"))
+        "cream.escapeDot が未知の値のとき、option 名を示してビルドが失敗する" {
+            val result =
+                compileWithCream(
+                    source = source,
+                    options = mapOf("cream.escapeDot" to "not-an-escape"),
+                )
 
             withClue(result.messages) {
                 result.exitCode shouldNotBe KotlinCompilation.ExitCode.OK
                 result.normalizedCompilerOutput() shouldContain "cream.escapeDot"
             }
             assertMatchesSnapshot(name = "OptionsDiagnosticTest.invalidEscapeDot.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "invalidDefaultVisibility" {
-            val result = compileWithCream(source, options = mapOf("cream.defaultVisibility" to "not-a-visibility"))
+        "cream.defaultVisibility が未知の値のとき、option 名を示してビルドが失敗する" {
+            val result =
+                compileWithCream(
+                    source = source,
+                    options = mapOf("cream.defaultVisibility" to "not-a-visibility"),
+                )
 
             withClue(result.messages) {
                 result.exitCode shouldNotBe KotlinCompilation.ExitCode.OK
                 result.normalizedCompilerOutput() shouldContain "cream.defaultVisibility"
             }
             assertMatchesSnapshot(name = "OptionsDiagnosticTest.invalidDefaultVisibility.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

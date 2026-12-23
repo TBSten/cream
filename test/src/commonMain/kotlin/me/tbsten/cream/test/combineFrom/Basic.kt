@@ -10,7 +10,10 @@ data class SourceStateB(
     val propertyB: Int,
 )
 
-@CombineFrom(SourceStateA::class, SourceStateB::class)
+@CombineFrom(
+    SourceStateA::class,
+    SourceStateB::class,
+)
 data class TargetState(
     val propertyA: String,
     val propertyB: Int,

@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.core.common.FindMappedSourceProperty
 import me.tbsten.cream.ksp.core.common.GenerateSourceAnnotation
 import me.tbsten.cream.ksp.core.common.IsExcluded
 import me.tbsten.cream.ksp.core.common.fullName
+import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 import me.tbsten.cream.ksp.options.CreamOptions
 
@@ -18,7 +19,10 @@ import me.tbsten.cream.ksp.options.CreamOptions
  * that returns the singleton; it is passed in rather than read from the options here so a caller
  * that does not drive generation from a cream annotation can decide it directly.
  */
-context(options: CreamOptions, logger: KSPLogger)
+context(
+    options: CreamOptions,
+    logger: KSPLogger,
+)
 internal fun Appendable.appendCombineToFunction(
     primarySource: KSClassDeclaration,
     otherSources: List<KSClassDeclaration>,
@@ -34,24 +38,24 @@ internal fun Appendable.appendCombineToFunction(
         ClassKind.ANNOTATION_CLASS,
         ->
             appendCombineToClassFunction(
-                primarySource,
-                otherSources,
-                target,
-                generateSourceAnnotation,
-                findMappedSourceProperty,
-                isExcluded,
-                omitPackages,
+                primarySource = primarySource,
+                otherSources = otherSources,
+                targetClass = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = findMappedSourceProperty,
+                isExcluded = isExcluded,
+                omitPackages = omitPackages,
             )
 
-        ClassKind.OBJECT ->
-            if (!skipsObjectTarget) {
-                appendCombineToObjectFunction(
-                    primarySource,
-                    otherSources,
-                    target,
-                    generateSourceAnnotation,
-                )
-            }
+        ClassKind.OBJECT -> {
+            if (skipsObjectTarget) return
+            appendCombineToObjectFunction(
+                primarySource = primarySource,
+                otherSources = otherSources,
+                targetObject = target,
+                generateSourceAnnotation = generateSourceAnnotation,
+            )
+        }
 
         // A combine target must be constructable (class / annotation class / object). Interfaces and
         // enums cannot be built, so reject them — branches are listed explicitly (no `else`) so a new
@@ -70,13 +74,17 @@ internal fun Appendable.appendCombineToFunction(
  */
 context(logger: KSPLogger)
 private fun reportUnsupportedCombineTarget(target: KSClassDeclaration) {
-    val exception =
-        InvalidCreamUsageException(
-            message =
-                "Unsupported combine to ${
-                    target.classKind.name.lowercase().replace("_", " ")
-                } (${target.fullName}).",
-            solution = "Please make ${target.fullName} a class or object.",
+    val kindName =
+        target.classKind.name.lowercase().replace(
+            oldValue = "_",
+            newValue = " ",
         )
-    logger.error(exception.message.orEmpty(), target)
+    logger.reportCreamError(
+        exception =
+            InvalidCreamUsageException(
+                message = "Unsupported combine to $kindName (${target.fullName}).",
+                solution = "Please make ${target.fullName} a class or object.",
+            ),
+        ksNode = target,
+    )
 }

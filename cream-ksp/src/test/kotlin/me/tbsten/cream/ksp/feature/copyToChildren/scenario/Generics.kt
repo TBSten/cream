@@ -10,36 +10,44 @@ import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
 import me.tbsten.cream.ksp.testing.generator.Generator
+import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun genericHierarchy(t: TypeVariableName): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Child")
-            .addModifiers(DATA)
-            .addTypeVariable(t)
-            .addSuperinterface(classNameOf("Source").parameterizedBy(t))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("item", t).build())
-            .addProperty(
-                PropertySpec
-                    .builder("item", t)
-                    .addModifiers(OVERRIDE)
-                    .initializer("item")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Source")
-        .addModifiers(SEALED)
-        .addTypeVariable(t)
-        .addProperty(PropertySpec.builder("item", t).build())
-        .addType(child)
-        .build()
+private fun genericHierarchy(typeVariable: TypeVariableName): TypeSpec {
+    val item =
+        Prop(
+            name = "item",
+            type = typeVariable,
+        )
+    return sealedInterfaceParent(
+        name = "Source",
+        abstractProps = listOf(item),
+        children =
+            listOf(
+                childClass(
+                    name = "Child",
+                    parent = classNameOf("Source").parameterizedBy(typeVariable),
+                    overrides = listOf(item),
+                    typeVariables = listOf(typeVariable),
+                ),
+            ),
+        typeVariables = listOf(typeVariable),
+    )
 }
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sharedTypeParam" to copyToChildren(genericHierarchy(TypeVariableName("T"))),
-        "boundedTypeParam" to copyToChildren(genericHierarchy(TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T"))))),
+        "sharedTypeParam" labels copyToChildren(genericHierarchy(TypeVariableName("T"))),
+        "boundedTypeParam" labels
+            copyToChildren(
+                genericHierarchy(
+                    TypeVariableName(
+                        name = "T",
+                        COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                    ),
+                ),
+            ),
     )

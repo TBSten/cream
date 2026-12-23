@@ -10,62 +10,84 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun overridingObject(
-    name: String,
-    parent: ClassName,
-): TypeSpec =
-    TypeSpec
-        .objectBuilder(name)
-        .addSuperinterface(parent)
-        .addProperty(
-            PropertySpec
-                .builder("name", STRING)
-                .addModifiers(OVERRIDE)
-                .initializer("%S", "empty")
-                .build(),
-        ).build()
 
 private fun objectHierarchy(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         abstractProps = listOf(Prop("name")),
         children =
             listOf(
-                childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                overridingObject("Empty", classNameOf("Source")),
+                childClass(
+                    name = "Loading",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                ),
+                overridingObject(
+                    name = "Empty",
+                    parent = classNameOf("Source"),
+                ),
             ),
     )
 
 private fun nonDataClassHierarchy(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         abstractProps = listOf(Prop("name")),
         children =
             listOf(
-                childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                childClass("Frozen", classNameOf("Source"), overrides = listOf(Prop("name")), modifiers = emptyList()),
+                childClass(
+                    name = "Loading",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                ),
+                childClass(
+                    name = "Frozen",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                    modifiers = emptyList(),
+                ),
             ),
     )
 
 private fun mixedNonCopyableHierarchy(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         abstractProps = listOf(Prop("name")),
         children =
             listOf(
-                childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                overridingObject("Empty", classNameOf("Source")),
-                childClass("Frozen", classNameOf("Source"), overrides = listOf(Prop("name")), modifiers = emptyList()),
+                childClass(
+                    name = "Loading",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                ),
+                overridingObject(
+                    name = "Empty",
+                    parent = classNameOf("Source"),
+                ),
+                childClass(
+                    name = "Frozen",
+                    parent = classNameOf("Source"),
+                    overrides = listOf(Prop("name")),
+                    modifiers = emptyList(),
+                ),
             ),
     )
 
 internal fun nonCopyableStrategyScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "errorRejectsObject" to sealedCopy(objectHierarchy()),
-        "returnAsIsObject" to sealedCopy(objectHierarchy(), nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS),
-        "returnNullObject" to sealedCopy(objectHierarchy(), nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL),
-        "nonDataClassRejected" to sealedCopy(nonDataClassHierarchy()),
-        "mixedNonCopyableRejected" to sealedCopy(mixedNonCopyableHierarchy()),
+        "errorRejectsObject" labels sealedCopy(objectHierarchy()),
+        "returnAsIsObject" labels
+            sealedCopy(
+                sealedParent = objectHierarchy(),
+                nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
+            ),
+        "returnNullObject" labels
+            sealedCopy(
+                sealedParent = objectHierarchy(),
+                nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
+            ),
+        "nonDataClassRejected" labels sealedCopy(nonDataClassHierarchy()),
+        "mixedNonCopyableRejected" labels sealedCopy(mixedNonCopyableHierarchy()),
     )

@@ -7,7 +7,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.CombineFrom
 import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
-import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.topLevelClassNameOrThrow
 
 /** [this] を target として `@CombineFrom([sources]…)`（任意で `visibility` / `kdoc` / `funName`）を付与する。 */
 internal fun TypeSpec.withCombineFrom(
@@ -20,11 +20,35 @@ internal fun TypeSpec.withCombineFrom(
         .addAnnotation(
             AnnotationSpec
                 .builder(CombineFrom::class)
-                .apply { sources.forEach { addMember("%T::class", it) } }
                 .apply {
-                    if (visibility != null) addMember("${CombineFrom::visibility.name} = %T.%L", CopyVisibility::class, visibility.name)
-                    if (kdoc != null) addMember("%L = %L", CombineFrom::kdoc.name, kdoc)
-                    if (funName != null) addMember("%L = %L", CombineFrom::funName.name, funName)
+                    sources.forEach {
+                        addMember(
+                            format = "%T::class",
+                            it,
+                        )
+                    }
+                    if (visibility != null) {
+                        addMember(
+                            format = "%L = %T.%L",
+                            CombineFrom::visibility.name,
+                            CopyVisibility::class,
+                            visibility.name,
+                        )
+                    }
+                    if (kdoc != null) {
+                        addMember(
+                            format = "%L = %L",
+                            CombineFrom::kdoc.name,
+                            kdoc,
+                        )
+                    }
+                    if (funName != null) {
+                        addMember(
+                            format = "%L = %L",
+                            CombineFrom::funName.name,
+                            funName,
+                        )
+                    }
                 }.build(),
         ).build()
 
@@ -43,10 +67,25 @@ internal fun combineFrom(
     SnapshotScenario(
         listOf(
             target.withCombineFrom(
-                *sources.map { classNameOf(it.name!!) }.toTypedArray(),
+                *sources.map { it.topLevelClassNameOrThrow() }.toTypedArray(),
                 visibility = visibility,
                 kdoc = kdoc,
                 funName = funName,
             ),
         ) + sources,
     )
+
+internal val EXCLUDE = AnnotationSpec.builder(CombineFrom.Exclude::class).build()
+
+/** `@CombineFrom.Map([sourcePropertyNames]…)`。 */
+internal fun mapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
+    AnnotationSpec
+        .builder(CombineFrom.Map::class)
+        .apply {
+            sourcePropertyNames.forEach {
+                addMember(
+                    format = "%S",
+                    it,
+                )
+            }
+        }.build()

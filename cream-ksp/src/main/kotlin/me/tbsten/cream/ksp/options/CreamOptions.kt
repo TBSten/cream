@@ -38,113 +38,86 @@ internal data class CreamOptions(
 
 internal fun Map<String, String>.toCreamOptions(): CreamOptions =
     CreamOptions(
-        copyFunNamePrefix =
-            this["cream.copyFunNamePrefix"] ?: CreamOptions.default.copyFunNamePrefix,
-        copyFunNamingStrategy =
-            try {
-                CopyFunNamingStrategy.valueOf(
-                    this["cream.copyFunNamingStrategy"] ?: CreamOptions.default.copyFunNamingStrategy.name,
-                )
-            } catch (e: IllegalArgumentException) {
-                invalidCopyFunNamingStrategyError(
-                    actualValue = this["cream.copyFunNamingStrategy"],
-                    cause = e,
-                )
-            },
-        escapeDot =
-            try {
-                EscapeDot.valueOf(
-                    this["cream.escapeDot"] ?: CreamOptions.default.escapeDot.name,
-                )
-            } catch (e: IllegalArgumentException) {
-                invalidEscapeDotError(
-                    actualValue = this["cream.escapeDot"],
-                    cause = e,
-                )
-            },
-        notCopyToObject =
-            this["cream.notCopyToObject"]?.lowercase() == "true",
-        defaultVisibility =
-            this["cream.defaultVisibility"]?.let { rawValue ->
-                try {
-                    // Accept the CopyVisibility enum names case-insensitively, so both
-                    // "INTERNAL" (the serialized form) and "internal" are valid.
-                    CopyVisibility.valueOf(rawValue.uppercase())
-                } catch (e: IllegalArgumentException) {
-                    invalidDefaultVisibilityError(
-                        actualValue = rawValue,
-                        cause = e,
-                    )
-                }
-            } ?: CreamOptions.default.defaultVisibility,
+        copyFunNamePrefix = this["cream.copyFunNamePrefix"] ?: CreamOptions.default.copyFunNamePrefix,
+        copyFunNamingStrategy = parseCopyFunNamingStrategy(this["cream.copyFunNamingStrategy"]),
+        escapeDot = parseEscapeDot(this["cream.escapeDot"]),
+        notCopyToObject = this["cream.notCopyToObject"]?.lowercase() == "true",
+        defaultVisibility = parseDefaultVisibility(this["cream.defaultVisibility"]),
         // Default false (issue #21): the automatic value class mapping is opt-in, so only an
         // explicit "true" enables it, mirroring notCopyToObject's lenient boolean parsing (no
         // invalid-value error).
-        autoValueClassMapping =
-            this["cream.autoValueClassMapping"]?.lowercase() == "true",
+        autoValueClassMapping = this["cream.autoValueClassMapping"]?.lowercase() == "true",
     )
 
-@Suppress("NOTHING_TO_INLINE")
-private inline fun invalidCopyFunNamingStrategyError(
-    actualValue: String?,
-    cause: IllegalArgumentException,
-): Nothing =
-    throw InvalidCreamOptionException(
-        message =
-            lines(
-                "Invalid ksp.arg[\"cream.copyFunNamingStrategy\"] = $actualValue.",
-                "It must be on of ${CopyFunNamingStrategy.entries.joinToString(", ")}",
-            ),
-        solution =
-            lines(
-                "Set one of the following for ksp.arg: \n",
-                "",
-                *CopyFunNamingStrategy.entries
-                    .map { "  - \"${it.name}\"" }
-                    .toTypedArray(),
-                "",
-            ),
-        cause = cause,
-    )
+private fun parseCopyFunNamingStrategy(rawValue: String?): CopyFunNamingStrategy {
+    if (rawValue == null) return CreamOptions.default.copyFunNamingStrategy
+    return try {
+        CopyFunNamingStrategy.valueOf(rawValue)
+    } catch (e: IllegalArgumentException) {
+        throw InvalidCreamOptionException(
+            message =
+                lines(
+                    "Invalid ksp.arg[\"cream.copyFunNamingStrategy\"] = $rawValue.",
+                    "It must be on of ${CopyFunNamingStrategy.entries.joinToString(", ")}",
+                ),
+            solution =
+                lines(
+                    "Set one of the following for ksp.arg: \n",
+                    "",
+                    *CopyFunNamingStrategy.entries
+                        .map { "  - \"${it.name}\"" }
+                        .toTypedArray(),
+                    "",
+                ),
+            cause = e,
+        )
+    }
+}
 
-@Suppress("NOTHING_TO_INLINE")
-private inline fun invalidEscapeDotError(
-    actualValue: String?,
-    cause: IllegalArgumentException,
-): Nothing =
-    throw InvalidCreamOptionException(
-        message = "Invalid ksp.arg[\"cream.escapeDot\"] = $actualValue",
-        solution =
-            lines(
-                "Set one of the following for ksp.arg:",
-                "",
-                *EscapeDot.entries
-                    .map { "  - $it" }
-                    .toTypedArray(),
-                "",
-            ),
-        cause = cause,
-    )
+private fun parseEscapeDot(rawValue: String?): EscapeDot {
+    if (rawValue == null) return CreamOptions.default.escapeDot
+    return try {
+        EscapeDot.valueOf(rawValue)
+    } catch (e: IllegalArgumentException) {
+        throw InvalidCreamOptionException(
+            message = "Invalid ksp.arg[\"cream.escapeDot\"] = $rawValue",
+            solution =
+                lines(
+                    "Set one of the following for ksp.arg:",
+                    "",
+                    *EscapeDot.entries
+                        .map { "  - $it" }
+                        .toTypedArray(),
+                    "",
+                ),
+            cause = e,
+        )
+    }
+}
 
-@Suppress("NOTHING_TO_INLINE")
-private inline fun invalidDefaultVisibilityError(
-    actualValue: String?,
-    cause: IllegalArgumentException,
-): Nothing =
-    throw InvalidCreamOptionException(
-        message =
-            lines(
-                "Invalid ksp.arg[\"cream.defaultVisibility\"] = $actualValue.",
-                "It must be one of ${CopyVisibility.entries.joinToString(", ") { it.name }}",
-            ),
-        solution =
-            lines(
-                "Set one of the following for ksp.arg:",
-                "",
-                *CopyVisibility.entries
-                    .map { "  - \"${it.name}\"" }
-                    .toTypedArray(),
-                "",
-            ),
-        cause = cause,
-    )
+private fun parseDefaultVisibility(rawValue: String?): CopyVisibility {
+    if (rawValue == null) return CreamOptions.default.defaultVisibility
+    return try {
+        // Accept the CopyVisibility enum names case-insensitively, so both
+        // "INTERNAL" (the serialized form) and "internal" are valid.
+        CopyVisibility.valueOf(rawValue.uppercase())
+    } catch (e: IllegalArgumentException) {
+        throw InvalidCreamOptionException(
+            message =
+                lines(
+                    "Invalid ksp.arg[\"cream.defaultVisibility\"] = $rawValue.",
+                    "It must be one of ${CopyVisibility.entries.joinToString(", ") { it.name }}",
+                ),
+            solution =
+                lines(
+                    "Set one of the following for ksp.arg:",
+                    "",
+                    *CopyVisibility.entries
+                        .map { "  - \"${it.name}\"" }
+                        .toTypedArray(),
+                    "",
+                ),
+            cause = e,
+        )
+    }
+}

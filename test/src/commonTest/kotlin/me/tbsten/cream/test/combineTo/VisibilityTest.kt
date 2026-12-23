@@ -7,11 +7,15 @@ class VisibilityTest :
     FreeSpec({
         // The generated function being `internal` is verified at compile time: this test
         // (in the same module) can call it. A `public`-only caller would not compile.
-        "internalVisibilityCombineFunctionIsCallable" {
+        "visibility が INTERNAL のとき、同じモジュールから combine 関数を呼び出せる" {
             val source = InternalVisibilityCombineSource(shared = "value")
             val target: InternalVisibilityCombineTarget =
                 source.copyToInternalVisibilityCombineTarget(extra = 42)
 
-            target shouldBe InternalVisibilityCombineTarget("value", 42)
+            target shouldBe
+                InternalVisibilityCombineTarget(
+                    shared = "value",
+                    extra = 42,
+                )
         }
     })

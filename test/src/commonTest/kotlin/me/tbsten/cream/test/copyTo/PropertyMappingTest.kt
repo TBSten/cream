@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class PropertyMappingTest :
     FreeSpec({
-        "propertyMapping" {
+        "@CopyTo.Map で対応付けた、名前の異なるプロパティに値が引き継がれる" {
             val domainSource =
                 DomainSourceModel(
                     domainId = "test-id",
@@ -14,6 +14,10 @@ class PropertyMappingTest :
 
             val dataTarget: DataTargetModel = domainSource.copyToDataTargetModel()
 
-            dataTarget shouldBe DataTargetModel(dataId = "test-id", name = "test-name")
+            dataTarget shouldBe
+                DataTargetModel(
+                    dataId = "test-id",
+                    name = "test-name",
+                )
         }
     })

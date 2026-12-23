@@ -9,29 +9,77 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private val JVM_INLINE = AnnotationSpec.builder(ClassName("kotlin.jvm", "JvmInline")).build()
+import me.tbsten.cream.ksp.testing.poet.valueClass
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "valueClassSource" to
+        "valueClassSource" labels
             combineFrom(
-                dataClass("Target", Prop("value"), Prop("extra", INT)),
-                clazz("SourceA", Prop("value"), modifiers = listOf(VALUE), annotations = listOf(JVM_INLINE)),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("value"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                valueClass("SourceA"),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "plainClassSource" to
+        "plainClassSource" labels
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                clazz("SourceA", Prop("name")),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                clazz(
+                    name = "SourceA",
+                    Prop("name"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
-        "sealedInterfaceSource" to
+        "sealedInterfaceSource" labels
             combineFrom(
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
-                sealedInterface("SourceA", "name"),
-                dataClass("SourceB", Prop("extra", INT)),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
+                sealedInterface(
+                    name = "SourceA",
+                    "name",
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                ),
             ),
     )

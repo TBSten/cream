@@ -23,7 +23,7 @@ typealias SourceAAlias = SourceA
 typealias SourceBAlias = SourceB
 typealias CombinedTargetAlias = CombinedTarget
 
-// Test case 1: typealias as annotation target (source)
+// Typealias as annotation target (source)
 @CombineTo(CombinedTargetAlias::class)
 typealias SourceAWithAlias = SourceA
 

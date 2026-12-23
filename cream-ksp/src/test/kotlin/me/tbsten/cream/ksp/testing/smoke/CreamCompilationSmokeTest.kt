@@ -17,7 +17,7 @@ import me.tbsten.cream.ksp.testing.compile.generatedSourceText
  */
 internal class CreamCompilationSmokeTest :
     FreeSpec({
-        "compiles a minimal @CopyTo source and generates a copy function" {
+        "@CopyTo を付けた最小のソースをコンパイルしたとき、copy 関数が生成される" {
             val result =
                 compileWithCream(
                     """
@@ -42,7 +42,7 @@ internal class CreamCompilationSmokeTest :
             }
         }
 
-        "multi-source DSL compiles when source and target live in separate files" {
+        "コピー元とコピー先が別々のファイルにあるとき、まとめてコンパイルされ copy 関数が生成される" {
             val result =
                 compileWithCream {
                     "Source.kt" source

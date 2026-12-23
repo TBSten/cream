@@ -20,7 +20,7 @@ import me.tbsten.cream.ksp.testing.snapshot.assertMatchesSnapshot
  */
 internal class ParentOptionalInvalidUsageTest :
     FreeSpec({
-        "noSealedParent" {
+        "sealed な親を持たないクラスのプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -36,12 +36,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "no sealed parent type"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.noSealedParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "privateProperty" {
+        "private なプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -63,12 +67,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "must be public or internal"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.privateProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "privateChildClass" {
+        "private な子クラスのプロパティに付けたとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -90,12 +98,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "cannot reference"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.privateChildClass.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "mergedTypeMismatch" {
+        "同じ名前のプロパティの型が子ごとに違うとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -115,12 +127,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedTypeMismatch.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "parentAlreadyHasMember" {
+        "accessor と同じ名前のメンバーが親にあるとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -147,12 +163,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "already visible"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.parentAlreadyHasMember.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "sameChildMergedIntoOneAccessor" {
+        "1 つの子の複数のプロパティが同じ accessor 名になるとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -174,12 +194,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "multiple properties of the same child"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.sameChildMergedIntoOneAccessor.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "typeParameterNotPinnedByParent" {
+        "プロパティの型が親から決まらない型パラメータのとき、コンパイルエラーになる" {
             val source =
                 """
                 package diag.po
@@ -198,12 +222,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "not pinned"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.typeParameterNotPinnedByParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "extensionProperty" {
+        "拡張プロパティに付けたとき、コンパイルエラーになる" {
             // A member extension property has no readable value on the child instance alone; a
             // bare `ext` in the generated getter would even resolve to the accessor itself
             // (infinite recursion), so this must be rejected up front.
@@ -228,12 +256,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "extension property"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.extensionProperty.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "mergedNullableVsNonNullable" {
+        "同じ名前のプロパティの型が nullable かどうかだけ子ごとに違うとき、コンパイルエラーになる" {
             // `String` vs `String?` is a type mismatch like any other — the accessor type must be
             // a single denotable type, and the message spells out both spellings.
             val source =
@@ -254,12 +286,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedNullableVsNonNullable.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "mergedTypealiasVsExpandedType" {
+        "同じ名前のプロパティの型が typealias とその展開後の型に分かれているとき、コンパイルエラーになる" {
             // Typealiases are preserved in the generated signature (see the propertyShape
             // `typealiasPreserved` snapshot), so an aliased and a non-aliased spelling of the
             // same type do not merge — the message shows both spellings.
@@ -283,12 +319,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "mismatched types"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.mergedTypealiasVsExpandedType.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "forcedPublicOnInternalParent" {
+        "internal な親に対して visibility に PUBLIC を指定したとき、コンパイルエラーになる" {
             // `visibility = PUBLIC` on an internal sealed parent would emit `'public' member
             // exposes its 'internal' receiver type` in the generated file — rejected up front.
             val source =
@@ -312,12 +352,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "forced public"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.forcedPublicOnInternalParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "forcedPublicExposesInternalPropertyType" {
+        "プロパティの型が internal で visibility に PUBLIC を指定したとき、コンパイルエラーになる" {
             // The receiver is public here, but the accessor's *type* (`Detail?`) is internal —
             // a public accessor would emit `'public' property exposes its 'internal' type`.
             val source =
@@ -344,12 +388,16 @@ internal class ParentOptionalInvalidUsageTest :
                 result.normalizedCompilerOutput() shouldContain "expose the internal declaration"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.forcedPublicExposesInternalPropertyType.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }
 
-        "optionDefaultVisibilityPublicOnInternalParent" {
+        "internal な親に対して cream.defaultVisibility に PUBLIC を設定したとき、コンパイルエラーになる" {
             // The same exposure rejection when public is forced by cream.defaultVisibility=PUBLIC
             // instead of the annotation — the message names the option as the culprit.
             val source =
@@ -363,14 +411,22 @@ internal class ParentOptionalInvalidUsageTest :
                     data object Loading : MyState
                 }
                 """.trimIndent()
-            val result = compileWithCream(source, options = mapOf("cream.defaultVisibility" to "PUBLIC"))
+            val result =
+                compileWithCream(
+                    source = source,
+                    options = mapOf("cream.defaultVisibility" to "PUBLIC"),
+                )
 
             withClue(result.messages) {
                 result.exitCode shouldNotBe KotlinCompilation.ExitCode.OK
                 result.normalizedCompilerOutput() shouldContain "cream.defaultVisibility=PUBLIC"
             }
             assertMatchesSnapshot(name = "ParentOptionalInvalidUsageTest.optionDefaultVisibilityPublicOnInternalParent.output") {
-                facet("Compiler output", result.normalizedCompilerOutput(), lang = "text")
+                facet(
+                    name = "Compiler output",
+                    content = result.normalizedCompilerOutput(),
+                    lang = "text",
+                )
                 "Input" facetOf source
             }
         }

@@ -8,7 +8,7 @@ import kotlin.reflect.KClass
  * This is the inverse of [CombineTo]: while [CombineTo] is placed on source classes pointing to targets,
  * [CombineFrom] is placed on the target class pointing to sources.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * data class LoadingState(
@@ -35,7 +35,7 @@ import kotlin.reflect.KClass
  * ): SuccessState = SuccessState(...)
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **target-class constructor parameter** with [CombineFrom.Exclude] to drop its
  * `= this.<property>` (or `= sourceParam.<property>`) auto-copy default. The matching parameter
@@ -56,7 +56,10 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 @Repeatable
 public annotation class CombineFrom(
     vararg val sources: KClass<*>,
@@ -64,7 +67,47 @@ public annotation class CombineFrom(
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
-    @Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE_PARAMETER)
+    /**
+     * Bind a target constructor parameter to a differently-named property of one of the sources
+     * (**name mapping**).
+     *
+     * Place this annotation on a **target-class constructor parameter** and list the source-side
+     * property name(s) that can supply it. The parameter receives the `= this.<property>` (or
+     * `= sourceParam.<property>`) auto-copy default even though the names differ.
+     *
+     * It may also be placed on a **source-class constructor parameter**, in which case it lists the
+     * target-side parameter name(s) instead. The target-side placement takes precedence.
+     *
+     * ## Example
+     *
+     * ```kt
+     * data class SourceA(val sourceProperty: String)
+     *
+     * data class SourceB(val otherProperty: Int)
+     *
+     * @CombineFrom(SourceA::class, SourceB::class)
+     * data class TargetState(
+     *     @CombineFrom.Map("sourceProperty") val targetProperty: String,
+     *     val otherProperty: Int,
+     * )
+     *
+     * // Generated:
+     * fun SourceA.copyToTargetState(
+     *     sourceB: SourceB,
+     *     targetProperty: String = this.sourceProperty,  // sourceProperty is mapped to targetProperty
+     *     otherProperty: Int = sourceB.otherProperty,
+     * ): TargetState = TargetState(...)
+     * ```
+     *
+     * @property propertyNames The name(s) on the other side of the mapping: source-side property
+     *   names when placed on the target, target-side parameter names when placed on a source.
+     * @see CombineFrom
+     * @see CombineFrom.Exclude
+     */
+    @Target(
+        AnnotationTarget.VALUE_PARAMETER,
+        AnnotationTarget.TYPE_PARAMETER,
+    )
     public annotation class Map(
         vararg val propertyNames: String,
     )
@@ -83,7 +126,7 @@ public annotation class CombineFrom(
      * Applying `@CombineFrom.Exclude` to a parameter that is not matched to any source property
      * has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CombineFrom(LoadingState::class, SuccessAction::class)

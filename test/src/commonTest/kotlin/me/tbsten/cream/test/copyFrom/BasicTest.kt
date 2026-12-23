@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class BasicTest :
     FreeSpec({
-        "dataLayerModelToDomainLayerModel" {
+        "DataLayerModel から DomainLayerModel へ、同名プロパティの値が引き継がれる" {
             val dataLayerModel: DataLayerModel =
                 DataLayerModel(
                     prop1 = "prop1",
@@ -23,7 +23,7 @@ class BasicTest :
             }
         }
 
-        "domainLayerModelToDataLayerModel" {
+        "DomainLayerModel から DataLayerModel へ、同名プロパティの値が引き継がれる" {
             val domainLayerModel: DomainLayerModel =
                 DomainLayerModel(
                     prop1 = "prop1",

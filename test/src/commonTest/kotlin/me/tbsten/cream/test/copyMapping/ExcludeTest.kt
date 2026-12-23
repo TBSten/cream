@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class ExcludeTest :
     FreeSpec({
-        "excludedParameterMustBePassedExplicitly" {
+        "excludes に書いた引数には、コピー元の値ではなく渡した値が使われる" {
             val source =
                 ExcludeSourceModel(
                     shareProp = "shared",
@@ -28,7 +28,7 @@ class ExcludeTest :
             result shouldBe expected
         }
 
-        "excludedMappedParameterInForwardFunction" {
+        "source から target への関数では、excludes に書いた引数だけが渡した値になり、他のプロパティは引き継がれる" {
             val source =
                 ExcludeReverseSource(
                     mappedSource = "value",
@@ -50,7 +50,7 @@ class ExcludeTest :
             result shouldBe expected
         }
 
-        "excludedTranslatedParameterInReverseFunction" {
+        "target から source への関数では、excludes の名前と CopyMapping.Map で対応する引数が渡した値になる" {
             val target =
                 ExcludeReverseTarget(
                     mappedTarget = "value",

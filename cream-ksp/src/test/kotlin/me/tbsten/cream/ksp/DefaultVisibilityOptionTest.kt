@@ -37,9 +37,12 @@ internal class DefaultVisibilityOptionTest :
             data class Target(val shared: String, val extra: Int)
             """.trimIndent()
 
-        "cream.defaultVisibility=internal makes an unspecified @CopyTo generate an internal function" {
+        "cream.defaultVisibility=internal のとき、visibility を指定していない @CopyTo の関数は internal になる" {
             val result =
-                compileWithCream(inheritingSource, options = mapOf("cream.defaultVisibility" to "internal"))
+                compileWithCream(
+                    source = inheritingSource,
+                    options = mapOf("cream.defaultVisibility" to "internal"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {
@@ -51,7 +54,7 @@ internal class DefaultVisibilityOptionTest :
             }
         }
 
-        "an explicit annotation visibility wins over cream.defaultVisibility" {
+        "アノテーションで visibility を指定したとき、cream.defaultVisibility より優先される" {
             val explicitSource =
                 """
                 package viz
@@ -66,7 +69,10 @@ internal class DefaultVisibilityOptionTest :
                 """.trimIndent()
 
             val result =
-                compileWithCream(explicitSource, options = mapOf("cream.defaultVisibility" to "internal"))
+                compileWithCream(
+                    source = explicitSource,
+                    options = mapOf("cream.defaultVisibility" to "internal"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {
@@ -79,7 +85,7 @@ internal class DefaultVisibilityOptionTest :
             }
         }
 
-        "without the option the generated function still inherits the target's visibility" {
+        "cream.defaultVisibility を指定しないとき、コピー先の可視性を引き継ぐ" {
             val result = compileWithCream(inheritingSource)
             val generated = result.generatedSourceText()
 
@@ -93,7 +99,7 @@ internal class DefaultVisibilityOptionTest :
             }
         }
 
-        "cream.defaultVisibility also applies to @SealedCopy self-copy functions" {
+        "cream.defaultVisibility を指定したとき、@SealedCopy の copy 関数にも適用される" {
             val sealedSource =
                 """
                 package viz
@@ -110,7 +116,10 @@ internal class DefaultVisibilityOptionTest :
                 """.trimIndent()
 
             val result =
-                compileWithCream(sealedSource, options = mapOf("cream.defaultVisibility" to "INTERNAL"))
+                compileWithCream(
+                    source = sealedSource,
+                    options = mapOf("cream.defaultVisibility" to "INTERNAL"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {

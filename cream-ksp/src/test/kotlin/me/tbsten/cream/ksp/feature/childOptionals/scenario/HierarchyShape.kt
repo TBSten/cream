@@ -5,45 +5,82 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "leafPropertiesSweep" to
+        "leafPropertiesSweep" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("data"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("error", INT))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("data")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "error",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
-        "transitiveNestedLeaves" to
+        "transitiveNestedLeaves" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Root",
+                    name = "Root",
                     children =
                         listOf(
                             nestedSealed(
-                                "Middle",
-                                classNameOf("Root"),
-                                childClass("Leaf", classNameOf("Root", "Middle"), props = listOf(Prop("data"))),
+                                name = "Middle",
+                                parent = classNameOf("Root"),
+                                childClass(
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Root",
+                                            "Middle",
+                                        ),
+                                    props = listOf(Prop("data")),
+                                ),
                             ),
-                            objectChild("Other", classNameOf("Root")),
+                            objectChild(
+                                name = "Other",
+                                parent = classNameOf("Root"),
+                            ),
                         ),
                 ),
             ),
-        "mergedSameNameLeafProps" to
+        "mergedSameNameLeafProps" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(Prop("value"))),
-                            childClass("Failure", classNameOf("Source"), props = listOf(Prop("value"))),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("value")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props = listOf(Prop("value")),
+                            ),
                         ),
                 ),
             ),

@@ -7,12 +7,10 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
-
-private fun combineFromMapAnno(vararg sourcePropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CombineFrom.Map::class).apply { sourcePropertyNames.forEach { addMember("%S", it) } }.build()
 
 /**
  * Automatic value class mapping (issue #21, opt-in via `cream.autoValueClassMapping`) through `@CombineFrom` (target-annotated
@@ -25,22 +23,47 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // SourceA `id: String` -> Target `id: DomainId`: `= DomainId(this.id)` when SourceA is the
         // receiver, `= DomainId(sourceA.id)` in the SourceB-receiver function.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             combineFrom(
-                dataClass("Target", Prop("id", classNameOf("DomainId")), Prop("name")),
-                dataClass("SourceA", Prop("id")),
-                dataClass("SourceB", Prop("name")),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                        ),
+                        Prop("name"),
+                    ),
+                dataClass(
+                    name = "SourceA",
+                    Prop("id"),
+                ),
+                dataClass(
+                    name = "SourceB",
+                    Prop("name"),
+                ),
             ).plusDeclarations(valueClass("DomainId")),
         // @CombineFrom.Map("rawId") on the target parameter renames AND the types differ by the
         // value class: the `.Map` resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "mapRenamedWrap" to
+        "mapRenamedWrap" labels
             combineFrom(
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "id",
+                            type = classNameOf("DomainId"),
+                            paramAnnotation = mapAnno("rawId"),
+                        ),
+                        Prop("name"),
+                    ),
                 dataClass(
-                    "Target",
-                    Prop("id", classNameOf("DomainId"), paramAnnotation = combineFromMapAnno("rawId")),
+                    name = "SourceA",
+                    Prop("rawId"),
+                ),
+                dataClass(
+                    name = "SourceB",
                     Prop("name"),
                 ),
-                dataClass("SourceA", Prop("rawId")),
-                dataClass("SourceB", Prop("name")),
             ).plusDeclarations(valueClass("DomainId")),
     )

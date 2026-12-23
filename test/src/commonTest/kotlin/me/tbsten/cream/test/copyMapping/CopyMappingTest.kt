@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class CopyMappingTest :
     FreeSpec({
-        "libXModelToLibYModel" {
+        "LibXModel から LibYModel へ、同名プロパティの値が引き継がれる" {
             val libXModel =
                 LibXModel(
                     shareProp = "shared",
@@ -26,7 +26,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libXModelToLibYModelWithOverride" {
+        "LibXModel から LibYModel へのコピーで、同名プロパティより引数で渡した値が優先される" {
             val libXModel =
                 LibXModel(
                     shareProp = "shared",
@@ -48,7 +48,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libYModelToLibZModel" {
+        "1 つの object に @CopyMapping を複数付けると、2 つ目の LibYModel から LibZModel へのコピーもできる" {
             val libYModel =
                 LibYModel(
                     shareProp = "shared",
@@ -69,7 +69,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libYModelToLibZModelWithOverride" {
+        "LibYModel から LibZModel へのコピーで、同名プロパティより引数で渡した値が優先される" {
             val libYModel =
                 LibYModel(
                     shareProp = "shared",
@@ -91,9 +91,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libXModelToLibYModelWithPropertyMapping" {
-            // Test that xProp from LibXModel maps to yProp in LibYModel
-            // via the CopyMapping.Map property mapping
+        "CopyMapping.Map で対応付けた、名前の異なるプロパティに値が引き継がれる" {
             val libXModel =
                 LibXModel(
                     shareProp = "shared",
@@ -111,8 +109,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libXModelToLibYModelWithPropertyMappingAndOverride" {
-            // Test that property mapping can be overridden
+        "CopyMapping.Map で対応付けた引数でも、渡した値が優先される" {
             val libXModel =
                 LibXModel(
                     shareProp = "shared",
@@ -133,7 +130,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libWModelToLibVModelWithCanReverse" {
+        "canReverse のとき、source から target へコピーできる" {
             val libWModel =
                 LibWModel(
                     shareProp = "shared",
@@ -154,7 +151,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libVModelToLibWModelWithCanReverse" {
+        "canReverse のとき、target から source へもコピーできる" {
             val libVModel =
                 LibVModel(
                     shareProp = "shared",
@@ -175,7 +172,7 @@ class CopyMappingTest :
             result shouldBe expected
         }
 
-        "libWModelToLibVModelWithCanReverseAndOverride" {
+        "canReverse のときも、引数で渡した値が優先される" {
             val libWModel =
                 LibWModel(
                     shareProp = "shared",

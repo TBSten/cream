@@ -14,25 +14,65 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val sourceA = dataClass("SourceA", Prop("name"))
-private val sourceB = dataClass("SourceB", Prop("extra", INT))
+private val sourceA =
+    dataClass(
+        name = "SourceA",
+        Prop("name"),
+    )
 
-private fun toTarget(target: TypeSpec): SnapshotScenario = combineMapping(mappingHolder(), listOf(sourceA, sourceB), target)
+private fun toTarget(target: TypeSpec): SnapshotScenario =
+    combineMapping(
+        holder = mappingHolder(),
+        sources =
+            listOf(
+                sourceA,
+                partnerSource,
+            ),
+        target = target,
+    )
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "objectTarget" to toTarget(TypeSpec.objectBuilder("Target").build()),
-        "sealedInterfaceTarget" to toTarget(sealedInterface("Target", "name")),
+        "objectTarget" labels toTarget(TypeSpec.objectBuilder("Target").build()),
+        "sealedInterfaceTarget" labels
+            toTarget(
+                sealedInterface(
+                    name = "Target",
+                    "name",
+                ),
+            ),
         // TODO(#132): combine reuses appendCombineToFunction, which lacks copy's concreteClassRejection, so
         // abstract/inner/privateConstructor targets emit uncompilable generated code (error on the generated
         // file) instead of a clean cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to toTarget(clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(ABSTRACT))),
-        "nonSealedInterfaceTarget" to
-            toTarget(TypeSpec.interfaceBuilder("Target").addProperty(PropertySpec.builder("name", STRING).build()).build()),
-        "enumTarget" to
+        "abstractTarget" labels
+            toTarget(
+                clazz(
+                    name = "Target",
+                    Prop("name"),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                    modifiers = listOf(ABSTRACT),
+                ),
+            ),
+        "nonSealedInterfaceTarget" labels
+            toTarget(
+                TypeSpec
+                    .interfaceBuilder("Target")
+                    .addProperty(
+                        PropertySpec
+                            .builder(
+                                name = "name",
+                                type = STRING,
+                            ).build(),
+                    ).build(),
+            ),
+        "enumTarget" labels
             toTarget(
                 TypeSpec
                     .enumBuilder("Target")
@@ -40,17 +80,46 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                     .addEnumConstant("B")
                     .build(),
             ),
-        "innerTarget" to
+        "innerTarget" labels
             SnapshotScenario(
                 listOf(
                     mappingHolder().withCombineMapping(
-                        listOf(classNameOf("SourceA"), classNameOf("SourceB")),
-                        classNameOf("Outer", "Target"),
+                        sources =
+                            listOf(
+                                classNameOf("SourceA"),
+                                classNameOf("SourceB"),
+                            ),
+                        target =
+                            classNameOf(
+                                "Outer",
+                                "Target",
+                            ),
                     ),
                     sourceA,
-                    sourceB,
-                    classWithNested("Outer", clazz("Target", Prop("name"), Prop("extra", INT)).asInner()),
+                    partnerSource,
+                    classWithNested(
+                        name = "Outer",
+                        clazz(
+                            name = "Target",
+                            Prop("name"),
+                            Prop(
+                                name = "extra",
+                                type = INT,
+                            ),
+                        ).asInner(),
+                    ),
                 ),
             ),
-        "privateConstructorTarget" to toTarget(clazz("Target", Prop("name"), Prop("extra", INT), constructorVisibility = PRIVATE)),
+        "privateConstructorTarget" labels
+            toTarget(
+                clazz(
+                    name = "Target",
+                    Prop("name"),
+                    Prop(
+                        name = "extra",
+                        type = INT,
+                    ),
+                    constructorVisibility = PRIVATE,
+                ),
+            ),
     )

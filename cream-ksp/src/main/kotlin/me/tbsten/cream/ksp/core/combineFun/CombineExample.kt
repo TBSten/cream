@@ -4,7 +4,8 @@ import com.google.devtools.ksp.symbol.KSClassDeclaration
 import me.tbsten.cream.ksp.core.common.KDocAppender
 import me.tbsten.cream.ksp.core.common.underPackageName
 
-private fun KSClassDeclaration.lowerCamelName(): String = underPackageName.replaceFirstChar { it.lowercase() }
+/** The name this source goes by as a parameter of the generated function, e.g. `sourceB` for `SourceB`. */
+internal fun KSClassDeclaration.lowerCamelName(): String = underPackageName.replaceFirstChar { it.lowercase() }
 
 /**
  * `[A] + [B] -> [Target] copy function.` — the auto description line shared by every
@@ -21,7 +22,7 @@ internal fun KDocAppender.appendCombineAutoDescription(
 /**
  * The body of a combine-function KDoc example:
  *
- * ```
+ * ```kt
  * val a = A(...)
  * val b = B(...)
  * val target = a.funName(b = B(...), <extraArgs>)

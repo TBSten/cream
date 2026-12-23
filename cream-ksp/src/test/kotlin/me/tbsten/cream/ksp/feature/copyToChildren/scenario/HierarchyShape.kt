@@ -8,19 +8,8 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun nestedBranch(
-    name: String,
-    parent: ClassName,
-    vararg leaves: TypeSpec,
-): TypeSpec =
-    TypeSpec
-        .interfaceBuilder(name)
-        .addModifiers(SEALED)
-        .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
-        .build()
 
 private fun enumLeaf(): TypeSpec =
     TypeSpec
@@ -32,72 +21,174 @@ private fun enumLeaf(): TypeSpec =
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "dataClassChildren" to
+        "dataClassChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), extras = listOf(Prop("a"))),
-                            childClass("Success", classNameOf("Source"), extras = listOf(Prop("a"), Prop("b", INT))),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                extras = listOf(Prop("a")),
+                            ),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                extras =
+                                    listOf(
+                                        Prop("a"),
+                                        Prop(
+                                            name = "b",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
                         ),
                 ),
             ),
-        "sharedPropsDirectChildren" to
+        "sharedPropsDirectChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("value")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("value"))),
-                            childClass("Success", classNameOf("Source"), overrides = listOf(Prop("value")), extras = listOf(Prop("count", INT))),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("value")),
+                            ),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("value")),
+                                extras =
+                                    listOf(
+                                        Prop(
+                                            name = "count",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
                         ),
                 ),
             ),
-        "transitiveSharedProps" to
+        "transitiveSharedProps" labels
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("id")),
                     children =
                         listOf(
-                            nestedBranch(
-                                "Branch",
-                                classNameOf("Source"),
-                                childClass("Done", classNameOf("Source", "Branch"), overrides = listOf(Prop("id")), extras = listOf(Prop("note"))),
+                            nestedSealed(
+                                name = "Branch",
+                                parent = classNameOf("Source"),
+                                childClass(
+                                    name = "Done",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    overrides = listOf(Prop("id")),
+                                    extras = listOf(Prop("note")),
+                                ),
                             ),
                         ),
                 ),
             ),
-        "objectChild" to copyToChildren(sealedInterfaceParent("Source", children = listOf(objectChild("Only", classNameOf("Source"))))),
-        "nestedSealedChildren" to
+        "objectChild" labels
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            nestedBranch(
-                                "Branch",
-                                classNameOf("Source"),
-                                childClass("Done", classNameOf("Source", "Branch"), extras = listOf(Prop("x"))),
-                                childClass("Pending", classNameOf("Source", "Branch"), extras = listOf(Prop("y", INT))),
+                            objectChild(
+                                name = "Only",
+                                parent = classNameOf("Source"),
                             ),
                         ),
                 ),
             ),
-        "mixedChildren" to
+        "nestedSealedChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("DataChild", classNameOf("Source"), extras = listOf(Prop("a"))),
-                            objectChild("ObjectChild", classNameOf("Source")),
-                            nestedBranch("Branch", classNameOf("Source"), childClass("Leaf", classNameOf("Source", "Branch"), extras = listOf(Prop("b", INT)))),
+                            nestedSealed(
+                                name = "Branch",
+                                parent = classNameOf("Source"),
+                                childClass(
+                                    name = "Done",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    extras = listOf(Prop("x")),
+                                ),
+                                childClass(
+                                    name = "Pending",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    extras =
+                                        listOf(
+                                            Prop(
+                                                name = "y",
+                                                type = INT,
+                                            ),
+                                        ),
+                                ),
+                            ),
                         ),
                 ),
             ),
-        "enumChildRejected" to copyToChildren(sealedInterfaceParent("Source"), enumLeaf()),
-        "noChildren" to copyToChildren(sealedInterfaceParent("Source")),
+        "mixedChildren" labels
+            copyToChildren(
+                sealedInterfaceParent(
+                    name = "Source",
+                    children =
+                        listOf(
+                            childClass(
+                                name = "DataChild",
+                                parent = classNameOf("Source"),
+                                extras = listOf(Prop("a")),
+                            ),
+                            objectChild(
+                                name = "ObjectChild",
+                                parent = classNameOf("Source"),
+                            ),
+                            nestedSealed(
+                                name = "Branch",
+                                parent = classNameOf("Source"),
+                                childClass(
+                                    name = "Leaf",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    extras =
+                                        listOf(
+                                            Prop(
+                                                name = "b",
+                                                type = INT,
+                                            ),
+                                        ),
+                                ),
+                            ),
+                        ),
+                ),
+            ),
+        "enumChildRejected" labels
+            copyToChildren(
+                sealedParent = sealedInterfaceParent("Source"),
+                enumLeaf(),
+            ),
+        "noChildren" labels copyToChildren(sealedInterfaceParent("Source")),
     )

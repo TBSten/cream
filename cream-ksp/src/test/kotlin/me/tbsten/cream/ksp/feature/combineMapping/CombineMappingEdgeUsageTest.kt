@@ -13,7 +13,7 @@ internal class CombineMappingEdgeUsageTest :
         // issue #145: like @CopyMapping, @CombineMapping combines classes you usually do not own, so
         // the generated combine function must land in the *holder* package (where the mapping is
         // declared), not the first source class's package.
-        "generates the combine function into the holder package, not the source package (issue #145)" {
+        "holder とソースのパッケージが違うとき、combine 関数は holder のパッケージに生成される" {
             val result =
                 compileWithCream {
                     "lib/Models.kt" source

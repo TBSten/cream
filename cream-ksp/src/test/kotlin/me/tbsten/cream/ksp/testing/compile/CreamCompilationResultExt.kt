@@ -10,7 +10,7 @@ internal fun CreamCompilationResult.generatedSourceText(): String =
     generatedSources()
         .sortedBy { it.name }
         .joinToString(separator = "\n\n// ----- next file -----\n\n") { file ->
-            "// file: ${file.name}\n" + file.readText().trimEnd()
+            "// file: ${file.name}\n${file.readText().trimEnd()}"
         }
 
 internal fun CreamCompilationResult.kspSourcesDir(): File = compilation.kspSourcesDir
@@ -31,10 +31,20 @@ internal fun CreamCompilationResult.kspSourcesDir(): File = compilation.kspSourc
  *   this collapse.
  */
 internal fun CreamCompilationResult.normalizedCompilerOutput(): String {
-    val tmpDir = System.getProperty("java.io.tmpdir").trimEnd('/', '\\')
+    val tmpDir =
+        System.getProperty("java.io.tmpdir").trimEnd(
+            '/',
+            '\\',
+        )
     return compilerOutput
-        .replace(tmpDir, "<TMPDIR>")
-        .replace(Regex("Kotlin-Compilation\\d+"), "Kotlin-Compilation<N>")
-        .replace(Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"), "\n\t<stack trace omitted>")
-        .trimEnd() + if (compilerOutput.isEmpty()) "" else "\n"
+        .replace(
+            oldValue = tmpDir,
+            newValue = "<TMPDIR>",
+        ).replace(
+            regex = Regex("Kotlin-Compilation\\d+"),
+            replacement = "Kotlin-Compilation<N>",
+        ).replace(
+            regex = Regex("(?:\\n\\tat [^\\n]+|\\n\\t\\.\\.\\. \\d+ more)+"),
+            replacement = "\n\t<stack trace omitted>",
+        ).trimEnd() + if (compilerOutput.isEmpty()) "" else "\n"
 }

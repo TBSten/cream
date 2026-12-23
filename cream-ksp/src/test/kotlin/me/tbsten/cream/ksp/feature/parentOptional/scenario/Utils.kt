@@ -18,45 +18,73 @@ import me.tbsten.cream.CopyVisibility
 import me.tbsten.cream.ParentOptional
 import me.tbsten.cream.ksp.testing.poet.Prop
 
-/**
- * `@ParentOptional`（任意で `propertyName` / `visibility` / `kdoc`）の [AnnotationSpec]。
- *
- * [propertyName] は文字列リテラルとして描画される。[DefaultAccessorPropertyName] トークンを
- * 含むテンプレートを書きたい場合は [propertyNameCode] に式を渡す（両方指定は不可）。
- */
+/** `@ParentOptional`（任意で `propertyName` / `visibility` / `kdoc`）の [AnnotationSpec]。 */
 internal fun parentOptional(
-    propertyName: String? = null,
+    propertyName: CodeBlock? = null,
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
-    propertyNameCode: CodeBlock? = null,
 ): AnnotationSpec =
     AnnotationSpec
         .builder(ParentOptional::class)
         .apply {
-            require(propertyName == null || propertyNameCode == null) {
-                "Pass either propertyName or propertyNameCode, not both."
+            if (propertyName != null) {
+                addMember(
+                    format = "%L = %L",
+                    ParentOptional::propertyName.name,
+                    propertyName,
+                )
             }
-            if (propertyName != null) addMember("%L = %S", ParentOptional::propertyName.name, propertyName)
-            if (propertyNameCode != null) addMember("%L = %L", ParentOptional::propertyName.name, propertyNameCode)
-            if (visibility != null) addMember("%L = %T.%L", ParentOptional::visibility.name, CopyVisibility::class, visibility.name)
-            if (kdoc != null) addMember("%L = %L", ParentOptional::kdoc.name, kdoc)
+            if (visibility != null) {
+                addMember(
+                    format = "%L = %T.%L",
+                    ParentOptional::visibility.name,
+                    CopyVisibility::class,
+                    visibility.name,
+                )
+            }
+            if (kdoc != null) {
+                addMember(
+                    format = "%L = %L",
+                    ParentOptional::kdoc.name,
+                    kdoc,
+                )
+            }
         }.build()
 
 /** `@ParentOptional` 付き primary-constructor `val` の [Prop]。 */
 internal fun parentOptionalProp(
     name: String,
     type: TypeName = STRING,
-    propertyName: String? = null,
+    propertyName: CodeBlock? = null,
     visibility: CopyVisibility? = null,
     kdoc: CodeBlock? = null,
-    propertyNameCode: CodeBlock? = null,
-): Prop = Prop(name, type, paramAnnotation = parentOptional(propertyName, visibility, kdoc, propertyNameCode))
+): Prop =
+    Prop(
+        name = name,
+        type = type,
+        paramAnnotation =
+            parentOptional(
+                propertyName = propertyName,
+                visibility = visibility,
+                kdoc = kdoc,
+            ),
+    )
+
+/** `propertyName = "<[name]>"` を描画する式。 */
+internal fun literalPropertyName(name: String): CodeBlock =
+    CodeBlock.of(
+        format = "%S",
+        name,
+    )
 
 /** `propertyName = DefaultAccessorPropertyName + "<[suffix]>"` を描画する式。 */
 internal fun defaultAccessorPropertyNamePlus(suffix: String): CodeBlock =
     CodeBlock.of(
-        "%M + %S",
-        MemberName("me.tbsten.cream", "DefaultAccessorPropertyName"),
+        format = "%M + %S",
+        MemberName(
+            packageName = "me.tbsten.cream",
+            simpleName = "DefaultAccessorPropertyName",
+        ),
         suffix,
     )
 
@@ -70,7 +98,7 @@ internal fun sealedInterfaceParent(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addTypeVariables(typeVariables)
-        .apply { children.forEach { addType(it) } }
+        .addTypes(children)
         .build()
 
 /** [parent] を実装する data class child。[props] の `paramAnnotation` / `visibility` を宣言に反映する。 */
@@ -80,31 +108,36 @@ internal fun childClass(
     props: List<Prop> = emptyList(),
     modifiers: List<KModifier> = listOf(DATA),
     typeVariables: List<TypeVariableName> = emptyList(),
-): TypeSpec {
-    val constructor = FunSpec.constructorBuilder()
-    props.forEach { p ->
-        constructor.addParameter(
-            ParameterSpec.builder(p.name, p.type).apply { p.paramAnnotation?.let { addAnnotation(it) } }.build(),
-        )
-    }
-    return TypeSpec
+): TypeSpec =
+    TypeSpec
         .classBuilder(name)
         .addModifiers(modifiers)
         .addTypeVariables(typeVariables)
         .addSuperinterface(parent)
-        .primaryConstructor(constructor.build())
-        .apply {
-            props.forEach { p ->
-                addProperty(
-                    PropertySpec
-                        .builder(p.name, p.type)
-                        .apply { p.visibility?.let { addModifiers(it) } }
-                        .initializer(p.name)
-                        .build(),
-                )
-            }
-        }.build()
-}
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameters(
+                    props.map {
+                        ParameterSpec
+                            .builder(
+                                name = it.name,
+                                type = it.type,
+                            ).addAnnotations(listOfNotNull(it.paramAnnotation))
+                            .build()
+                    },
+                ).build(),
+        ).addProperties(
+            props.map {
+                PropertySpec
+                    .builder(
+                        name = it.name,
+                        type = it.type,
+                    ).addModifiers(listOfNotNull(it.visibility))
+                    .initializer(it.name)
+                    .build()
+            },
+        ).build()
 
 /** [parent] を実装する（プロパティを持たない）object child。 */
 internal fun objectChild(
@@ -126,5 +159,5 @@ internal fun nestedSealed(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()

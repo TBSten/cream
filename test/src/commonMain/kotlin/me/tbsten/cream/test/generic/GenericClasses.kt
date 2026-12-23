@@ -25,7 +25,10 @@ data class GenericTargetWithThreeTypeArg<Aaa, Bbb, Ccc>(
     val d: Int,
 ) where Aaa : Comparable<String>, Aaa : CharSequence
 
-@CopyTo(GenericTargetWithTwoTypeArg::class, GenericTargetObject::class)
+@CopyTo(
+    GenericTargetWithTwoTypeArg::class,
+    GenericTargetObject::class,
+)
 @CopyFrom(GenericTargetWithTwoTypeArg::class)
 data class GenericSourceWithThreeTypeArg<
     @CopyFrom.Map("Aaa")

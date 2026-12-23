@@ -12,9 +12,10 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun nestedBranch(
+private fun nestedSealed(
     name: String,
     parent: ClassName,
     vararg leaves: TypeSpec,
@@ -23,86 +24,155 @@ private fun nestedBranch(
         .interfaceBuilder(name)
         .addModifiers(SEALED)
         .addSuperinterface(parent)
-        .apply { leaves.forEach { addType(it) } }
+        .addTypes(leaves.asList())
         .build()
 
+/** `data class` ではないが、[prop] を受け取る `copy` を自分で宣言している child。 */
 private fun copyableNonDataChild(
     parent: ClassName,
     self: ClassName,
     prop: Prop,
-): TypeSpec {
-    val copyFun =
-        FunSpec
-            .builder("copy")
-            .addParameter(ParameterSpec.builder(prop.name, prop.type).defaultValue("this.%N", prop.name).build())
-            .returns(self)
-            .addStatement("return %T(%N)", self, prop.name)
-            .build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(FunSpec.constructorBuilder().addParameter(prop.name, prop.type).build())
-        .addProperty(
-            PropertySpec
-                .builder(prop.name, prop.type)
-                .addModifiers(OVERRIDE)
-                .initializer(prop.name)
-                .build(),
-        ).addFunction(copyFun)
-        .build()
-}
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides = listOf(prop),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
+            FunSpec
+                .builder("copy")
+                .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = prop.name,
+                            type = prop.type,
+                        ).defaultValue(
+                            format = "this.%N",
+                            prop.name,
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N)",
+                    self,
+                    prop.name,
+                ).build(),
+        ).build()
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "dataClassChildren" to
+        "dataClassChildren" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("value")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("value"))),
-                            childClass("Success", classNameOf("Source"), overrides = listOf(Prop("value")), extras = listOf(Prop("count", INT))),
-                        ),
-                ),
-            ),
-        "transitiveNestedSealed" to
-            sealedCopy(
-                sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("id")),
-                    children =
-                        listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("id"))),
-                            nestedBranch(
-                                "Branch",
-                                classNameOf("Source"),
-                                childClass("Done", classNameOf("Source", "Branch"), overrides = listOf(Prop("id")), extras = listOf(Prop("note"))),
-                                childClass("Pending", classNameOf("Source", "Branch"), overrides = listOf(Prop("id"))),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("value")),
+                            ),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("value")),
+                                extras =
+                                    listOf(
+                                        Prop(
+                                            name = "count",
+                                            type = INT,
+                                        ),
+                                    ),
                             ),
                         ),
                 ),
             ),
-        "noAbstractProperties" to
+        "transitiveNestedSealed" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
+                    abstractProps = listOf(Prop("id")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), extras = listOf(Prop("a"))),
-                            childClass("Success", classNameOf("Source"), extras = listOf(Prop("a"), Prop("b", INT))),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("id")),
+                            ),
+                            nestedSealed(
+                                name = "Branch",
+                                parent = classNameOf("Source"),
+                                childClass(
+                                    name = "Done",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    overrides = listOf(Prop("id")),
+                                    extras = listOf(Prop("note")),
+                                ),
+                                childClass(
+                                    name = "Pending",
+                                    parent =
+                                        classNameOf(
+                                            "Source",
+                                            "Branch",
+                                        ),
+                                    overrides = listOf(Prop("id")),
+                                ),
+                            ),
                         ),
                 ),
             ),
-        "nonDataClassWithCopyMember" to
+        "noAbstractProperties" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                extras = listOf(Prop("a")),
+                            ),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                extras =
+                                    listOf(
+                                        Prop("a"),
+                                        Prop(
+                                            name = "b",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                        ),
+                ),
+            ),
+        "nonDataClassWithCopyMember" labels
+            sealedCopy(
+                sealedInterfaceParent(
+                    name = "Source",
                     abstractProps = listOf(Prop("value")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("value"))),
-                            copyableNonDataChild(classNameOf("Source"), classNameOf("Source", "Manual"), Prop("value")),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("value")),
+                            ),
+                            copyableNonDataChild(
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Manual",
+                                    ),
+                                prop = Prop("value"),
+                            ),
                         ),
                 ),
             ),

@@ -8,7 +8,6 @@ import com.squareup.kotlinpoet.MAP
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.constant
@@ -22,36 +21,59 @@ import me.tbsten.cream.ksp.testing.generator.generator
  * via [addDerivedTypeVariables]). Extra cases can be contributed via [builder], mirroring
  * [Generator.properties].
  */
-internal fun Generator.Companion.typeParameters(builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = {}): Generator<List<PropertySpec>> =
+internal fun Generator.Companion.typeParameters(
+    builder: GeneratorBuilder<List<PropertySpec>>.() -> Unit = { /* The cases below are enough for most callers. */ },
+): Generator<List<PropertySpec>> =
     generator {
         builder()
         val t = TypeVariableName("T")
         "Single type parameter" case
-            listOf(
-                propertyOf("single", t),
-                propertyOf("items", LIST.parameterizedBy(t)),
-                propertyOf("produce", LambdaTypeName.get(returnType = t)),
+            propertiesOf(
+                mapOf(
+                    "single" to t,
+                    "items" to LIST.parameterizedBy(t),
+                    "produce" to LambdaTypeName.get(returnType = t),
+                ),
             )
         val k = TypeVariableName("K")
         val v = TypeVariableName("V")
         "Two type parameters" case
-            listOf(
-                propertyOf("key", k),
-                propertyOf("mapped", v),
-                propertyOf("pairs", MAP.parameterizedBy(k, v)),
-                propertyOf("convert", LambdaTypeName.get(parameters = listOf(ParameterSpec.unnamed(k)), returnType = v)),
+            propertiesOf(
+                mapOf(
+                    "key" to k,
+                    "mapped" to v,
+                    "pairs" to
+                        MAP.parameterizedBy(
+                            k,
+                            v,
+                        ),
+                    "convert" to
+                        LambdaTypeName.get(
+                            parameters = listOf(ParameterSpec.unnamed(k)),
+                            returnType = v,
+                        ),
+                ),
             )
-        val boundedT = TypeVariableName("T", COMPARABLE.parameterizedBy(TypeVariableName("T")), CHAR_SEQUENCE)
+        val boundedT =
+            TypeVariableName(
+                name = "T",
+                COMPARABLE.parameterizedBy(TypeVariableName("T")),
+                CHAR_SEQUENCE,
+            )
         "Multiple bounds" case
-            listOf(
-                propertyOf("current", boundedT),
-                propertyOf("currentItems", LIST.parameterizedBy(boundedT)),
+            propertiesOf(
+                mapOf(
+                    "current" to boundedT,
+                    "currentItems" to LIST.parameterizedBy(boundedT),
+                ),
             )
 
-        Arb.constant(listOf(propertyOf("single", t), propertyOf("items", LIST.parameterizedBy(t))))
+        Arb.constant(
+            propertiesOf(
+                mapOf(
+                    "single" to t,
+                    "items" to LIST.parameterizedBy(t),
+                ),
+            ),
+        )
     }
-
-private fun propertyOf(
-    name: String,
-    type: TypeName,
-): PropertySpec = PropertySpec.builder(name, type).build()

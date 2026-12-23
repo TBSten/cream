@@ -6,7 +6,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import me.tbsten.cream.ksp.testing.konsist.COMPOSITION_ROOT_TYPES
-import me.tbsten.cream.ksp.testing.konsist.FEATURE_PACKAGE
+import me.tbsten.cream.ksp.testing.konsist.FeaturePackage
 import me.tbsten.cream.ksp.testing.konsist.creamKspMain
 import me.tbsten.cream.ksp.testing.konsist.importsFrom
 import me.tbsten.cream.ksp.testing.konsist.inLayer
@@ -30,7 +30,7 @@ internal class ArchTest :
         // offending feature. The package list is discovered from the scope at registration time.
         val featurePackages =
             creamKspMain
-                .filter { it.inLayer(FEATURE_PACKAGE) }
+                .filter { it.inLayer(FeaturePackage) }
                 .groupBy { it.packagee?.name.orEmpty() }
                 .toSortedMap()
 
@@ -42,23 +42,23 @@ internal class ArchTest :
 
         "各ファイルは feature.<name> サブパッケージに置く（feature/ 直下・深いネストを禁止）" {
             creamKspMain
-                .filter { it.inLayer(FEATURE_PACKAGE) }
+                .filter { it.inLayer(FeaturePackage) }
                 .assertTrue { file ->
-                    val packageName = file.packagee?.name.orEmpty()
                     // exactly one segment below `feature`: me.tbsten.cream.ksp.feature.<name>
-                    packageName.startsWith("$FEATURE_PACKAGE.") &&
-                        !packageName.removePrefix("$FEATURE_PACKAGE.").contains('.')
+                    file.packagee
+                        ?.name
+                        .orEmpty()
+                        .substringBeforeLast('.') == FeaturePackage
                 }
         }
 
         featurePackages.forEach { (packageName, files) ->
             packageName.substringAfterLast('.') - {
                 "他の feature を参照しない（feature 間で関数などを使い合わない）" {
-                    files.assertFalse { file ->
-                        file.imports.any { import ->
-                            import.name.startsWith("$FEATURE_PACKAGE.") &&
-                                !import.name.startsWith("$packageName.")
-                        }
+                    files.assertTrue { file ->
+                        file.imports
+                            .filter { it.name.startsWith("$FeaturePackage.") }
+                            .all { it.name.startsWith("$packageName.") }
                     }
                 }
 
@@ -70,8 +70,12 @@ internal class ArchTest :
                 "context(ProcessContext) な internal fun processXxx(): List<KSAnnotated> を公開する" {
                     val entryPoints =
                         files
-                            .flatMap { it.functions(includeNested = false, includeLocal = false) }
-                            .filter { it.name.startsWith("process") }
+                            .flatMap {
+                                it.functions(
+                                    includeNested = false,
+                                    includeLocal = false,
+                                )
+                            }.filter { it.name.startsWith("process") }
 
                     withClue("process* なトップレベル関数を公開していない") {
                         entryPoints.isNotEmpty() shouldBe true

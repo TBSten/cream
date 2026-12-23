@@ -17,12 +17,19 @@ internal data class CombineToSourceAnnotation(
 ) : GenerateSourceAnnotation {
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithCombineToMapAnnotation(source, parameterName, accepts)
+            parameter.findSourcePropertyWithCombineToMapAnnotation(
+                source = source,
+                parameterName = parameterName,
+                accepts = accepts,
+            )
         }
 
     val isExcluded: IsExcluded =
         { _, matchedProperty, matchedSource ->
-            matchedProperty?.isSourcePropertyExcluded(matchedSource, CombineTo.Exclude::class) == true
+            matchedProperty?.isSourcePropertyExcluded(
+                source = matchedSource,
+                excludeClass = CombineTo.Exclude::class,
+            ) == true
         }
 
     override val warnedSourceExcludeAnnotation: KClass<out Annotation>
@@ -52,8 +59,15 @@ internal data class CombineFromSourceAnnotation(
 ) : GenerateSourceAnnotation {
     val findMappedSourceProperty: FindMappedSourceProperty =
         { parameter, source, parameterName, accepts ->
-            parameter.findSourcePropertyWithCombineFromMapAnnotationOnTarget(source, accepts)
-                ?: parameter.findSourcePropertyWithCombineFromMapAnnotationOnSource(source, parameterName, accepts)
+            parameter.findSourcePropertyWithCombineFromMapAnnotationOnTarget(
+                source = source,
+                accepts = accepts,
+            )
+                ?: parameter.findSourcePropertyWithCombineFromMapAnnotationOnSource(
+                    source = source,
+                    parameterName = parameterName,
+                    accepts = accepts,
+                )
         }
 
     val isExcluded: IsExcluded =

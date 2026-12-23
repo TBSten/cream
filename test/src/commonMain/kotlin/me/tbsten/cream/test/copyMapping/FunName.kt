@@ -12,7 +12,11 @@ data class FunNameMapB(
     val extra: Int,
 )
 
-@CopyMapping(FunNameMapA::class, FunNameMapB::class, funName = "to" + CopyTargetSimpleName)
+@CopyMapping(
+    FunNameMapA::class,
+    FunNameMapB::class,
+    funName = "to" + CopyTargetSimpleName,
+)
 object FunNameMapping
 
 data class FunNameRevA(
@@ -24,5 +28,10 @@ data class FunNameRevB(
 )
 
 // canReverse + token: forward and reverse names derive from their own targets.
-@CopyMapping(FunNameRevA::class, FunNameRevB::class, canReverse = true, funName = "to" + CopyTargetSimpleName)
+@CopyMapping(
+    FunNameRevA::class,
+    FunNameRevB::class,
+    canReverse = true,
+    funName = "to" + CopyTargetSimpleName,
+)
 object FunNameRevMapping

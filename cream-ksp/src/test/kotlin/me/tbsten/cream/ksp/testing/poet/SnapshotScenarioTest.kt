@@ -5,20 +5,24 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import me.tbsten.cream.ksp.testing.generator.clazz.GENERATED_PACKAGE
+import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 
 internal class SnapshotScenarioTest :
     FreeSpec({
         fun clazz(name: String) = TypeSpec.classBuilder(name).build()
 
         "vararg 宣言は単一パッケージ・単一ファイルになり先頭宣言の FQN で命名される" {
-            val scenario = SnapshotScenario(clazz("Source"), clazz("Target"))
+            val scenario =
+                SnapshotScenario(
+                    clazz("Source"),
+                    clazz("Target"),
+                )
 
             assertSoftly {
                 scenario.files.size shouldBe 1
-                scenario.files[0].packageName shouldBe GENERATED_PACKAGE
+                scenario.files[0].packageName shouldBe GeneratedPackage
                 // ファイル名（= Input: facet 名）は先頭宣言の完全修飾名にする。
-                scenario.files[0].name shouldBe "$GENERATED_PACKAGE.Source"
+                scenario.files[0].name shouldBe "$GeneratedPackage.Source"
                 scenario.files[0].toString() shouldContain "class Source"
                 scenario.files[0].toString() shouldContain "class Target"
             }
@@ -29,8 +33,14 @@ internal class SnapshotScenarioTest :
                 SnapshotScenario(
                     files =
                         listOf(
-                            inputFileSpec("com.example.lib", clazz("LibSource")),
-                            inputFileSpec("com.example.mapping", clazz("Mapping")),
+                            inputFileSpec(
+                                packageName = "com.example.lib",
+                                clazz("LibSource"),
+                            ),
+                            inputFileSpec(
+                                packageName = "com.example.mapping",
+                                clazz("Mapping"),
+                            ),
                         ),
                 )
 

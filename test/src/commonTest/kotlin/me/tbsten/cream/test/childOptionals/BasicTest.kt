@@ -6,7 +6,11 @@ import io.kotest.matchers.shouldBe
 class BasicTest :
     FreeSpec({
         "leaf 固有のプロパティごとにアクセサが生成され、該当する子から値が取れる" {
-            val downloading: DownloadState = DownloadState.Downloading(id = "a", progress = 42)
+            val downloading: DownloadState =
+                DownloadState.Downloading(
+                    id = "a",
+                    progress = 42,
+                )
             downloading.progress shouldBe 42
             downloading.resultPath shouldBe null
         }
@@ -18,14 +22,22 @@ class BasicTest :
         }
 
         "body 宣言プロパティもアクセサ生成の対象になる" {
-            val done: DownloadState = DownloadState.Done(id = "a", resultPath = "dir/file.txt")
+            val done: DownloadState =
+                DownloadState.Done(
+                    id = "a",
+                    resultPath = "dir/file.txt",
+                )
             val idle: DownloadState = DownloadState.Idle
             done.fileName shouldBe "file.txt"
             idle.fileName shouldBe null
         }
 
         "親で見えるプロパティはアクセサ化されず member がそのまま使える" {
-            val downloading: DownloadState = DownloadState.Downloading(id = "download-1", progress = 0)
+            val downloading: DownloadState =
+                DownloadState.Downloading(
+                    id = "download-1",
+                    progress = 0,
+                )
             downloading.id shouldBe "download-1"
         }
 
@@ -46,7 +58,12 @@ class BasicTest :
         }
 
         "@ChildOptionals の propertyName テンプレートが sweep 全体に効き、@ParentOptional は明示した引数だけ上書きする" {
-            val sending: TransferState = TransferState.Sending(bytes = 42, target = "s3", path = "/tmp/a")
+            val sending: TransferState =
+                TransferState.Sending(
+                    bytes = 42,
+                    target = "s3",
+                    path = "/tmp/a",
+                )
             val idleTransfer: TransferState = TransferState.Waiting
             sending.bytesOrNull shouldBe 42
             sending.targetOrNull shouldBe "s3"
@@ -57,7 +74,11 @@ class BasicTest :
         }
 
         "中間 sealed 型自身の @ParentOptional プロパティも sweep され、配下の全 leaf で値が取れる" {
-            val streaming: ConnectionState = ConnectionState.Streaming(sessionId = "s-1", bitrate = 128)
+            val streaming: ConnectionState =
+                ConnectionState.Streaming(
+                    sessionId = "s-1",
+                    bitrate = 128,
+                )
             val waiting: ConnectionState = ConnectionState.Waiting(sessionId = "s-2")
             val disconnected: ConnectionState = ConnectionState.Disconnected
             streaming.sessionId shouldBe "s-1"

@@ -10,40 +10,60 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun sealedClassParent(): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Child")
-            .addModifiers(DATA)
-            .superclass(classNameOf("Source"))
-            .primaryConstructor(
-                FunSpec
-                    .constructorBuilder()
-                    .addParameter(ParameterSpec.builder("value", INT).addAnnotation(parentOptional()).build())
-                    .build(),
-            ).addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
-    return TypeSpec
+private fun sealedClassParent(): TypeSpec =
+    TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
-        .addType(child)
+        .addType(sealedClassChild())
         .build()
-}
+
+private fun sealedClassChild(): TypeSpec =
+    TypeSpec
+        .classBuilder("Child")
+        .addModifiers(DATA)
+        .superclass(classNameOf("Source"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = "value",
+                            type = INT,
+                        ).addAnnotation(parentOptional())
+                        .build(),
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "value",
+                    type = INT,
+                ).initializer("value")
+                .build(),
+        ).build()
 
 internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sealedInterfaceParent" to
+        "sealedInterfaceParent" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("data"))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("data")),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
-        "sealedClassParent" to SnapshotScenario(sealedClassParent()),
+        "sealedClassParent" labels SnapshotScenario(sealedClassParent()),
     )

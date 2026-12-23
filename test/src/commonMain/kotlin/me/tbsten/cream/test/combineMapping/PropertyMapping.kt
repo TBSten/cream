@@ -22,10 +22,22 @@ data class RenamedTargetModel(
     sources = [LibAModel::class, LibBModel::class],
     target = RenamedTargetModel::class,
     properties = [
-        CombineMapping.Map(source = "nameA", target = "targetNameA"),
-        CombineMapping.Map(source = "valueA", target = "targetValueA"),
-        CombineMapping.Map(source = "nameB", target = "targetNameB"),
-        CombineMapping.Map(source = "valueB", target = "targetValueB"),
+        CombineMapping.Map(
+            source = "nameA",
+            target = "targetNameA",
+        ),
+        CombineMapping.Map(
+            source = "valueA",
+            target = "targetValueA",
+        ),
+        CombineMapping.Map(
+            source = "nameB",
+            target = "targetNameB",
+        ),
+        CombineMapping.Map(
+            source = "valueB",
+            target = "targetValueB",
+        ),
     ],
 )
 private object PropertyMapping

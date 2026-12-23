@@ -15,7 +15,10 @@ data class NullableSourceB(
     val anotherNullable: Int?,
 )
 
-@CombineFrom(NullableSourceA::class, NullableSourceB::class)
+@CombineFrom(
+    NullableSourceA::class,
+    NullableSourceB::class,
+)
 data class NullableTarget(
     val nullableProperty: String?,
     val nonNullProperty: String,

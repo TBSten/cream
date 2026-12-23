@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun kdocValue(
@@ -15,27 +16,65 @@ private fun kdocValue(
 ): CodeBlock =
     CodeBlock
         .builder()
-        .add("%T(%L = %S", KDoc::class, KDoc::description.name, description)
-        .apply {
+        .add(
+            format = "%T(%L = %S",
+            KDoc::class,
+            KDoc::description.name,
+            description,
+        ).apply {
             if (examples.isNotEmpty()) {
-                add(", %L = [", KDoc::examples.name)
-                examples.forEachIndexed { index, example -> add(if (index == 0) "%S" else ", %S", example) }
+                add(
+                    format = ", %L = [",
+                    KDoc::examples.name,
+                )
+                examples.forEachIndexed { index, example ->
+                    add(
+                        format = if (index == 0) "%S" else ", %S",
+                        example,
+                    )
+                }
                 add("]")
             }
         }.add(")")
         .build()
 
-private val sources = listOf(dataClass("SourceA", Prop("name")), dataClass("SourceB", Prop("extra", INT)))
-private val target = dataClass("Target", Prop("name"), Prop("extra", INT))
+private val sources =
+    listOf(
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        ),
+        partnerSource,
+    )
+
+private val target =
+    dataClass(
+        name = "Target",
+        Prop("name"),
+        Prop(
+            name = "extra",
+            type = INT,
+        ),
+    )
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to combineMapping(mappingHolder(), sources, target, kdoc = kdocValue("Custom description for the combine function.")),
-        "descriptionAndExamples" to
+        "description" labels
             combineMapping(
-                mappingHolder(),
-                sources,
-                target,
-                kdoc = kdocValue("Use this only when migrating.", "# Recommended\n\nval target = sourceA.copyToTarget(sourceB)"),
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                kdoc = kdocValue("Custom description for the combine function."),
+            ),
+        "descriptionAndExamples" labels
+            combineMapping(
+                holder = mappingHolder(),
+                sources = sources,
+                target = target,
+                kdoc =
+                    kdocValue(
+                        description = "Use this only when migrating.",
+                        "# Recommended\n\nval target = sourceA.copyToTarget(sourceB)",
+                    ),
             ),
     )

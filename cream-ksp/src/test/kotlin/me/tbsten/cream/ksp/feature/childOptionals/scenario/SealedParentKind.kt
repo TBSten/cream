@@ -10,36 +10,62 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private fun sealedClassParent(): TypeSpec {
-    val child =
-        TypeSpec
-            .classBuilder("Child")
-            .addModifiers(DATA)
-            .superclass(classNameOf("Source"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("value", INT).build())
-            .addProperty(PropertySpec.builder("value", INT).initializer("value").build())
-            .build()
-    return TypeSpec
+private fun sealedClassParent(): TypeSpec =
+    TypeSpec
         .classBuilder("Source")
         .addModifiers(SEALED)
-        .addType(child)
+        .addType(sealedClassChild())
         .build()
-}
+
+private fun sealedClassChild(): TypeSpec =
+    TypeSpec
+        .classBuilder("Child")
+        .addModifiers(DATA)
+        .superclass(classNameOf("Source"))
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = "value",
+                    type = INT,
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "value",
+                    type = INT,
+                ).initializer("value")
+                .build(),
+        ).build()
 
 internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sealedInterfaceParent" to
+        "sealedInterfaceParent" labels
             childOptionals(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Child", classNameOf("Source"), props = listOf(Prop("value", INT))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        Prop(
+                                            name = "value",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
-        "sealedClassParent" to childOptionals(sealedClassParent()),
+        "sealedClassParent" labels childOptionals(sealedClassParent()),
     )

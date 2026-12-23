@@ -19,11 +19,12 @@ internal fun TypeSpec.Builder.addDerivedTypeVariables(memberTypes: Iterable<Type
 
 private fun TypeName.collectTypeVariablesInto(acc: LinkedHashMap<String, TypeVariableName>) {
     when (this) {
-        is TypeVariableName ->
-            if (name !in acc) {
-                acc[name] = this
-                bounds.forEach { it.collectTypeVariablesInto(acc) }
-            }
+        is TypeVariableName -> {
+            // Already collected: descending again would never end for a self-referencing bound (T : Comparable<T>).
+            if (name in acc) return
+            acc[name] = this
+            bounds.forEach { it.collectTypeVariablesInto(acc) }
+        }
 
         is ParameterizedTypeName -> typeArguments.forEach { it.collectTypeVariablesInto(acc) }
 

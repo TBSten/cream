@@ -4,61 +4,88 @@ import com.squareup.kotlinpoet.INT
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "renamedAccessor" to
+        "renamedAccessor" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("data", propertyName = "dataOrNull"))),
-                            objectChild("Loading", classNameOf("Source")),
+                            childClass(
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "data",
+                                            propertyName = literalPropertyName("dataOrNull"),
+                                        ),
+                                    ),
+                            ),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),
-        "renameAvoidsMerge" to
+        "renameAvoidsMerge" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
-                            childClass("Success", classNameOf("Source"), props = listOf(parentOptionalProp("message"))),
                             childClass(
-                                "Failure",
-                                classNameOf("Source"),
-                                props = listOf(parentOptionalProp("message", propertyName = "failureMessage")),
+                                name = "Success",
+                                parent = classNameOf("Source"),
+                                props = listOf(parentOptionalProp("message")),
+                            ),
+                            childClass(
+                                name = "Failure",
+                                parent = classNameOf("Source"),
+                                props =
+                                    listOf(
+                                        parentOptionalProp(
+                                            name = "message",
+                                            propertyName = literalPropertyName("failureMessage"),
+                                        ),
+                                    ),
                             ),
                         ),
                 ),
             ),
         // The DefaultAccessorPropertyName token resolves to the annotated property's own name, so
         // a suffix derives a name per property instead of spelling each one out.
-        "derivedFromDefaultToken" to
+        "derivedFromDefaultToken" labels
             SnapshotScenario(
                 sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     children =
                         listOf(
                             childClass(
-                                "Success",
-                                classNameOf("Source"),
+                                name = "Success",
+                                parent = classNameOf("Source"),
                                 props =
                                     listOf(
                                         parentOptionalProp(
-                                            "data",
-                                            propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                                            name = "data",
+                                            propertyName = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                         parentOptionalProp(
-                                            "count",
+                                            name = "count",
                                             type = INT,
-                                            propertyNameCode = defaultAccessorPropertyNamePlus("OrNull"),
+                                            propertyName = defaultAccessorPropertyNamePlus("OrNull"),
                                         ),
                                     ),
                             ),
-                            objectChild("Loading", classNameOf("Source")),
+                            objectChild(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                            ),
                         ),
                 ),
             ),

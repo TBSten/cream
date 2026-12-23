@@ -26,7 +26,11 @@ internal class CreamSourcesBuilder {
     infix fun String.source(
         @Language("kotlin") code: String,
     ) {
-        sources += SourceFile.kotlin(this, code)
+        sources +=
+            SourceFile.kotlin(
+                name = this,
+                contents = code,
+            )
     }
 
     internal fun build(): List<SourceFile> = sources.toList()
@@ -52,7 +56,10 @@ internal fun compileWithCream(
     block: CreamSourcesBuilder.() -> Unit,
 ): CreamCompilationResult {
     val sources = CreamSourcesBuilder().apply(block).build()
-    return runCompilation(sources, options)
+    return runCompilation(
+        sources = sources,
+        options = options,
+    )
 }
 
 /**
@@ -60,11 +67,12 @@ internal fun compileWithCream(
  *
  * ```kt
  * compileWithCream(
- *     """
+ *     source =
+ *         """
  *         @CopyTo(Target::class)
  *         data class Source(...)
- *     """,
- *     options,
+ *         """.trimIndent(),
+ *     options = options,
  * )
  * ```
  */
@@ -82,7 +90,11 @@ private fun runCompilation(
     options: Map<String, String>,
 ): CreamCompilationResult {
     val captured = ByteArrayOutputStream()
-    val tee = TeeOutputStream(System.out, captured)
+    val tee =
+        TeeOutputStream(
+            a = System.out,
+            b = captured,
+        )
     val compilation =
         KotlinCompilation().apply {
             // For performance, limit the classpath to creamCompilationClasspath (issue #155).
@@ -107,13 +119,10 @@ private val creamCompilationClasspath: List<File> =
     listOf(
         CopyTo::class.java, // cream-runtime
         Unit::class.java, // kotlin-stdlib
-    ).map { it.classpathRoot() }.distinct()
+    ).map(Class<*>::classpathRoot).distinct()
 
 private fun Class<*>.classpathRoot(): File {
-    val location =
-        checkNotNull(protectionDomain?.codeSource?.location) {
-            "Cannot locate the classpath root for $name (codeSource is null)."
-        }
+    val location = protectionDomain?.codeSource?.location ?: throw ClasspathRootNotFoundException(className = name)
     return File(location.toURI())
 }
 
@@ -131,8 +140,16 @@ private class TeeOutputStream(
         offset: Int,
         length: Int,
     ) {
-        a.write(buffer, offset, length)
-        b.write(buffer, offset, length)
+        a.write(
+            buffer,
+            offset,
+            length,
+        )
+        b.write(
+            buffer,
+            offset,
+            length,
+        )
     }
 
     override fun flush() {

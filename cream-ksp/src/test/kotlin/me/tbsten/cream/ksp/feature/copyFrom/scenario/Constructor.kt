@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun varargTarget(): TypeSpec =
@@ -20,36 +21,87 @@ private fun varargTarget(): TypeSpec =
         .primaryConstructor(
             FunSpec
                 .constructorBuilder()
-                .addParameter("name", STRING)
-                .addParameter(ParameterSpec.builder("values", INT, VARARG).build())
+                .addParameter(
+                    name = "name",
+                    type = STRING,
+                ).addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = "values",
+                            type = INT,
+                            VARARG,
+                        ).build(),
+                ).build(),
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = "name",
+                    type = STRING,
+                ).initializer("name")
                 .build(),
-        ).addProperty(PropertySpec.builder("name", STRING).initializer("name").build())
-        .build()
+        ).build()
 
 internal fun constructorScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "multipleConstructors" to
+        "multipleConstructors" labels
             copyFrom(
-                dataClass(
-                    "Target",
-                    Prop("name"),
-                    Prop("extra", INT),
-                    secondaryConstructors =
-                        listOf(
-                            FunSpec
-                                .constructorBuilder()
-                                .addParameter("name", STRING)
-                                .callThisConstructor("name", "0")
-                                .build(),
-                            FunSpec.constructorBuilder().callThisConstructor("\"\"", "0").build(),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
                         ),
-                ),
-                dataClass("Source", Prop("name")),
+                        secondaryConstructors =
+                            listOf(
+                                FunSpec
+                                    .constructorBuilder()
+                                    .addParameter(
+                                        name = "name",
+                                        type = STRING,
+                                    ).callThisConstructor(
+                                        "name",
+                                        "0",
+                                    ).build(),
+                                FunSpec
+                                    .constructorBuilder()
+                                    .callThisConstructor(
+                                        "\"\"",
+                                        "0",
+                                    ).build(),
+                            ),
+                    ),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
             ),
-        "varargParameter" to copyFrom(varargTarget(), dataClass("Source", Prop("name"))),
-        "varargMatchedPrimitiveArray" to
+        "varargParameter" labels
             copyFrom(
-                varargTarget(),
-                dataClass("Source", Prop("name"), Prop("values", ClassName("kotlin", "IntArray"))),
+                target = varargTarget(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+            ),
+        "varargMatchedPrimitiveArray" labels
+            copyFrom(
+                target = varargTarget(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                        Prop(
+                            name = "values",
+                            type =
+                                ClassName(
+                                    packageName = "kotlin",
+                                    "IntArray",
+                                ),
+                        ),
+                    ),
             ),
     )

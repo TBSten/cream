@@ -14,8 +14,14 @@ import me.tbsten.cream.SealedCopy
  * `withUpdatedOrNull` uses `RETURN_NULL` — `Empty` collapses to `null`, function
  * widens its return type to nullable.
  */
-@SealedCopy(funName = "withUpdated", nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS)
-@SealedCopy(funName = "withUpdatedOrNull", nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL)
+@SealedCopy(
+    funName = "withUpdated",
+    nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
+)
+@SealedCopy(
+    funName = "withUpdatedOrNull",
+    nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
+)
 sealed interface MultiSealedCopyState {
     val sessionId: String
 

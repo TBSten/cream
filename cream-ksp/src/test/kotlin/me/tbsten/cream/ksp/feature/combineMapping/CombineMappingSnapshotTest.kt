@@ -19,6 +19,7 @@ import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
 import me.tbsten.cream.ksp.testing.generator.cream.valueClassMappingEnabledOnly
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -38,7 +39,7 @@ import me.tbsten.cream.ksp.testing.generator.util.union
  * - nesting / constructor families — redundant with combineTo's shared core (FQ resolution / per-ctor loop).
  * - `typealias` sources/target — `SnapshotScenario` can't carry a `TypeAliasSpec` → integration `TypeAliasTest`.
  * - cross-package `@Repeatable` multi-file grouping (`groupBy { sourceClasses.first().packageName }`) + the
- *   one-bad-annotation-suppresses-the-holder short-circuit — a single `GENERATED_PACKAGE` can't express
+ *   one-bad-annotation-suppresses-the-holder short-circuit — a single `GeneratedPackage` can't express
  *   multi-package input → EdgeUsage / InvalidUsage.
  * - #132 (combine target validation) is FROZEN as `// TODO(#132)` goldens, not patched.
  */
@@ -46,24 +47,25 @@ internal class CombineMappingSnapshotTest :
     FreeSpec({
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sourceKind" case sourceKindScenarios()
-                        "targetKind" case targetKindScenarios()
-                        "multiSource" case multiSourceScenarios()
-                        "generics" case genericsScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "matching" case matchingScenarios()
-                        "map" case mapScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "funName" case funNameScenarios()
-                        "repeatable" case repeatableScenarios()
-                        "sourceKindValidation" case sourceKindValidationScenarios()
-                        "excludes" case excludesScenarios()
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sourceKind" case sourceKindScenarios()
+                            "targetKind" case targetKindScenarios()
+                            "multiSource" case multiSourceScenarios()
+                            "generics" case genericsScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "matching" case matchingScenarios()
+                            "map" case mapScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "funName" case funNameScenarios()
+                            "repeatable" case repeatableScenarios()
+                            "sourceKindValidation" case sourceKindValidationScenarios()
+                            "excludes" case excludesScenarios()
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
                 .plus(
@@ -73,15 +75,19 @@ internal class CombineMappingSnapshotTest :
                     // echoed options, the generated name and its visibility modifier — each already
                     // pinned by this suite's own funName / visibility family.
                     cartesian(
-                        union { "13--valueClassMapping" case valueClassMappingScenarios() },
-                        Generator.valueClassMappingEnabledOnly(),
+                        a = union { "13--valueClassMapping" case valueClassMappingScenarios() },
+                        b = Generator.valueClassMappingEnabledOnly(),
                         label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
                     ).representativeValues(),
-                ).forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                ).forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                    testCaseName {
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

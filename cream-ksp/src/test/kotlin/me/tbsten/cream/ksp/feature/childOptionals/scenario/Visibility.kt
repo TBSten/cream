@@ -7,28 +7,54 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "internalChildClass" to
+        "internalChildClass" labels
             childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children = listOf(childClass("Open", classNameOf("Source"), props = listOf(Prop("name")))),
-                ),
-                childClass("Hidden", classNameOf("Source"), props = listOf(Prop("value")), modifiers = listOf(INTERNAL, DATA)),
-            ),
-        "visibilityOverrideInternal" to
-            childOptionals(
-                sealedInterfaceParent(
-                    "Source",
-                    children =
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Open",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("name")),
+                                ),
+                            ),
+                    ),
+                childClass(
+                    name = "Hidden",
+                    parent = classNameOf("Source"),
+                    props = listOf(Prop("value")),
+                    modifiers =
                         listOf(
-                            childClass("Child", classNameOf("Source"), props = listOf(Prop("name"))),
-                            objectChild("Empty", classNameOf("Source")),
+                            INTERNAL,
+                            DATA,
                         ),
                 ),
+            ),
+        "visibilityOverrideInternal" labels
+            childOptionals(
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "Source",
+                        children =
+                            listOf(
+                                childClass(
+                                    name = "Child",
+                                    parent = classNameOf("Source"),
+                                    props = listOf(Prop("name")),
+                                ),
+                                objectChild(
+                                    name = "Empty",
+                                    parent = classNameOf("Source"),
+                                ),
+                            ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
             ),
     )

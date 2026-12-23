@@ -10,14 +10,19 @@ import me.tbsten.cream.ksp.testing.generator.util.map
  * A generator of member [PropertySpec]s with a fixed [name] and a varying [type].
  *
  * The returned spec carries no initializer / modifier wiring: whether it becomes a
- * primary-constructor `val` or a body property is decided by [clazz] depending on the class kind.
+ * primary-constructor `val` or a body property is decided by the
+ * class builder that receives it ([classSpec], [interfaceSpec], …).
  */
 internal fun Generator.Companion.property(
     name: String = "prop",
     type: Generator<TypeName> = basicType(),
 ): Generator<PropertySpec> =
     type.map { typeName ->
-        PropertySpec.builder(name, typeName).build()
+        PropertySpec
+            .builder(
+                name = name,
+                type = typeName,
+            ).build()
     }
 
 /**

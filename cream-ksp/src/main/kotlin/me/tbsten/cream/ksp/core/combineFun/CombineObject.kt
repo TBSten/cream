@@ -7,7 +7,6 @@ import me.tbsten.cream.ksp.core.common.appendExample
 import me.tbsten.cream.ksp.core.common.fullName
 import me.tbsten.cream.ksp.core.common.resolveFunName
 import me.tbsten.cream.ksp.core.common.toModifierString
-import me.tbsten.cream.ksp.core.common.underPackageName
 import me.tbsten.cream.ksp.options.CreamOptions
 
 context(options: CreamOptions)
@@ -25,14 +24,16 @@ internal fun Appendable.appendCombineToObjectFunction(
             target = targetObject,
             options = options,
         )
-    appendCombineToObjectKDoc(allSources, targetObject, generateSourceAnnotation, funName)
-    appendLine(
-        "${generateSourceAnnotation.visibility.toModifierString(targetObject)} fun ${primarySource.fullName}.$funName(${
-            otherSources.joinToString(", ") { otherSource ->
-                "${otherSource.underPackageName.replaceFirstChar { it.lowercase() }}: ${otherSource.fullName}"
-            }
-        }) = ${targetObject.fullName}",
+    appendCombineToObjectKDoc(
+        sources = allSources,
+        target = targetObject,
+        generateSourceAnnotation = generateSourceAnnotation,
+        funName = funName,
     )
+    val visibilityModifier = generateSourceAnnotation.visibility.toModifierString(targetObject)
+    val otherSourceParameters =
+        otherSources.joinToString(", ") { otherSource -> "${otherSource.lowerCamelName()}: ${otherSource.fullName}" }
+    appendLine("$visibilityModifier fun ${primarySource.fullName}.$funName($otherSourceParameters) = ${targetObject.fullName}")
 }
 
 private fun Appendable.appendCombineToObjectKDoc(
@@ -45,10 +46,20 @@ private fun Appendable.appendCombineToObjectKDoc(
         generateSourceAnnotation = generateSourceAnnotation,
         seeClasses = sources + target,
         autoDescription = {
-            appendCombineAutoDescription(sources, target)
+            appendCombineAutoDescription(
+                sources = sources,
+                target = target,
+            )
         },
         autoExamples = {
-            appendExample("Example: Basic", combineExampleBody(sources, funName))
+            appendExample(
+                title = "Example: Basic",
+                content =
+                    combineExampleBody(
+                        sources = sources,
+                        funName = funName,
+                    ),
+            )
         },
     )
 }

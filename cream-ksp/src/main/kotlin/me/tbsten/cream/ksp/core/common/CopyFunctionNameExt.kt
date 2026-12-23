@@ -1,12 +1,10 @@
 package me.tbsten.cream.ksp.core.common
 
 import com.google.devtools.ksp.symbol.KSClassDeclaration
-import me.tbsten.cream.ksp.core.common.resolveFunNameTemplate
 import me.tbsten.cream.ksp.options.ClassDeclarationInfo
 import me.tbsten.cream.ksp.options.CreamOptions
-import me.tbsten.cream.ksp.core.common.copyFunctionName as copyFunctionNameShared
 
-internal fun KSClassDeclaration.toClassDeclarationInfo(): ClassDeclarationInfo {
+private fun KSClassDeclaration.toClassDeclarationInfo(): ClassDeclarationInfo {
     val kspClass = this
     return object : ClassDeclarationInfo {
         override val packageName: String = kspClass.packageName.asString()
@@ -15,16 +13,6 @@ internal fun KSClassDeclaration.toClassDeclarationInfo(): ClassDeclarationInfo {
         override val fullName: String = kspClass.fullName
     }
 }
-
-internal fun copyFunctionName(
-    source: KSClassDeclaration,
-    target: KSClassDeclaration,
-    options: CreamOptions,
-) = copyFunctionNameShared(
-    source = source.toClassDeclarationInfo(),
-    target = target.toClassDeclarationInfo(),
-    options = options,
-)
 
 /**
  * Resolve [funNameTemplate] into the concrete name for the function generated from [source] to

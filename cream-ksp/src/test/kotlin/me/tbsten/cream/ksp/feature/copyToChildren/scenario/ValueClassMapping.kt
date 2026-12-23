@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
@@ -35,11 +36,19 @@ private fun childWithRawParam(
     TypeSpec
         .classBuilder(name)
         .addSuperinterface(parent)
-        .primaryConstructor(FunSpec.constructorBuilder().addParameter(paramName, paramType).build())
-        .addProperty(
+        .primaryConstructor(
+            FunSpec
+                .constructorBuilder()
+                .addParameter(
+                    name = paramName,
+                    type = paramType,
+                ).build(),
+        ).addProperty(
             PropertySpec
-                .builder(paramName, overrideType)
-                .addModifiers(KModifier.OVERRIDE)
+                .builder(
+                    name = paramName,
+                    type = overrideType,
+                ).addModifiers(KModifier.OVERRIDE)
                 .initializer(overrideInitializer)
                 .build(),
         ).build()
@@ -52,88 +61,107 @@ private fun childWithRawParam(
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // Parent `id: String` -> child ctor param `id: DomainId`: id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             copyToChildren(
-                sealedInterfaceParent(
-                    "State",
-                    abstractProps = listOf(Prop("id")),
-                    children =
-                        listOf(
-                            childWithRawParam(
-                                "Loaded",
-                                classNameOf("State"),
-                                paramName = "id",
-                                paramType = classNameOf("DomainId"),
-                                overrideType = STRING,
-                                overrideInitializer = "id.value",
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "State",
+                        abstractProps = listOf(Prop("id")),
+                        children =
+                            listOf(
+                                childWithRawParam(
+                                    name = "Loaded",
+                                    parent = classNameOf("State"),
+                                    paramName = "id",
+                                    paramType = classNameOf("DomainId"),
+                                    overrideType = STRING,
+                                    overrideInitializer = "id.value",
+                                ),
                             ),
-                        ),
-                ),
+                    ),
                 valueClass("DomainId"),
             ),
         // Parent `id: DomainId` -> child ctor param `id: String`: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
+        "unwrapFromValueClass" labels
             copyToChildren(
-                sealedInterfaceParent(
-                    "State",
-                    abstractProps = listOf(Prop("id", classNameOf("DomainId"))),
-                    children =
-                        listOf(
-                            childWithRawParam(
-                                "Loaded",
-                                classNameOf("State"),
-                                paramName = "id",
-                                paramType = STRING,
-                                overrideType = classNameOf("DomainId"),
-                                overrideInitializer = "DomainId(id)",
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "State",
+                        abstractProps =
+                            listOf(
+                                Prop(
+                                    name = "id",
+                                    type = classNameOf("DomainId"),
+                                ),
                             ),
-                        ),
-                ),
+                        children =
+                            listOf(
+                                childWithRawParam(
+                                    name = "Loaded",
+                                    parent = classNameOf("State"),
+                                    paramName = "id",
+                                    paramType = STRING,
+                                    overrideType = classNameOf("DomainId"),
+                                    overrideInitializer = "DomainId(id)",
+                                ),
+                            ),
+                    ),
                 valueClass("DomainId"),
             ),
         // Parent `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
-        "underlyingTypeMismatch" to
+        "underlyingTypeMismatch" labels
             copyToChildren(
-                sealedInterfaceParent(
-                    "State",
-                    abstractProps = listOf(Prop("id", INT)),
-                    children =
-                        listOf(
-                            childWithRawParam(
-                                "Loaded",
-                                classNameOf("State"),
-                                paramName = "id",
-                                paramType = classNameOf("DomainId"),
-                                overrideType = INT,
-                                overrideInitializer = "id.value.length",
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "State",
+                        abstractProps =
+                            listOf(
+                                Prop(
+                                    name = "id",
+                                    type = INT,
+                                ),
                             ),
-                        ),
-                ),
+                        children =
+                            listOf(
+                                childWithRawParam(
+                                    name = "Loaded",
+                                    parent = classNameOf("State"),
+                                    paramName = "id",
+                                    paramType = classNameOf("DomainId"),
+                                    overrideType = INT,
+                                    overrideInitializer = "id.value.length",
+                                ),
+                            ),
+                    ),
                 valueClass("DomainId"),
             ),
         // @CopyToChildren.Exclude on the parent property wins over the conversion: the child ctor
         // param stays required, no default, and NO "@Exclude ... has no effect" warning
         // (suppressing a conversion default IS effective).
-        "excludeSuppressesConversion" to
+        "excludeSuppressesConversion" labels
             copyToChildren(
-                sealedInterfaceParent(
-                    "State",
-                    abstractProps =
-                        listOf(
-                            Prop("id", paramAnnotation = AnnotationSpec.builder(CopyToChildren.Exclude::class).build()),
-                        ),
-                    children =
-                        listOf(
-                            childWithRawParam(
-                                "Loaded",
-                                classNameOf("State"),
-                                paramName = "id",
-                                paramType = classNameOf("DomainId"),
-                                overrideType = STRING,
-                                overrideInitializer = "id.value",
+                sealedParent =
+                    sealedInterfaceParent(
+                        name = "State",
+                        abstractProps =
+                            listOf(
+                                Prop(
+                                    name = "id",
+                                    paramAnnotation = EXCLUDE,
+                                ),
                             ),
-                        ),
-                ),
+                        children =
+                            listOf(
+                                childWithRawParam(
+                                    name = "Loaded",
+                                    parent = classNameOf("State"),
+                                    paramName = "id",
+                                    paramType = classNameOf("DomainId"),
+                                    overrideType = STRING,
+                                    overrideInitializer = "id.value",
+                                ),
+                            ),
+                    ),
                 valueClass("DomainId"),
             ),
     )

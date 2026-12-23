@@ -5,31 +5,36 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun dataAndObjectParent(): TypeSpec =
-    sealedInterfaceParent(
-        "Source",
-        children =
-            listOf(
-                childClass("DataChild", classNameOf("Source"), extras = listOf(Prop("a"))),
-                objectChild("ObjectChild", classNameOf("Source")),
-            ),
-    )
 
 private fun allObjectsParent(): TypeSpec =
     sealedInterfaceParent(
-        "Source",
+        name = "Source",
         children =
             listOf(
-                objectChild("First", classNameOf("Source")),
-                objectChild("Second", classNameOf("Source")),
+                objectChild(
+                    name = "First",
+                    parent = classNameOf("Source"),
+                ),
+                objectChild(
+                    name = "Second",
+                    parent = classNameOf("Source"),
+                ),
             ),
     )
 
 internal fun notCopyToObjectScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "objectChildKept" to copyToChildren(dataAndObjectParent()),
-        "objectChildSuppressed" to copyToChildren(dataAndObjectParent(), notCopyToObject = true),
-        "allObjectsSuppressedEmptyFile" to copyToChildren(allObjectsParent(), notCopyToObject = true),
+        "objectChildKept" labels copyToChildren(dataAndObjectParent()),
+        "objectChildSuppressed" labels
+            copyToChildren(
+                sealedParent = dataAndObjectParent(),
+                notCopyToObject = true,
+            ),
+        "allObjectsSuppressedEmptyFile" labels
+            copyToChildren(
+                sealedParent = allObjectsParent(),
+                notCopyToObject = true,
+            ),
     )

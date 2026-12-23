@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class BasicTest :
     FreeSpec({
-        "combineToTarget" {
+        "2 つのコピー元のプロパティの値が、1 つのコピー先にまとまる" {
             val sourceA = SourceStateA(propertyA = "sourceA")
             val sourceB = SourceStateB(propertyB = 42)
 
@@ -15,7 +15,6 @@ class BasicTest :
                     propertyC = true,
                 )
 
-            // Verify
             val expected =
                 TargetState(
                     propertyA = "sourceA",
@@ -26,7 +25,7 @@ class BasicTest :
             result shouldBe expected
         }
 
-        "combineToTargetWithOverride" {
+        "どちらのコピー元のプロパティでも、引数で渡した値が優先される" {
             val sourceA = SourceStateA(propertyA = "sourceA")
             val sourceB = SourceStateB(propertyB = 42)
 
@@ -38,7 +37,6 @@ class BasicTest :
                     propertyC = true,
                 )
 
-            // Verify
             val expected =
                 TargetState(
                     propertyA = "overridden",

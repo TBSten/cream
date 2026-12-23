@@ -6,10 +6,29 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun matchingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "typeIncompatible" to
-            copyMapping(mappingHolder(), dataClass("Source", Prop("value", STRING)), dataClass("Target", Prop("value", INT))),
+        "typeIncompatible" labels
+            copyMapping(
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "value",
+                            type = STRING,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop(
+                            name = "value",
+                            type = INT,
+                        ),
+                    ),
+            ),
     )

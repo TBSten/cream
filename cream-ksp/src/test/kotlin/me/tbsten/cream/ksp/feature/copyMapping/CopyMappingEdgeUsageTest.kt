@@ -14,7 +14,7 @@ internal class CopyMappingEdgeUsageTest :
         // the generated copy function must land in the *holder* package (where the mapping is
         // declared), not the source class's package — otherwise it is generated into a package the
         // user does not control and cannot discover.
-        "generates the copy function into the holder package, not the source package (issue #145)" {
+        "holder とソースのパッケージが違うとき、copy 関数は holder のパッケージに生成される" {
             val result =
                 compileWithCream {
                     "lib/Models.kt" source

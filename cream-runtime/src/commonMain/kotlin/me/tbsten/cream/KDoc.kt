@@ -7,7 +7,7 @@ package me.tbsten.cream
  * `@CopyToChildren`, `@SealedCopy`, `@CombineTo`, `@CombineFrom`, `@CopyMapping`,
  * `@CombineMapping`).
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @CopyTo(

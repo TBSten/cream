@@ -6,8 +6,12 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 
 class ViaTest :
     FreeSpec({
-        "copy_viaDelegate_doesNotRecurse_andUpdatesAbstractProperty" {
-            val error: ViaState = ViaState.Error(sessionId = "abc", attempt = 1)
+        "@SealedCopy.Via を付けた関数に委譲して、共通プロパティが更新される" {
+            val error: ViaState =
+                ViaState.Error(
+                    sessionId = "abc",
+                    attempt = 1,
+                )
 
             // Before the #162 fix this recursed infinitely (StackOverflowError).
             val updated = error.copy(attempt = 2)
@@ -17,8 +21,12 @@ class ViaTest :
             custom.attempt shouldBe 2
         }
 
-        "copy_viaDelegate_withNoArguments_roundTrips" {
-            val error: ViaState = ViaState.Error(sessionId = "x", attempt = 5)
+        "@SealedCopy.Via の subtype でも、引数なしの copy は元と同じ値を返す" {
+            val error: ViaState =
+                ViaState.Error(
+                    sessionId = "x",
+                    attempt = 5,
+                )
 
             val same = error.copy()
 
@@ -27,9 +35,17 @@ class ViaTest :
             custom.attempt shouldBe 5
         }
 
-        "copy_stillDispatchesDataClassBranch" {
-            val loading: ViaState = ViaState.Loading(sessionId = "a", attempt = 1)
+        "@SealedCopy.Via の subtype があっても、data class は自身の copy で更新される" {
+            val loading: ViaState =
+                ViaState.Loading(
+                    sessionId = "a",
+                    attempt = 1,
+                )
 
-            loading.copy(sessionId = "z") shouldBe ViaState.Loading(sessionId = "z", attempt = 1)
+            loading.copy(sessionId = "z") shouldBe
+                ViaState.Loading(
+                    sessionId = "z",
+                    attempt = 1,
+                )
         }
     })

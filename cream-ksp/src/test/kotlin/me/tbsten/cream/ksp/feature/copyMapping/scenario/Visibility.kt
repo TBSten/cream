@@ -11,47 +11,119 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "internalTargetClass" to
+        "internalTargetClass" labels
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                clazz("Target", Prop("name"), Prop("extra", INT), modifiers = listOf(INTERNAL, DATA)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    clazz(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                        modifiers =
+                            listOf(
+                                INTERNAL,
+                                DATA,
+                            ),
+                    ),
             ),
-        "propertyVisibilities" to
+        "propertyVisibilities" labels
             copyMapping(
-                mappingHolder(),
-                dataClass(
-                    "Source",
-                    Prop("publicProp"),
-                    Prop("internalProp", INT, visibility = INTERNAL),
-                    Prop("privateProp", BOOLEAN, visibility = PRIVATE),
-                ),
-                dataClass("Target", Prop("publicProp"), Prop("extra")),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("publicProp"),
+                        Prop(
+                            name = "internalProp",
+                            type = INT,
+                            visibility = INTERNAL,
+                        ),
+                        Prop(
+                            name = "privateProp",
+                            type = BOOLEAN,
+                            visibility = PRIVATE,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("publicProp"),
+                        Prop("extra"),
+                    ),
             ),
-        "visibilityOverridePublic" to
+        "visibilityOverridePublic" labels
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.PUBLIC,
             ),
-        "visibilityOverrideInternal" to
+        "visibilityOverrideInternal" labels
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("name")),
-                dataClass("Target", Prop("name"), Prop("extra", INT)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("name"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("name"),
+                        Prop(
+                            name = "extra",
+                            type = INT,
+                        ),
+                    ),
                 visibility = CopyVisibility.INTERNAL,
             ),
         // canReverse + visibility: the same modifier must land on BOTH the forward and reverse functions.
-        "visibilityOverrideReversed" to
+        "visibilityOverrideReversed" labels
             copyMapping(
-                mappingHolder(),
-                dataClass("Source", Prop("shared"), Prop("sourceOnly", INT)),
-                dataClass("Target", Prop("shared"), Prop("targetOnly", BOOLEAN)),
+                holder = mappingHolder(),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("shared"),
+                        Prop(
+                            name = "sourceOnly",
+                            type = INT,
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("shared"),
+                        Prop(
+                            name = "targetOnly",
+                            type = BOOLEAN,
+                        ),
+                    ),
                 canReverse = true,
                 visibility = CopyVisibility.INTERNAL,
             ),

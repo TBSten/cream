@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.feature.parentOptional.scenario.visibilityScenarios
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -40,29 +41,34 @@ internal class ParentOptionalSnapshotTest :
     FreeSpec({
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sealedParentKind" case sealedParentKindScenarios()
-                        "hierarchyShape" case hierarchyShapeScenarios()
-                        "merge" case mergeScenarios()
-                        "propertyName" case propertyNameScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "generics" case genericsScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "deprecated" case deprecatedScenarios()
-                    }
-                },
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sealedParentKind" case sealedParentKindScenarios()
+                            "hierarchyShape" case hierarchyShapeScenarios()
+                            "merge" case mergeScenarios()
+                            "propertyName" case propertyNameScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "generics" case genericsScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "deprecated" case deprecatedScenarios()
+                        }
+                    },
                 // The accessors are properties, not functions, so the project naming options —
                 // which compose function names — never reach them.
-                Generator.validCreamOptions(namingOptionsApply = false),
+                b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                    testCaseName {
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

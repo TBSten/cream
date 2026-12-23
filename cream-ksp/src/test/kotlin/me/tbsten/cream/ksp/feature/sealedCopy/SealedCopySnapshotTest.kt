@@ -18,6 +18,7 @@ import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.testing.compile.runCompileSnapshotTest
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.generator.cream.validCreamOptions
+import me.tbsten.cream.ksp.testing.generator.labelOrThrow
 import me.tbsten.cream.ksp.testing.generator.util.cartesian
 import me.tbsten.cream.ksp.testing.generator.util.union
 
@@ -51,41 +52,52 @@ internal class SealedCopySnapshotTest :
     FreeSpec({
         "UseCase" - {
             "FeedUiState refresh and banner keep subtype" {
-                runCompileSnapshotTest(inputs = feedRefreshUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = feedRefreshUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
 
             "CounterUiState shared context update in reducer" {
-                runCompileSnapshotTest(inputs = counterSharedContextUseCase().files, options = CreamOptions.default)
+                runCompileSnapshotTest(
+                    inputs = counterSharedContextUseCase().files,
+                    options = CreamOptions.default,
+                )
             }
         }
 
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sealedParentKind" case sealedParentKindScenarios()
-                        "hierarchyShape" case hierarchyShapeScenarios()
-                        "generics" case genericsScenarios()
-                        "propertyShape" case propertyShapeScenarios()
-                        "nonCopyableStrategy" case nonCopyableStrategyScenarios()
-                        "map" case mapScenarios()
-                        "exclude" case excludeScenarios()
-                        "kdoc" case kdocScenarios()
-                        "visibility" case visibilityScenarios()
-                        "funName" case funNameScenarios()
-                        "repeatable" case repeatableScenarios()
-                    }
-                },
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sealedParentKind" case sealedParentKindScenarios()
+                            "hierarchyShape" case hierarchyShapeScenarios()
+                            "generics" case genericsScenarios()
+                            "propertyShape" case propertyShapeScenarios()
+                            "nonCopyableStrategy" case nonCopyableStrategyScenarios()
+                            "map" case mapScenarios()
+                            "exclude" case excludeScenarios()
+                            "kdoc" case kdocScenarios()
+                            "visibility" case visibilityScenarios()
+                            "funName" case funNameScenarios()
+                            "repeatable" case repeatableScenarios()
+                        }
+                    },
                 // @SealedCopy's default name is the literal `copy`, not cream's derived name, so the
                 // project naming options never reach it — see resolveSealedCopyFunName.
-                Generator.validCreamOptions(namingOptionsApply = false),
+                b = Generator.validCreamOptions(namingOptionsApply = false),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
 
-                    testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                    testCaseName {
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

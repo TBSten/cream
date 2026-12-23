@@ -8,7 +8,7 @@ import me.tbsten.cream.ChildOptionals
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
 
-private val annotationName = ChildOptionals::class.simpleName!!
+private val annotationName: String = ChildOptionals::class.java.simpleName
 
 /**
  * The blanket sweep found a property whose type references type parameter(s) the annotated
@@ -24,11 +24,12 @@ internal fun KSPLogger.warnChildOptionalsUnpinnedTypeParameters(
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     val parentName = parent.qualifiedName?.asString() ?: parent.simpleName.asString()
     warn(
-        "@$annotationName skipped property $displayName: its type references type parameter(s) " +
-            "${unpinnedNames.joinToString(", ")} not pinned by the sealed parent $parentName, so no accessor " +
-            "can be generated for it. Pin the type parameter on $parentName (e.g. `Child<T> : Parent<T>`) " +
-            "to include it.",
-        property,
+        message =
+            "@$annotationName skipped property $displayName: its type references type parameter(s) " +
+                "${unpinnedNames.joinToString(", ")} not pinned by the sealed parent $parentName, so no accessor " +
+                "can be generated for it. Pin the type parameter on $parentName (e.g. `Child<T> : Parent<T>`) " +
+                "to include it.",
+        symbol = property,
     )
 }
 
@@ -41,18 +42,19 @@ internal fun KSPLogger.warnChildOptionalsUnpinnedTypeParameters(
 internal fun KSPLogger.warnChildOptionalsExcludeHasNoEffect(property: KSPropertyDeclaration) {
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     warn(
-        "@Exclude on '$displayName' has no effect: it is not swept into a @$annotationName-generated accessor.",
-        property,
+        message = "@Exclude on '$displayName' has no effect: it is not swept into a @$annotationName-generated accessor.",
+        symbol = property,
     )
 }
 
 internal fun KSPLogger.reportChildOptionalsNotADeclaration(annotated: KSAnnotated) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "@$annotationName must be applied to a sealed class/interface.",
-            solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message = "@$annotationName must be applied to a sealed class/interface.",
+                solution = "Please apply @$annotationName to a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }
 
@@ -61,12 +63,13 @@ internal fun KSPLogger.reportChildOptionalsNotSealed(annotated: KSClassDeclarati
     // (e.g. local/anonymous declarations) and would mask this InvalidCreamUsageException.
     val displayName = annotated.qualifiedName?.asString() ?: annotated.simpleName.asString()
     reportCreamError(
-        InvalidCreamUsageException(
-            message =
-                "@$annotationName must be applied to a sealed class/interface, " +
-                    "but $displayName is not sealed (classKind: ${annotated.classKind}).",
-            solution = "Make $displayName a `sealed class` or `sealed interface`.",
-        ),
-        annotated,
+        exception =
+            InvalidCreamUsageException(
+                message =
+                    "@$annotationName must be applied to a sealed class/interface, " +
+                        "but $displayName is not sealed (classKind: ${annotated.classKind}).",
+                solution = "Make $displayName a `sealed class` or `sealed interface`.",
+            ),
+        ksNode = annotated,
     )
 }

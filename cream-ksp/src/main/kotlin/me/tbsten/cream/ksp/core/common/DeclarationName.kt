@@ -7,12 +7,16 @@ import kotlin.reflect.KClass
 internal val KSDeclaration.fullName: String
     get() =
         qualifiedName?.asString()
-            ?: throw UnknownCreamException("qualifiedName is null")
+            ?: throw UnknownCreamException(message = "qualifiedName is null")
 
 internal val KSDeclaration.underPackageName: String
-    get() = fullName.replace("${packageName.asString()}.", "")
+    get() =
+        fullName.replace(
+            oldValue = "${packageName.asString()}.",
+            newValue = "",
+        )
 
 internal val KClass<*>.fullName: String
     get() =
         qualifiedName
-            ?: throw UnknownCreamException("qualifiedName is null")
+            ?: throw UnknownCreamException(message = "qualifiedName is null")

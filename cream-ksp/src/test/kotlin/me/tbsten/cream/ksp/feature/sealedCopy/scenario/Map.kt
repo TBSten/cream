@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /** A non-`data class` child that delegates via `@SealedCopy.Via`, accepting every abstract property by name. */
@@ -19,28 +20,33 @@ private fun mappedChild(
     parent: ClassName,
     self: ClassName,
     prop: Prop,
-): TypeSpec {
-    val cloneWith =
-        FunSpec
-            .builder("cloneWith")
-            .addAnnotation(AnnotationSpec.builder(SealedCopy.Via::class).build())
-            .addParameter(ParameterSpec.builder(prop.name, prop.type).defaultValue("this.%N", prop.name).build())
-            .returns(self)
-            .addStatement("return %T(%N)", self, prop.name)
-            .build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(FunSpec.constructorBuilder().addParameter(prop.name, prop.type).build())
-        .addProperty(
-            PropertySpec
-                .builder(prop.name, prop.type)
-                .addModifiers(OVERRIDE)
-                .initializer(prop.name)
-                .build(),
-        ).addFunction(cloneWith)
-        .build()
-}
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides = listOf(prop),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
+            FunSpec
+                .builder("cloneWith")
+                .addAnnotation(SealedCopy.Via::class)
+                .addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = prop.name,
+                            type = prop.type,
+                        ).defaultValue(
+                            format = "this.%N",
+                            prop.name,
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N)",
+                    self,
+                    prop.name,
+                ).build(),
+        ).build()
 
 /**
  * A non-`data class` child whose `@SealedCopy.Via` delegate takes [renamedProp] under a different parameter name
@@ -54,81 +60,122 @@ private fun mappedRenamedChild(
     matchedProp: Prop,
     renamedProp: Prop,
     renamedParamName: String,
-): TypeSpec {
-    val renamedParam =
-        ParameterSpec
-            .builder(renamedParamName, renamedProp.type)
-            .addAnnotation(AnnotationSpec.builder(SealedCopy.Map::class).addMember("%S", renamedProp.name).build())
-            .build()
-    val cloneWith =
-        FunSpec
-            .builder("cloneWith")
-            .addAnnotation(AnnotationSpec.builder(SealedCopy.Via::class).build())
-            .addParameter(ParameterSpec.builder(matchedProp.name, matchedProp.type).build())
-            .addParameter(renamedParam)
-            .returns(self)
-            .addStatement("return %T(%N = %N, %N = %N)", self, matchedProp.name, matchedProp.name, renamedProp.name, renamedParamName)
-            .build()
-    return TypeSpec
-        .classBuilder(self.simpleName)
-        .addSuperinterface(parent)
-        .primaryConstructor(
+): TypeSpec =
+    childClass(
+        name = self.simpleName,
+        parent = parent,
+        overrides =
+            listOf(
+                matchedProp,
+                renamedProp,
+            ),
+        modifiers = emptyList(),
+    ).toBuilder()
+        .addFunction(
             FunSpec
-                .constructorBuilder()
-                .addParameter(matchedProp.name, matchedProp.type)
-                .addParameter(renamedProp.name, renamedProp.type)
-                .build(),
-        ).addProperty(
-            PropertySpec
-                .builder(matchedProp.name, matchedProp.type)
-                .addModifiers(OVERRIDE)
-                .initializer(matchedProp.name)
-                .build(),
-        ).addProperty(
-            PropertySpec
-                .builder(renamedProp.name, renamedProp.type)
-                .addModifiers(OVERRIDE)
-                .initializer(renamedProp.name)
-                .build(),
-        ).addFunction(cloneWith)
-        .build()
-}
+                .builder("cloneWith")
+                .addAnnotation(SealedCopy.Via::class)
+                .addParameter(
+                    name = matchedProp.name,
+                    type = matchedProp.type,
+                ).addParameter(
+                    ParameterSpec
+                        .builder(
+                            name = renamedParamName,
+                            type = renamedProp.type,
+                        ).addAnnotation(
+                            AnnotationSpec
+                                .builder(SealedCopy.Map::class)
+                                .addMember(
+                                    format = "%S",
+                                    renamedProp.name,
+                                ).build(),
+                        ).build(),
+                ).returns(self)
+                .addStatement(
+                    format = "return %T(%N = %N, %N = %N)",
+                    self,
+                    matchedProp.name,
+                    matchedProp.name,
+                    renamedProp.name,
+                    renamedParamName,
+                ).build(),
+        ).build()
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "mappedNonDataChild" to
+        "mappedNonDataChild" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("name")),
-                    children = listOf(mappedChild(classNameOf("Source"), classNameOf("Source", "Custom"), Prop("name"))),
-                ),
-            ),
-        "mappedAmongDataChildren" to
-            sealedCopy(
-                sealedInterfaceParent(
-                    "Source",
+                    name = "Source",
                     abstractProps = listOf(Prop("name")),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"))),
-                            mappedChild(classNameOf("Source"), classNameOf("Source", "Custom"), Prop("name")),
+                            mappedChild(
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Custom",
+                                    ),
+                                prop = Prop("name"),
+                            ),
+                        ),
+                ),
+            ),
+        "mappedAmongDataChildren" labels
+            sealedCopy(
+                sealedInterfaceParent(
+                    name = "Source",
+                    abstractProps = listOf(Prop("name")),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides = listOf(Prop("name")),
+                            ),
+                            mappedChild(
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Custom",
+                                    ),
+                                prop = Prop("name"),
+                            ),
                         ),
                 ),
             ),
         // The delegate accepts a differently-named parameter for one abstract property (`label` -> `newLabel`),
         // exercising the fix for the infinitely-recursing subset-signature delegate (issue #162).
-        "mappedRenamedSubsetChild" to
+        "mappedRenamedSubsetChild" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("name"), Prop("label")),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop("name"),
+                            Prop("label"),
+                        ),
                     children =
                         listOf(
-                            childClass("Loading", classNameOf("Source"), overrides = listOf(Prop("name"), Prop("label"))),
+                            childClass(
+                                name = "Loading",
+                                parent = classNameOf("Source"),
+                                overrides =
+                                    listOf(
+                                        Prop("name"),
+                                        Prop("label"),
+                                    ),
+                            ),
                             mappedRenamedChild(
-                                classNameOf("Source"),
-                                classNameOf("Source", "Custom"),
+                                parent = classNameOf("Source"),
+                                self =
+                                    classNameOf(
+                                        "Source",
+                                        "Custom",
+                                    ),
                                 matchedProp = Prop("name"),
                                 renamedProp = Prop("label"),
                                 renamedParamName = "newLabel",

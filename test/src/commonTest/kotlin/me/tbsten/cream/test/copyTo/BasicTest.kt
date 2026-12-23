@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class BasicTest :
     FreeSpec({
-        "parentToChildren" {
+        "sealed な親から子へコピーすると、親のプロパティの値が引き継がれる" {
             val parent: Parent =
                 ChildDataObject
 
@@ -30,7 +30,7 @@ class BasicTest :
             }
         }
 
-        "parentToChildrenWithOverrideParentProp" {
+        "sealed な親から子へのコピーで親のプロパティを引数に渡すと、その値になる" {
             val parent: Parent =
                 ChildDataObject
 
@@ -58,7 +58,7 @@ class BasicTest :
             }
         }
 
-        "parentToGrandChildren" {
+        "sealed な親から孫へコピーすると、親のプロパティの値が引き継がれる" {
             val parent: Parent =
                 ChildDataObject
 
@@ -89,7 +89,7 @@ class BasicTest :
             }
         }
 
-        "parentToGrandChildrenWithOverrideParentProp" {
+        "sealed な親から孫へのコピーで親のプロパティを引数に渡すと、その値になる" {
             val parent: Parent = ChildDataObject
 
             mapOf(
@@ -122,7 +122,7 @@ class BasicTest :
             }
         }
 
-        "childToGrandChildren" {
+        "中間の sealed 型から孫へコピーすると、親と中間の型のプロパティの値が引き継がれる" {
             val child: ChildSealedInterface =
                 GrandChildDataObject
 
@@ -150,7 +150,7 @@ class BasicTest :
             }
         }
 
-        "childToGrandChildrenWithOverrideChildProp" {
+        "中間の sealed 型から孫へのコピーで中間の型のプロパティを引数に渡すと、その値になる" {
             val child: ChildSealedInterface = GrandChildDataObject
 
             mapOf(

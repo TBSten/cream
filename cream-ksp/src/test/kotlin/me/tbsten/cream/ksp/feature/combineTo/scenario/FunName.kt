@@ -8,36 +8,96 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val copyTargetSimpleName = MemberName("me.tbsten.cream", "CopyTargetSimpleName")
+private val copyTargetSimpleName =
+    MemberName(
+        packageName = "me.tbsten.cream",
+        simpleName = "CopyTargetSimpleName",
+    )
 
-private fun literal(name: String): CodeBlock = CodeBlock.of("%S", name)
+private fun literal(name: String): CodeBlock =
+    CodeBlock.of(
+        format = "%S",
+        name,
+    )
 
-private fun prefixedToken(prefix: String): CodeBlock = CodeBlock.of("%S + %M", prefix, copyTargetSimpleName)
+private fun prefixedToken(prefix: String): CodeBlock =
+    CodeBlock.of(
+        format = "%S + %M",
+        prefix,
+        copyTargetSimpleName,
+    )
 
 private fun twoTargets(funName: CodeBlock): SnapshotScenario =
     SnapshotScenario(
-        dataClass("SourceA", Prop("name"))
-            .withCombineTo(classNameOf("TargetA"), classNameOf("TargetB"), funName = funName),
-        dataClass("SourceB", Prop("extra", INT))
-            .withCombineTo(classNameOf("TargetA"), classNameOf("TargetB"), funName = funName),
-        dataClass("TargetA", Prop("name"), Prop("extra", INT)),
-        dataClass("TargetB", Prop("name"), Prop("extra", INT)),
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        ).withCombineTo(
+            classNameOf("TargetA"),
+            classNameOf("TargetB"),
+            funName = funName,
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ).withCombineTo(
+            classNameOf("TargetA"),
+            classNameOf("TargetB"),
+            funName = funName,
+        ),
+        dataClass(
+            name = "TargetA",
+            Prop("name"),
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
+        dataClass(
+            name = "TargetB",
+            Prop("name"),
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
     )
 
 private fun singleTarget(funName: CodeBlock): SnapshotScenario =
     combinedInto(
-        dataClass("Target", Prop("name"), Prop("extra", INT)),
-        dataClass("SourceA", Prop("name")),
-        dataClass("SourceB", Prop("extra", INT)),
+        target =
+            dataClass(
+                name = "Target",
+                Prop("name"),
+                Prop(
+                    name = "extra",
+                    type = INT,
+                ),
+            ),
+        dataClass(
+            name = "SourceA",
+            Prop("name"),
+        ),
+        dataClass(
+            name = "SourceB",
+            Prop(
+                name = "extra",
+                type = INT,
+            ),
+        ),
         funName = funName,
     )
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "literalFunName" to singleTarget(literal("toTargetState")),
-        "tokenFunName" to singleTarget(prefixedToken("to")),
-        "tokenFunNameMultiTarget" to twoTargets(prefixedToken("to")),
-        "literalFunNameMultiTargetRejected" to twoTargets(literal("toTarget")),
+        "literalFunName" labels singleTarget(literal("toTargetState")),
+        "tokenFunName" labels singleTarget(prefixedToken("to")),
+        "tokenFunNameMultiTarget" labels twoTargets(prefixedToken("to")),
+        "literalFunNameMultiTargetRejected" labels twoTargets(literal("toTarget")),
     )

@@ -15,12 +15,12 @@ import me.tbsten.cream.ksp.core.error.InvalidCreamOptionException
  */
 internal class CreamOptionsParsingTest :
     FreeSpec({
-        "defaultVisibility falls back to INHERIT when the option is absent" {
+        "defaultVisibility の指定がないとき、INHERIT になる" {
             emptyMap<String, String>().toCreamOptions().defaultVisibility shouldBe CopyVisibility.INHERIT
             CreamOptions.default.defaultVisibility shouldBe CopyVisibility.INHERIT
         }
 
-        "defaultVisibility parses each CopyVisibility name" {
+        "defaultVisibility に CopyVisibility の名前を渡したとき、その値になる" {
             mapOf("cream.defaultVisibility" to "INHERIT").toCreamOptions().defaultVisibility shouldBe
                 CopyVisibility.INHERIT
             mapOf("cream.defaultVisibility" to "PUBLIC").toCreamOptions().defaultVisibility shouldBe
@@ -29,14 +29,14 @@ internal class CreamOptionsParsingTest :
                 CopyVisibility.INTERNAL
         }
 
-        "defaultVisibility parsing is case-insensitive" {
+        "defaultVisibility の大文字と小文字が違うときも、同じ値として解釈される" {
             mapOf("cream.defaultVisibility" to "internal").toCreamOptions().defaultVisibility shouldBe
                 CopyVisibility.INTERNAL
             mapOf("cream.defaultVisibility" to "Public").toCreamOptions().defaultVisibility shouldBe
                 CopyVisibility.PUBLIC
         }
 
-        "an unknown defaultVisibility value throws InvalidCreamOptionException carrying the value" {
+        "defaultVisibility が未知の値のとき、option 名と渡された値を示す InvalidCreamOptionException を投げる" {
             val error =
                 shouldThrow<InvalidCreamOptionException> {
                     mapOf("cream.defaultVisibility" to "package-private").toCreamOptions()
@@ -45,7 +45,7 @@ internal class CreamOptionsParsingTest :
             error.message.orEmpty() shouldContain "package-private"
         }
 
-        "defaultVisibility is independent of the other options" {
+        "defaultVisibility を他の option と一緒に渡したとき、互いの値に影響しない" {
             val options =
                 mapOf(
                     "cream.defaultVisibility" to "INTERNAL",
@@ -57,12 +57,12 @@ internal class CreamOptionsParsingTest :
             options.copyFunNamePrefix shouldBe CreamOptions.default.copyFunNamePrefix
         }
 
-        "autoValueClassMapping defaults to false when the option is absent" {
+        "autoValueClassMapping の指定がないとき、false になる" {
             emptyMap<String, String>().toCreamOptions().autoValueClassMapping shouldBe false
             CreamOptions.default.autoValueClassMapping shouldBe false
         }
 
-        "autoValueClassMapping is enabled only by an explicit true (case-insensitive)" {
+        "autoValueClassMapping は true (大文字小文字は問わない) を渡したときだけ有効になる" {
             mapOf("cream.autoValueClassMapping" to "true").toCreamOptions().autoValueClassMapping shouldBe true
             mapOf("cream.autoValueClassMapping" to "TRUE").toCreamOptions().autoValueClassMapping shouldBe true
             mapOf("cream.autoValueClassMapping" to "false").toCreamOptions().autoValueClassMapping shouldBe false

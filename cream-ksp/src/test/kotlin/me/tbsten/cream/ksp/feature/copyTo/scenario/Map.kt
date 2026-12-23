@@ -6,26 +6,62 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
-
-private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
-    AnnotationSpec.builder(CopyTo.Map::class).apply { targetPropertyNames.forEach { addMember("%S", it) } }.build()
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyMapping" to
+        "propertyMapping" labels
             copyTo(
-                dataClass("Source", Prop("sourceName", paramAnnotation = mapAnno("targetName")), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "sourceName",
+                            paramAnnotation = mapAnno("targetName"),
+                        ),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             copyTo(
-                dataClass("Source", Prop("sourceName", paramAnnotation = mapAnno("missingTarget")), Prop("shared")),
-                dataClass("Target", Prop("targetName"), Prop("shared")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop(
+                            name = "sourceName",
+                            paramAnnotation = mapAnno("missingTarget"),
+                        ),
+                        Prop("shared"),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("targetName"),
+                        Prop("shared"),
+                    ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             copyTo(
-                dataClass("Source", Prop("alpha"), Prop("beta", paramAnnotation = mapAnno("alpha"))),
-                dataClass("Target", Prop("alpha")),
+                source =
+                    dataClass(
+                        name = "Source",
+                        Prop("alpha"),
+                        Prop(
+                            name = "beta",
+                            paramAnnotation = mapAnno("alpha"),
+                        ),
+                    ),
+                target =
+                    dataClass(
+                        name = "Target",
+                        Prop("alpha"),
+                    ),
             ),
     )

@@ -158,14 +158,14 @@ your feature. Conventions, learned the hard way:
     visibility), so a neutral public holder is fine. Live reference: `feature/copyMapping/scenario/`.
   - **Annotation-arg `@Map`** (mapping features): render the `properties` array as a `CodeBlock`,
     not a member annotation — `[CopyMapping.Map(source = %S, target = %S), …]` via a small
-    `propertiesBlock(List<Pair<String,String>>)` helper (see `copyMapping/scenario/Utils.kt`).
+    `propertiesBlock(List<CopyMapping.Map>)` helper (see `copyMapping/scenario/Utils.kt`).
   - **No `visibility` arg?** Check the annotation's constructor — do NOT trust the profile. `@CopyMapping`
     has NO `visibility` arg (drop the `visibilityOverride*` cases; keep `internalTargetClass` +
     `propertyVisibilities`, which prove the fn inherits the target's visibility). But `@CombineMapping`
     DOES have `visibility` (every other cream annotation does too) — keep the full family. A stale profile
     claimed `@CombineMapping` had none; the live runtime is the source of truth.
 - Family functions are `internal fun <family>Scenarios(): Generator<SnapshotScenario>`, returning
-  `Generator.snapshotScenarios("caseName" to <anno>(...), …)`. Family-specific helpers are `private`.
+  `Generator.snapshotScenarios("caseName" labels <anno>(...), …)`. Family-specific helpers are `private`.
 - **Reuse the poet builders** unchanged: `classNameOf`, `Prop`, `clazz`, `dataClass`,
   `sealedInterface`, `asInner`, `containing`, `classWithNested`, `SnapshotScenario`,
   `snapshotScenarios` (all in `testing/poet/`).
@@ -184,19 +184,25 @@ internal class <Feat>SnapshotTest :
     FreeSpec({
         "All patterns" - {
             cartesian(
-                union {
-                    withNumberPrefix(length = 2) {
-                        "sourceKind" case sourceKindScenarios()
-                        // … one line per family, in NN order …
-                    }
-                },
-                Generator.validCreamOptions(),
+                a =
+                    union {
+                        withNumberPrefix(length = 2) {
+                            "sourceKind" case sourceKindScenarios()
+                            // … one line per family, in NN order …
+                        }
+                    },
+                b = Generator.validCreamOptions(),
                 label = { scenarioLabel, optionsLabel -> "option=$optionsLabel/$scenarioLabel" },
             ).representativeValues()
-                .forEach { (testCaseName, value) ->
-                    val (scenario, creamOptions) = value
-                    testCaseName!! {
-                        runCompileSnapshotTest(inputs = scenario.files, options = creamOptions)
+                .forEach { snapshotCase ->
+                    val testCaseName = snapshotCase.labelOrThrow()
+                    val (scenario, creamOptions) = snapshotCase.value
+
+                    testCaseName {
+                        runCompileSnapshotTest(
+                            inputs = scenario.files,
+                            options = creamOptions,
+                        )
                     }
                 }
         }

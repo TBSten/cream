@@ -15,8 +15,8 @@ import me.tbsten.cream.ksp.core.common.annotationsOf
 import me.tbsten.cream.ksp.core.common.asClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.createNewKotlinFile
 import me.tbsten.cream.ksp.core.common.fullName
-import me.tbsten.cream.ksp.core.common.isValid
 import me.tbsten.cream.ksp.core.common.omitPackagesFor
+import me.tbsten.cream.ksp.core.common.onInvalid
 import me.tbsten.cream.ksp.core.common.reportCreamError
 import me.tbsten.cream.ksp.core.common.resolveClassDeclarationOrReport
 import me.tbsten.cream.ksp.core.common.underPackageName
@@ -24,56 +24,111 @@ import me.tbsten.cream.ksp.core.common.validateFunName
 import me.tbsten.cream.ksp.core.common.warnIfMappingExcludesHaveNoEffect
 import me.tbsten.cream.ksp.core.copyFun.appendCopyFunction
 import me.tbsten.cream.ksp.core.error.InvalidCreamUsageException
+import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.util.ksp.getArgument
 import me.tbsten.cream.ksp.util.ksp.isSealed
 import me.tbsten.cream.ksp.util.with
 
-private val annotationName = CopyMapping::class.simpleName!!
+private val annotationName: String = CopyMapping::class.java.simpleName
 
-/**
- * Data class to hold CopyMapping annotation information
- *
- * @property sourceClass The source class for the mapping
- * @property targetClass The target class for the mapping
- * @property canReverse Whether bidirectional mapping is enabled
- * @property rawAnnotation Raw annotation this mapping was parsed from; GSA derives KDoc / funName /
- *   property mappings from it.
- */
+/** One valid `@CopyMapping`. */
 private data class CopyMappingInfo(
+    val forward: CopyMappingDirection,
+    /** The opposite direction, or `null` unless `canReverse` is on. */
+    val reverse: CopyMappingDirection?,
+) {
+    val directions: List<CopyMappingDirection>
+        get() =
+            listOfNotNull(
+                forward,
+                reverse,
+            )
+}
+
+/** One direction of a `@CopyMapping`: a function copying [sourceClass] to [targetClass]. */
+private data class CopyMappingDirection(
     val sourceClass: KSClassDeclaration,
     val targetClass: KSClassDeclaration,
-    val canReverse: Boolean,
-    val rawAnnotation: KSAnnotation,
+    /** Derives KDoc / funName / property mappings from the raw annotation this mapping was parsed from. */
+    val generateSourceAnnotation: CopyMappingSourceAnnotation,
 )
 
-/**
- * Parse one `@CopyMapping` annotation into a [CopyMappingInfo]. On any user-misuse error (missing
- * `source` / `target`, or a `source` / `target` that cannot be resolved to a class), reports a
- * clean positioned `COMPILATION_ERROR` via [logger] (anchored at [annotatedDeclaration]) and
- * returns `null` so the caller can skip the whole declaration without crashing KSP.
- */
-private fun parseCopyMapping(
-    annotation: KSAnnotation,
-    annotatedDeclaration: KSClassDeclaration,
+context(processContext: ProcessContext)
+internal fun processCopyMapping(): List<KSAnnotated> {
+    val (annotatedSymbols, invalidSymbols) =
+        processContext.resolver
+            .getSymbolsWithAnnotation(annotationName = CopyMapping::class.fullName)
+            .partition { it.validate() }
+
+    with(
+        a = processContext.logger,
+        b = processContext.options,
+    ) {
+        annotatedSymbols.forEach { generateCopyMappingFunctions(annotated = it) }
+    }
+
+    return invalidSymbols
+}
+
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
     logger: KSPLogger,
-): CopyMappingInfo? {
+)
+private fun generateCopyMappingFunctions(annotated: KSAnnotated) {
+    val annotatedDeclaration = annotated.asClassDeclarationOrReport(annotationName) ?: return
+
+    // A malformed annotation reports a clean diagnostic and yields null; skip the whole
+    // declaration so no partial file is emitted.
+    val parsedMappings =
+        annotated
+            .annotationsOf(CopyMapping::class)
+            .map { it.toCopyMappingInfoOrReport(annotatedDeclaration = annotatedDeclaration) }
+            .toList()
+    if (parsedMappings.any { it == null }) return
+    val copyMappings = parsedMappings.filterNotNull()
+
+    // Fail fast (before opening any output file) when a plain-literal funName would
+    // produce more than one colliding function. Mirrors CopyTo/CopyFrom, which guard before
+    // createNewKotlinFile so a rejected funName never leaves a partial generated file.
+    copyMappings.forEach { mapping ->
+        mapping.forward.generateSourceAnnotation
+            .validateFunName(
+                generatesMultipleFunctions = mapping.reverse != null || mapping.forward.targetClass.isSealed(),
+                declarationFullName = annotatedDeclaration.fullName,
+                ksNode = annotatedDeclaration,
+            ).onInvalid { return }
+    }
+
+    copyMappings.forEach { warnIneffectiveCopyMappingExcludes(mapping = it) }
+
+    writeCopyMappingFile(
+        annotatedDeclaration = annotatedDeclaration,
+        copyMappings = copyMappings,
+    )
+}
+
+/**
+ * Parse this `@CopyMapping` annotation into a [CopyMappingInfo]. On any user-misuse error (missing
+ * `source` / `target`, or a `source` / `target` that cannot be resolved to a class), reports a
+ * clean positioned `COMPILATION_ERROR` (anchored at [annotatedDeclaration]) and returns `null` so
+ * the caller can skip the whole declaration without crashing KSP.
+ */
+context(logger: KSPLogger)
+private fun KSAnnotation.toCopyMappingInfoOrReport(annotatedDeclaration: KSClassDeclaration): CopyMappingInfo? {
     val sourceType =
-        annotation.getArgument(CopyMapping::source)
+        getArgument(CopyMapping::source)
             ?: run {
                 logger.reportCopyMappingMissingSource(annotatedDeclaration)
                 return null
             }
 
     val targetType =
-        annotation.getArgument(CopyMapping::target)
+        getArgument(CopyMapping::target)
             ?: run {
                 logger.reportCopyMappingMissingTarget(annotatedDeclaration)
                 return null
             }
-
-    val canReverse =
-        annotation.getArgument(CopyMapping::canReverse)
-            ?: false
 
     val sourceClass =
         sourceType.declaration.resolveClassDeclarationOrReport(
@@ -91,145 +146,112 @@ private fun parseCopyMapping(
             ksNode = annotatedDeclaration,
         ) ?: return null
 
-    return CopyMappingInfo(
+    return toCopyMappingInfo(
         sourceClass = sourceClass,
         targetClass = targetClass,
-        canReverse = canReverse,
-        rawAnnotation = annotation,
     )
 }
 
-context(processContext: ProcessContext)
-internal fun processCopyMapping(): List<KSAnnotated> =
-    with(processContext.logger, processContext.options) {
-        val (copyMappingTargets, invalidCopyMappingTargets) =
-            processContext.resolver
-                .getSymbolsWithAnnotation(
-                    annotationName = CopyMapping::class.fullName,
-                ).partition { it.validate() }
-
-        copyMappingTargets.forEach { target ->
-            val annotatedDeclaration =
-                target.asClassDeclarationOrReport(annotationName) ?: return@forEach
-
-            // Extract all CopyMapping annotations from the target. A malformed annotation reports a
-            // clean diagnostic and yields null; skip the whole declaration so no partial file is emitted.
-            val rawAnnotations = target.annotationsOf(CopyMapping::class).toList()
-            val parsedMappings =
-                rawAnnotations.map { rawAnnotation ->
-                    parseCopyMapping(rawAnnotation, annotatedDeclaration, processContext.logger)
-                }
-            if (parsedMappings.any { it == null }) return@forEach
-            val copyMappings = parsedMappings.filterNotNull()
-
-            // Fail fast (before opening any output file) when a plain-literal funName would
-            // produce more than one colliding function. Mirrors CopyTo/CopyFrom, which guard before
-            // createNewKotlinFile so a rejected funName never leaves a partial generated file.
-            val allFunNamesOk =
-                copyMappings.all { mapping ->
-                    CopyMappingSourceAnnotation(annotation = mapping.rawAnnotation)
-                        .validateFunName(
-                            generatesMultipleFunctions = mapping.canReverse || mapping.targetClass.isSealed(),
-                            declarationFullName = annotatedDeclaration.fullName,
-                            ksNode = annotatedDeclaration,
-                        ).isValid
-                }
-            if (!allFunNamesOk) return@forEach
-
-            // The `excludes` no-effect warning is evaluated once per mapping annotation across
-            // BOTH directions (not per generated function): a `canReverse` reverse pass or a
-            // sealed target's per-leaf fan-out must not duplicate it, and the message must name
-            // the entry as the user wrote it, never its Map-translated reverse spelling.
-            copyMappings.forEach { mapping ->
-                val forward = CopyMappingSourceAnnotation(annotation = mapping.rawAnnotation)
-                val directions =
-                    buildList {
-                        add(
-                            MappingExcludesDirection(
-                                sources = listOf(mapping.sourceClass),
-                                targetClass = mapping.targetClass,
-                                generateSourceAnnotation = forward,
-                                findMappedSourceProperty = forward.findMappedSourceProperty,
-                                excludeNames = forward.excludes,
-                            ),
-                        )
-                        if (mapping.canReverse) {
-                            val reverse =
-                                CopyMappingSourceAnnotation(
-                                    annotation = mapping.rawAnnotation,
-                                    reversed = true,
-                                )
-                            add(
-                                MappingExcludesDirection(
-                                    sources = listOf(mapping.targetClass),
-                                    targetClass = mapping.sourceClass,
-                                    generateSourceAnnotation = reverse,
-                                    findMappedSourceProperty = reverse.findMappedSourceProperty,
-                                    excludeNames = reverse.excludes,
-                                ),
-                            )
-                        }
-                    }
-                warnIfMappingExcludesHaveNoEffect(
-                    originalExcludes = forward.excludes,
-                    directions = directions,
-                    logger = processContext.logger,
+private fun KSAnnotation.toCopyMappingInfo(
+    sourceClass: KSClassDeclaration,
+    targetClass: KSClassDeclaration,
+): CopyMappingInfo {
+    val canReverse = getArgument(CopyMapping::canReverse) ?: false
+    return CopyMappingInfo(
+        forward =
+            CopyMappingDirection(
+                sourceClass = sourceClass,
+                targetClass = targetClass,
+                generateSourceAnnotation = CopyMappingSourceAnnotation(annotation = this),
+            ),
+        reverse =
+            if (canReverse) {
+                CopyMappingDirection(
+                    sourceClass = targetClass,
+                    targetClass = sourceClass,
+                    // The reverse function shares the same annotation; `reversed` swaps
+                    // each (source -> target) property mapping for this direction.
+                    generateSourceAnnotation =
+                        CopyMappingSourceAnnotation(
+                            annotation = this,
+                            reversed = true,
+                        ),
                 )
-            }
+            } else {
+                null
+            },
+    )
+}
 
-            val mappingPackage = annotatedDeclaration.packageName
-            val omitPackages = omitPackagesFor(mappingPackage)
+/**
+ * The `excludes` no-effect warning is evaluated once per mapping annotation across BOTH directions
+ * (not per generated function): a `canReverse` reverse pass or a sealed target's per-leaf fan-out
+ * must not duplicate it, and the message must name the entry as the user wrote it, never its
+ * Map-translated reverse spelling.
+ */
+context(logger: KSPLogger)
+private fun warnIneffectiveCopyMappingExcludes(mapping: CopyMappingInfo) {
+    warnIfMappingExcludesHaveNoEffect(
+        originalExcludes = mapping.forward.generateSourceAnnotation.excludes,
+        directions =
+            mapping.directions.map { direction ->
+                val generateSourceAnnotation = direction.generateSourceAnnotation
+                MappingExcludesDirection(
+                    sources = listOf(direction.sourceClass),
+                    targetClass = direction.targetClass,
+                    generateSourceAnnotation = generateSourceAnnotation,
+                    findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
+                    excludeNames = generateSourceAnnotation.excludes,
+                )
+            },
+        logger = logger,
+    )
+}
 
-            // Depend on every referenced source/target file plus the holder so incremental
-            // processing re-runs whenever any of them changes.
-            val dependencyFiles =
-                (
-                    copyMappings.flatMap {
-                        listOfNotNull(it.sourceClass.containingFile, it.targetClass.containingFile)
-                    } + listOfNotNull(annotatedDeclaration.containingFile)
-                ).distinct()
-
-            processContext.codeGenerator.createNewKotlinFile(
-                dependencies = Dependencies(aggregating = true, *dependencyFiles.toTypedArray()),
-                packageName = mappingPackage,
-                fileName = "CopyMapping__${annotatedDeclaration.underPackageName}",
-            ) {
-                copyMappings.forEach { mapping ->
-                    val forward = CopyMappingSourceAnnotation(annotation = mapping.rawAnnotation)
-                    it.appendCopyFunction(
-                        source = mapping.sourceClass,
-                        target = mapping.targetClass,
-                        generateSourceAnnotation = forward,
-                        findMappedSourceProperty = forward.findMappedSourceProperty,
-                        isExcluded = forward.isExcluded,
-                        skipsObjectTarget = forward.skipsObjectTarget(processContext.options.notCopyToObject),
-                        omitPackages = omitPackages,
-                    )
-
-                    if (mapping.canReverse) {
-                        // The reverse function shares the same annotation; `reversed` swaps
-                        // each (source -> target) property mapping for this direction.
-                        val reverse =
-                            CopyMappingSourceAnnotation(
-                                annotation = mapping.rawAnnotation,
-                                reversed = true,
-                            )
-                        it.appendCopyFunction(
-                            source = mapping.targetClass,
-                            target = mapping.sourceClass,
-                            generateSourceAnnotation = reverse,
-                            findMappedSourceProperty = reverse.findMappedSourceProperty,
-                            isExcluded = reverse.isExcluded,
-                            skipsObjectTarget = reverse.skipsObjectTarget(processContext.options.notCopyToObject),
-                            omitPackages = omitPackages,
-                        )
-                    }
-                }
-            }
+context(
+    processContext: ProcessContext,
+    options: CreamOptions,
+    logger: KSPLogger,
+)
+private fun writeCopyMappingFile(
+    annotatedDeclaration: KSClassDeclaration,
+    copyMappings: List<CopyMappingInfo>,
+) {
+    // Depend on every referenced source/target file plus the holder so incremental
+    // processing re-runs whenever any of them changes.
+    val mappedClasses =
+        copyMappings.map { it.forward }.flatMap { direction ->
+            listOf(
+                direction.sourceClass,
+                direction.targetClass,
+            )
         }
+    val referencedClasses = mappedClasses + annotatedDeclaration
+    val dependencyFiles = referencedClasses.mapNotNull { it.containingFile }.distinct()
 
-        return invalidCopyMappingTargets
+    processContext.codeGenerator.createNewKotlinFile(
+        dependencies =
+            Dependencies(
+                aggregating = true,
+                *dependencyFiles.toTypedArray(),
+            ),
+        packageName = annotatedDeclaration.packageName,
+        fileName = "CopyMapping__${annotatedDeclaration.underPackageName}",
+    ) { appender ->
+        copyMappings.flatMap { it.directions }.forEach { direction ->
+            val generateSourceAnnotation = direction.generateSourceAnnotation
+            appender.appendCopyFunction(
+                source = direction.sourceClass,
+                target = direction.targetClass,
+                generateSourceAnnotation = generateSourceAnnotation,
+                findMappedSourceProperty = generateSourceAnnotation.findMappedSourceProperty,
+                isExcluded = generateSourceAnnotation.isExcluded,
+                skipsObjectTarget = generateSourceAnnotation.skipsObjectTarget(options.notCopyToObject),
+                omitPackages = omitPackagesFor(annotatedDeclaration.packageName),
+            )
+        }
     }
+}
 
 // ---------------------------------------------------------------------------
 // Diagnostic helpers
@@ -237,20 +259,22 @@ internal fun processCopyMapping(): List<KSAnnotated> =
 
 private fun KSPLogger.reportCopyMappingMissingSource(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "source parameter is required in @$annotationName",
-            solution = "Specify source class in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "source parameter is required in @$annotationName",
+                solution = "Specify source class in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }
 
 private fun KSPLogger.reportCopyMappingMissingTarget(annotatedDeclaration: KSClassDeclaration) {
     reportCreamError(
-        InvalidCreamUsageException(
-            message = "target parameter is required in @$annotationName",
-            solution = "Specify target class in @$annotationName",
-        ),
-        annotatedDeclaration,
+        exception =
+            InvalidCreamUsageException(
+                message = "target parameter is required in @$annotationName",
+                solution = "Specify target class in @$annotationName",
+            ),
+        ksNode = annotatedDeclaration,
     )
 }

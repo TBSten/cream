@@ -53,8 +53,16 @@ internal enum class CopyTargetRejection(
 
     fun asException(targetFullName: String): InvalidCreamUsageException =
         InvalidCreamUsageException(
-            message = message.replace("%s", targetFullName),
-            solution = solution.replace("%s", targetFullName),
+            message =
+                message.replace(
+                    oldValue = "%s",
+                    newValue = targetFullName,
+                ),
+            solution =
+                solution.replace(
+                    oldValue = "%s",
+                    newValue = targetFullName,
+                ),
         )
 }
 

@@ -13,44 +13,75 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.containing
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
+import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-private val copyTargetSimpleName = MemberName("me.tbsten.cream", "CopyTargetSimpleName")
+private val copyTargetSimpleName =
+    MemberName(
+        packageName = "me.tbsten.cream",
+        simpleName = "CopyTargetSimpleName",
+    )
 
-private fun literal(name: String): CodeBlock = CodeBlock.of("%S", name)
+private fun literal(name: String): CodeBlock =
+    CodeBlock.of(
+        format = "%S",
+        name,
+    )
 
-private fun prefixedToken(prefix: String): CodeBlock = CodeBlock.of("%S + %M", prefix, copyTargetSimpleName)
+private fun prefixedToken(prefix: String): CodeBlock =
+    CodeBlock.of(
+        format = "%S + %M",
+        prefix,
+        copyTargetSimpleName,
+    )
 
-private fun sealedTarget(): TypeSpec {
-    fun leaf(name: String): TypeSpec =
-        TypeSpec
-            .classBuilder(name)
-            .addModifiers(DATA)
-            .addSuperinterface(classNameOf("Target"))
-            .primaryConstructor(FunSpec.constructorBuilder().addParameter("name", STRING).build())
-            .addProperty(
-                PropertySpec
-                    .builder("name", STRING)
-                    .addModifiers(OVERRIDE)
-                    .initializer("name")
-                    .build(),
-            ).build()
-    return TypeSpec
-        .interfaceBuilder("Target")
-        .addModifiers(SEALED)
-        .addProperty(PropertySpec.builder("name", STRING).build())
-        .addType(leaf("Done"))
-        .addType(leaf("Loading"))
-        .build()
-}
+private fun sealedTarget(): TypeSpec =
+    sealedInterface(
+        name = "Target",
+        "name",
+    ).containing(
+        sealedTargetLeaf(
+            name = "Done",
+            parent = classNameOf("Target"),
+        ),
+        sealedTargetLeaf(
+            name = "Loading",
+            parent = classNameOf("Target"),
+        ),
+    )
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> {
-    val source = dataClass("Source", Prop("name"))
-    val target = dataClass("Target", Prop("name"))
+    val source =
+        dataClass(
+            name = "Source",
+            Prop("name"),
+        )
+    val target =
+        dataClass(
+            name = "Target",
+            Prop("name"),
+        )
     return Generator.snapshotScenarios(
-        "literalFunName" to copyTo(source, target, funName = literal("toState")),
-        "tokenFunName" to copyTo(source, target, funName = prefixedToken("to")),
-        "literalFunNameSealedRejected" to copyTo(source, sealedTarget(), funName = literal("toState")),
+        "literalFunName" labels
+            copyTo(
+                source = source,
+                target = target,
+                funName = literal("toState"),
+            ),
+        "tokenFunName" labels
+            copyTo(
+                source = source,
+                target = target,
+                funName = prefixedToken("to"),
+            ),
+        "literalFunNameSealedRejected" labels
+            copyTo(
+                source = source,
+                target = sealedTarget(),
+                funName = literal("toState"),
+            ),
     )
 }

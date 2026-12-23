@@ -38,7 +38,7 @@ internal class ValueClassMappingOptionTest :
             data class Target(val id: DomainId, val name: String)
             """.trimIndent()
 
-        "by default the conversion is off and the parameter stays required" {
+        "cream.autoValueClassMapping を指定しないとき、変換されず引数は必須のままになる" {
             val result = compileWithCream(wrapSource)
             val generated = result.generatedSourceText()
 
@@ -51,8 +51,12 @@ internal class ValueClassMappingOptionTest :
             }
         }
 
-        "cream.autoValueClassMapping=true enables the conversion and a value-class name match produces a wrap default" {
-            val result = compileWithCream(wrapSource, options = mapOf("cream.autoValueClassMapping" to "true"))
+        "cream.autoValueClassMapping=true のとき、名前が一致する value class の引数に、包んだ値がデフォルト値として付く" {
+            val result =
+                compileWithCream(
+                    source = wrapSource,
+                    options = mapOf("cream.autoValueClassMapping" to "true"),
+                )
             val generated = result.generatedSourceText()
 
             withClue(result.messages) {

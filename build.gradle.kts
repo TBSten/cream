@@ -8,5 +8,7 @@ plugins {
 
 allprojects {
     group = "me.tbsten.cream"
-    version = rootProject.libs.versions.cream.get()
+    version =
+        rootProject.libs.versions.cream
+            .get()
 }

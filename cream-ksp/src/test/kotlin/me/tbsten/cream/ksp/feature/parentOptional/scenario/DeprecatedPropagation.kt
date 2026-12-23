@@ -9,23 +9,27 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
-/**
- * `@Deprecated` on a merged child class / property is propagated onto the generated accessor
- * (issue #103 precedent for copy functions): callers reading the deprecated state through the
- * accessor keep seeing the deprecation, and a `DeprecationLevel.ERROR` source stays compilable
- * inside the equally-deprecated accessor.
- */
-private fun deprecatedAnnotation(
+private fun deprecated(
     message: String,
-    level: String? = null,
+    level: DeprecationLevel? = null,
 ): AnnotationSpec =
     AnnotationSpec
         .builder(Deprecated::class)
-        .addMember("%S", message)
-        .apply { if (level != null) addMember("level = %T.%L", DeprecationLevel::class, level) }
-        .build()
+        .addMember(
+            format = "%S",
+            message,
+        ).apply {
+            if (level != null) {
+                addMember(
+                    format = "level = %T.%L",
+                    DeprecationLevel::class,
+                    level.name,
+                )
+            }
+        }.build()
 
 /** A child whose `@ParentOptional` constructor `val` also carries [propertyDeprecation]. */
 private fun childWithDeprecatedProp(
@@ -36,48 +40,93 @@ private fun childWithDeprecatedProp(
 ): TypeSpec =
     TypeSpec
         .classBuilder(name)
-        .apply { classDeprecation?.let { addAnnotation(it) } }
+        .addAnnotations(listOfNotNull(classDeprecation))
         .addSuperinterface(classNameOf("Source"))
         .primaryConstructor(
             FunSpec
                 .constructorBuilder()
                 .addParameter(
                     ParameterSpec
-                        .builder(propName, STRING)
-                        .addAnnotation(parentOptional())
-                        .apply { propertyDeprecation?.let { addAnnotation(it) } }
-                        .build(),
+                        .builder(
+                            name = propName,
+                            type = STRING,
+                        ).addAnnotations(
+                            listOfNotNull(
+                                parentOptional(),
+                                propertyDeprecation,
+                            ),
+                        ).build(),
                 ).build(),
-        ).addProperty(PropertySpec.builder(propName, STRING).initializer(propName).build())
-        .build()
+        ).addProperty(
+            PropertySpec
+                .builder(
+                    name = propName,
+                    type = STRING,
+                ).initializer(propName)
+                .build(),
+        ).build()
 
 private fun deprecatedScenario(vararg children: TypeSpec): SnapshotScenario =
     SnapshotScenario(
         sealedInterfaceParent(
-            "Source",
-            children = children.toList() + objectChild("Empty", classNameOf("Source")),
+            name = "Source",
+            children =
+                children.asList() +
+                    objectChild(
+                        name = "Empty",
+                        parent = classNameOf("Source"),
+                    ),
         ),
     )
 
+/**
+ * `@Deprecated` on a merged child class / property is propagated onto the generated accessor
+ * (issue #103 precedent for copy functions): callers reading the deprecated state through the
+ * accessor keep seeing the deprecation, and a `DeprecationLevel.ERROR` source stays compilable
+ * inside the equally-deprecated accessor.
+ */
 internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "deprecatedProperty" to
+        "deprecatedProperty" labels
             deprecatedScenario(
-                childWithDeprecatedProp("Child", "old", propertyDeprecation = deprecatedAnnotation("use new instead")),
+                childWithDeprecatedProp(
+                    name = "Child",
+                    propName = "old",
+                    propertyDeprecation = deprecated("use new instead"),
+                ),
             ),
-        "deprecatedChildClass" to
+        "deprecatedChildClass" labels
             deprecatedScenario(
-                childWithDeprecatedProp("Legacy", "value", classDeprecation = deprecatedAnnotation("legacy state")),
+                childWithDeprecatedProp(
+                    name = "Legacy",
+                    propName = "value",
+                    classDeprecation = deprecated("legacy state"),
+                ),
             ),
-        "deprecatedLevelError" to
+        "deprecatedLevelError" labels
             deprecatedScenario(
-                childWithDeprecatedProp("Child", "old", propertyDeprecation = deprecatedAnnotation("gone", level = "ERROR")),
+                childWithDeprecatedProp(
+                    name = "Child",
+                    propName = "old",
+                    propertyDeprecation =
+                        deprecated(
+                            message = "gone",
+                            level = DeprecationLevel.ERROR,
+                        ),
+                ),
             ),
         // Merged accessor: the first deprecation in branch order wins (Child1 is not deprecated,
         // Child2's property is — its message lands on the shared accessor).
-        "mergedFirstDeprecationWins" to
+        "mergedFirstDeprecationWins" labels
             deprecatedScenario(
-                childWithDeprecatedProp("Child1", "message"),
-                childWithDeprecatedProp("Child2", "message", propertyDeprecation = deprecatedAnnotation("second contributor deprecated")),
+                childWithDeprecatedProp(
+                    name = "Child1",
+                    propName = "message",
+                ),
+                childWithDeprecatedProp(
+                    name = "Child2",
+                    propName = "message",
+                    propertyDeprecation = deprecated("second contributor deprecated"),
+                ),
             ),
     )

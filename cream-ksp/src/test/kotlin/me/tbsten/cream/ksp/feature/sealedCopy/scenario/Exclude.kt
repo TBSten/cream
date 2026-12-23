@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val EXCLUDE = AnnotationSpec.builder(SealedCopy.Exclude::class).build()
@@ -22,22 +23,57 @@ private fun noEffectParent(): TypeSpec =
         .addModifiers(SEALED)
         .addProperty(
             PropertySpec
-                .builder("tag", STRING)
-                .addAnnotation(EXCLUDE)
-                .getter(FunSpec.getterBuilder().addStatement("return %S", "tag").build())
-                .build(),
-        ).addType(childClass("Child", classNameOf("Source"), extras = listOf(Prop("name"))))
-        .build()
+                .builder(
+                    name = "tag",
+                    type = STRING,
+                ).addAnnotation(EXCLUDE)
+                .getter(
+                    FunSpec
+                        .getterBuilder()
+                        .addStatement(
+                            format = "return %S",
+                            "tag",
+                        ).build(),
+                ).build(),
+        ).addType(
+            childClass(
+                name = "Child",
+                parent = classNameOf("Source"),
+                extras = listOf(Prop("name")),
+            ),
+        ).build()
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludedAbstractProperty" to
+        "excludedAbstractProperty" labels
             sealedCopy(
                 sealedInterfaceParent(
-                    "Source",
-                    abstractProps = listOf(Prop("name"), Prop("count", INT, paramAnnotation = EXCLUDE)),
-                    children = listOf(childClass("Child", classNameOf("Source"), overrides = listOf(Prop("name"), Prop("count", INT)))),
+                    name = "Source",
+                    abstractProps =
+                        listOf(
+                            Prop("name"),
+                            Prop(
+                                name = "count",
+                                type = INT,
+                                paramAnnotation = EXCLUDE,
+                            ),
+                        ),
+                    children =
+                        listOf(
+                            childClass(
+                                name = "Child",
+                                parent = classNameOf("Source"),
+                                overrides =
+                                    listOf(
+                                        Prop("name"),
+                                        Prop(
+                                            name = "count",
+                                            type = INT,
+                                        ),
+                                    ),
+                            ),
+                        ),
                 ),
             ),
-        "excludeNoEffect" to sealedCopy(noEffectParent()),
+        "excludeNoEffect" labels sealedCopy(noEffectParent()),
     )

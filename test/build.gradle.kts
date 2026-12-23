@@ -25,13 +25,17 @@ android {
                 .toInt()
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
     }
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(
+        libs.versions.jvm
+            .get()
+            .toInt(),
+    )
 
     iosSimulatorArm64()
     jvm()
@@ -76,7 +80,10 @@ ksp {
     // before the copyTo / copyFrom / combineTo / copyMapping ValueClassMapping* sources can exercise
     // the generated wrap/unwrap defaults. Every other option stays at its default: this module is
     // the behavioural reference for cream out of the box.
-    arg("cream.autoValueClassMapping", "true")
+    arg(
+        "cream.autoValueClassMapping",
+        "true",
+    )
 }
 
 // ksp {
@@ -97,9 +104,7 @@ fun Project.setupKspForMultiplatformWorkaround() {
             // Disable only cream's redundant per-platform *main* generation; keep the *Test KSP tasks
             // alive so the kotest framework can generate its per-target spec launchers (required for
             // Kotest specs to start on native/Android, and harmless on JVM).
-            if (!name.contains("Test")) {
-                enabled = false
-            }
+            enabled = enabled && name.contains("Test")
         }
     }
 }

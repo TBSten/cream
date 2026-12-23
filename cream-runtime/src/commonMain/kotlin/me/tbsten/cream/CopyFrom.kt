@@ -5,7 +5,7 @@ import kotlin.reflect.KClass
 /**
  * Generate `<sources class>.copyTo<annotated by CopyFrom class>()` copy functions.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * sealed interface State {
@@ -25,7 +25,7 @@ import kotlin.reflect.KClass
  * ) = Success(...)
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **target-class constructor parameter** with [CopyFrom.Exclude] to drop its
  * `= this.<property>` auto-copy default. The matching parameter stays in the generated copy
@@ -46,14 +46,49 @@ import kotlin.reflect.KClass
  * @see CopyVisibility
  * @see DefaultCopyFunctionName
  */
-@Target(AnnotationTarget.CLASS, AnnotationTarget.TYPEALIAS)
+@Target(
+    AnnotationTarget.CLASS,
+    AnnotationTarget.TYPEALIAS,
+)
 public annotation class CopyFrom(
     vararg val sources: KClass<*>,
     val kdoc: KDoc = KDoc(),
     val visibility: CopyVisibility = CopyVisibility.INHERIT,
     val funName: String = DefaultCopyFunctionName,
 ) {
-    @Target(AnnotationTarget.VALUE_PARAMETER, AnnotationTarget.TYPE_PARAMETER)
+    /**
+     * Bind a target constructor parameter to a differently-named source property
+     * (**name mapping**).
+     *
+     * Place this annotation on a **target-class constructor parameter** and list the source-side
+     * property name(s) that can supply it. The parameter receives the `= this.<property>`
+     * auto-copy default even though the names differ.
+     *
+     * ## Example
+     *
+     * ```kt
+     * @CopyFrom(DataModel::class)
+     * data class DomainModel(
+     *     @CopyFrom.Map("dataId") val domainId: String,
+     * )
+     *
+     * data class DataModel(val dataId: String)
+     *
+     * // Generated:
+     * fun DataModel.copyToDomainModel(
+     *     domainId: String = this.dataId,  // dataId is mapped to domainId
+     * ): DomainModel = DomainModel(domainId = domainId)
+     * ```
+     *
+     * @property propertyNames The source-side property name(s) this constructor parameter is
+     *   supplied from.
+     * @see CopyFrom
+     * @see CopyFrom.Exclude
+     */
+    @Target(
+        AnnotationTarget.VALUE_PARAMETER,
+        AnnotationTarget.TYPE_PARAMETER,
+    )
     public annotation class Map(
         vararg val propertyNames: String,
     )
@@ -69,7 +104,7 @@ public annotation class CopyFrom(
      * Applying `@CopyFrom.Exclude` to a parameter that is not matched to any source property
      * has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyFrom(State::class)

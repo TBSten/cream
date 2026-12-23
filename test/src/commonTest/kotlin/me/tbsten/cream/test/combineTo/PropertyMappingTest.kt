@@ -5,7 +5,7 @@ import io.kotest.matchers.shouldBe
 
 class PropertyMappingTest :
     FreeSpec({
-        "simplePropertyNameMapping" {
+        "@CombineTo.Map で対応付けた、名前の異なるプロパティに値が引き継がれる" {
             val sourceA = MappingSourceA(sourcePropertyA = "Hello")
             val sourceB = MappingSourceB(sourcePropertyB = 42)
 
@@ -20,7 +20,7 @@ class PropertyMappingTest :
             result.normalProperty shouldBe "World"
         }
 
-        "multiplePropertyNamesMapping" {
+        "@CombineTo.Map に複数の名前を書くと、そのすべてのプロパティに同じ値が入る" {
             val source = MultiMappingSource(sourceName = "SharedValue")
             val sourceB = MultiMappingSourceB(otherProp = 100)
 
@@ -34,7 +34,7 @@ class PropertyMappingTest :
             result.otherProp shouldBe 100
         }
 
-        "mixedMappingWithDirectMatch" {
+        "同名のプロパティと @CombineTo.Map で対応付けたプロパティを、同時に引き継げる" {
             val sourceA = MixedMappingSourceA(directMatch = "Direct")
             val sourceB = MixedMappingSourceB(originalProperty = 999)
 
@@ -49,7 +49,7 @@ class PropertyMappingTest :
             result.extraProperty shouldBe true
         }
 
-        "mergeMappingWithDirectMatch" {
+        "同名のプロパティと @CombineTo.Map の対応付けが重なるとき、最後のコピー元の値が使われる" {
             val sourceA = MergeMappingSourceA(sourcePropertyA = "SourceA")
             val sourceB = MergeMappingSourceB(sourcePropertyB = "SourceB")
 

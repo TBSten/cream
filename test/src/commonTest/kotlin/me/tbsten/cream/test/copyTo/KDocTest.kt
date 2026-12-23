@@ -12,11 +12,19 @@ import io.kotest.matchers.shouldBe
  */
 class KDocTest :
     FreeSpec({
-        "copyToKDocTarget_behavesNormally_evenWhenKDocIsProvided" {
-            val source = KDocSource(shared = "value", onlyOnSource = 1)
+        "kdoc を指定しても、コピー関数の結果は変わらない" {
+            val source =
+                KDocSource(
+                    shared = "value",
+                    onlyOnSource = 1,
+                )
 
             val target = source.copyToKDocTarget(extra = 42)
 
-            target shouldBe KDocTarget(shared = "value", extra = 42)
+            target shouldBe
+                KDocTarget(
+                    shared = "value",
+                    extra = 42,
+                )
         }
     })

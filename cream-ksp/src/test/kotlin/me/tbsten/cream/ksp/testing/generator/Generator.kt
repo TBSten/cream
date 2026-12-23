@@ -9,9 +9,8 @@ import io.kotest.property.Arb
  *   example / snapshot tests. Must stay stable across runs (no randomness, stable order).
  * - [arb] — a kotest [Arb] for property-based tests.
  *
- * The DSL entry point [generator] lives in `GeneratorBuilder.kt`; combinators ([map], [orNull],
- * [Generator.Companion.list], [toGenerator]) live in `GeneratorUtility.kt` and build their results
- * through the [generator] DSL.
+ * Build one with the [generator] DSL or [toGenerator]; combine and transform existing ones with the
+ * functions in `testing/generator/util/`.
  */
 internal interface Generator<Value> {
     fun representativeValues(): Sequence<GeneratorValue<Value>>

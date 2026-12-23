@@ -5,7 +5,7 @@ import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 class ObjectTargetTest :
     FreeSpec({
-        "combineToObject" {
+        "コピー先が object のとき、そのシングルトンのインスタンスが返る" {
             val sourceA = ObjectSourceA(propertyA = "test")
             val sourceB = ObjectSourceB(propertyB = 42)
 
