@@ -5,7 +5,7 @@ import kotlin.reflect.KClass
 /**
  * Generate `<annotated by CombineTo class>.copyTo<targets class>()` copy functions that combine properties from multiple source classes.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @CombineTo(SuccessState::class)
@@ -33,7 +33,7 @@ import kotlin.reflect.KClass
  * ): SuccessState = SuccessState(...)
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **source-class property** with [CombineTo.Exclude] to drop its
  * `= this.<property>` (or `= sourceParam.<property>`) auto-copy default. The matching parameter
@@ -73,7 +73,7 @@ public annotation class CombineTo(
      * name(s) it should supply. Those parameters receive the `= this.<property>` (or
      * `= sourceParam.<property>`) auto-copy default even though the names differ.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CombineTo(TargetState::class)
@@ -118,7 +118,7 @@ public annotation class CombineTo(
      * Applying `@CombineTo.Exclude` to a property that is not matched to any target parameter
      * has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CombineTo(SuccessState::class)

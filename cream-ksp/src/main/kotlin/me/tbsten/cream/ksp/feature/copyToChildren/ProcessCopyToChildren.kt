@@ -119,8 +119,8 @@ private fun warnIneffectiveCopyToChildrenExcludes(sourceSealedClass: KSClassDecl
         .filter { it.annotationsOf(CopyToChildren.Exclude::class).any() }
         .forEach { prop ->
             logger.warn(
-                "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
-                prop,
+                message = "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
+                symbol = prop,
             )
         }
 }

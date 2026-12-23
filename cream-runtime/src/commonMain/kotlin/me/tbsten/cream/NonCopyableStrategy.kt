@@ -12,7 +12,7 @@ package me.tbsten.cream
  * The three strategies differ in **what cream emits for the non-copyable branches**
  * and, for [RETURN_NULL], in the return type of the generated function.
  *
- * # Example
+ * ## Example
  *
  * Given:
  *
@@ -39,7 +39,7 @@ public enum class NonCopyableStrategy {
      * This is the default because silent fallbacks for non-data classes are usually a
      * design mistake the author should see early.
      *
-     * # Generated code
+     * ## Generated code
      *
      * Nothing — the build fails at KSP time with a message like:
      *
@@ -65,7 +65,7 @@ public enum class NonCopyableStrategy {
      * because the non-copyable subtype has no per-instance state worth updating
      * (e.g. a `data object` representing an "empty" state).
      *
-     * # Generated code
+     * ## Generated code
      *
      * ```kt
      * public fun MyState.copy(
@@ -87,7 +87,7 @@ public enum class NonCopyableStrategy {
      * negative outcome (e.g. "I tried to update, but this state can't be updated;
      * decide what to do") rather than silently no-op'ing.
      *
-     * # Generated code
+     * ## Generated code
      *
      * ```kt
      * public fun MyState.copy(

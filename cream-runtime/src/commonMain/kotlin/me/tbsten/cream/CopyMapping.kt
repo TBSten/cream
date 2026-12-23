@@ -8,7 +8,7 @@ import kotlin.reflect.KClass
  * This is useful when you want to generate copy functions between library classes
  * that you cannot modify directly.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * // in library X
@@ -34,7 +34,7 @@ import kotlin.reflect.KClass
  * ): LibYModel = ...
  * ```
  *
- * # Property Mapping
+ * ## Property Mapping
  *
  * Use the `properties` parameter to map properties with different names:
  *
@@ -53,7 +53,7 @@ import kotlin.reflect.KClass
  * ): LibYModel = ...
  * ```
  *
- * # Excluding auto-copy defaults
+ * ## Excluding auto-copy defaults
  *
  * Use the `excludes` parameter to remove the auto-copy default of generated parameters.
  * Each entry names a generated parameter — i.e. a **target-side** property name (consistent
@@ -80,7 +80,7 @@ import kotlin.reflect.KClass
  * [CopyMapping.Map] excludes the source-side parameter in the reverse function; entries
  * without a mapping (same-named shared properties) apply as-is.
  *
- * # Bidirectional Mapping
+ * ## Bidirectional Mapping
  *
  * Set `canReverse = true` to generate copy functions in both directions:
  *
@@ -151,7 +151,7 @@ public annotation class CopyMapping(
      *
      * This allows you to map properties with different names when generating copy functions.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyMapping(

@@ -94,8 +94,8 @@ private fun generateSealedCopyFunctions(annotated: KSAnnotated) {
     if (viaErrors.isNotEmpty()) {
         viaErrors.forEach {
             logger.error(
-                it.message,
-                it.node,
+                message = it.message,
+                symbol = it.node,
             )
         }
         return
@@ -165,8 +165,8 @@ private fun warnIneffectiveSealedCopyExcludes(sealedClass: KSClassDeclaration) {
         .filter { it.annotationsOf(SealedCopy.Exclude::class).any() }
         .forEach { prop ->
             logger.warn(
-                "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
-                prop,
+                message = "@Exclude on '${prop.simpleName.asString()}' has no effect: not a matched property",
+                symbol = prop,
             )
         }
 }

@@ -5,7 +5,7 @@ package me.tbsten.cream
  * declared on the sealed parent and keeps the concrete subtype: `when (this)` dispatches
  * to each subtype's own `copy(...)`, so a `Loading` stays a `Loading`.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @SealedCopy
@@ -31,7 +31,7 @@ package me.tbsten.cream
  * }
  * ```
  *
- * # Difference from [CopyToChildren]
+ * ## Difference from [CopyToChildren]
  *
  * - `@CopyToChildren` — the caller picks which subtype to **produce**: one function per child,
  *   returning that child (`MyState.copyToMyStateLoading(...): MyState.Loading`). Use it for
@@ -41,14 +41,14 @@ package me.tbsten.cream
  *
  * Both annotations may coexist on the same sealed type.
  *
- * # Difference from Arrow Optics
+ * ## Difference from Arrow Optics
  *
  * Arrow Optics's `@optics` generates composable `Lens` / `Prism` values — powerful when you
  * chain many independent updates, but it adds the Arrow runtime and optics-style call sites.
  * `@SealedCopy` emits a plain Kotlin extension that reads like an ordinary `copy(...)` — no
  * extra DSL, no extra dependency.
  *
- * # NonCopyableStrategy
+ * ## NonCopyableStrategy
  *
  * Not every subtype has a `copy(...)` to delegate to:
  *
@@ -67,7 +67,7 @@ package me.tbsten.cream
  *
  * See each [NonCopyableStrategy] entry's KDoc for the concrete generated code.
  *
- * # Multiple annotations
+ * ## Multiple annotations
  *
  * `@SealedCopy` is `@Repeatable`. Stack multiple annotations to generate variants
  * with different [funName] and/or [nonCopyableStrategy]:
@@ -78,7 +78,7 @@ package me.tbsten.cream
  * sealed interface MyState { /* ... */ }
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * [SealedCopy.Exclude] on an abstract property removes its `= this.<property>` default, so the
  * caller must pass that parameter explicitly. See [SealedCopy.Exclude] for an example.
@@ -130,7 +130,7 @@ public annotation class SealedCopy(
      * and every parameter must be bound or defaulted. A gap is a compile-time error — never a
      * silently mis-generated function.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @SealedCopy
@@ -170,7 +170,7 @@ public annotation class SealedCopy(
      *
      * This mirrors `@CopyTo.Map` / `@CopyFrom.Map` and the other annotations' `.Map`.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @SealedCopy.Via
@@ -203,7 +203,7 @@ public annotation class SealedCopy(
      * Applying `@SealedCopy.Exclude` to a property that does not appear in the generated
      * function's parameter list has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @SealedCopy

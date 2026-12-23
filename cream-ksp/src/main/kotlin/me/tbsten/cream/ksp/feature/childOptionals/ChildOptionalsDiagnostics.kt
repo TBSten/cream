@@ -24,11 +24,12 @@ internal fun KSPLogger.warnChildOptionalsUnpinnedTypeParameters(
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     val parentName = parent.qualifiedName?.asString() ?: parent.simpleName.asString()
     warn(
-        "@$annotationName skipped property $displayName: its type references type parameter(s) " +
-            "${unpinnedNames.joinToString(", ")} not pinned by the sealed parent $parentName, so no accessor " +
-            "can be generated for it. Pin the type parameter on $parentName (e.g. `Child<T> : Parent<T>`) " +
-            "to include it.",
-        property,
+        message =
+            "@$annotationName skipped property $displayName: its type references type parameter(s) " +
+                "${unpinnedNames.joinToString(", ")} not pinned by the sealed parent $parentName, so no accessor " +
+                "can be generated for it. Pin the type parameter on $parentName (e.g. `Child<T> : Parent<T>`) " +
+                "to include it.",
+        symbol = property,
     )
 }
 
@@ -41,8 +42,8 @@ internal fun KSPLogger.warnChildOptionalsUnpinnedTypeParameters(
 internal fun KSPLogger.warnChildOptionalsExcludeHasNoEffect(property: KSPropertyDeclaration) {
     val displayName = property.qualifiedName?.asString() ?: property.simpleName.asString()
     warn(
-        "@Exclude on '$displayName' has no effect: it is not swept into a @$annotationName-generated accessor.",
-        property,
+        message = "@Exclude on '$displayName' has no effect: it is not swept into a @$annotationName-generated accessor.",
+        symbol = property,
     )
 }
 

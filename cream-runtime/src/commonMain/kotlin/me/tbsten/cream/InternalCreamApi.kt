@@ -4,7 +4,7 @@ package me.tbsten.cream
  * Marks a declaration that is `public` only for cream.kt's internal use. Using it directly is not
  * recommended, so doing it anyway requires an explicit opt-in.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @InternalCreamApi

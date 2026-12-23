@@ -8,7 +8,7 @@ import kotlin.reflect.KClass
  * This is the inverse of [CombineTo]: while [CombineTo] is placed on source classes pointing to targets,
  * [CombineFrom] is placed on the target class pointing to sources.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * data class LoadingState(
@@ -35,7 +35,7 @@ import kotlin.reflect.KClass
  * ): SuccessState = SuccessState(...)
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **target-class constructor parameter** with [CombineFrom.Exclude] to drop its
  * `= this.<property>` (or `= sourceParam.<property>`) auto-copy default. The matching parameter
@@ -78,7 +78,7 @@ public annotation class CombineFrom(
      * It may also be placed on a **source-class constructor parameter**, in which case it lists the
      * target-side parameter name(s) instead. The target-side placement takes precedence.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * data class SourceA(val sourceProperty: String)
@@ -126,7 +126,7 @@ public annotation class CombineFrom(
      * Applying `@CombineFrom.Exclude` to a parameter that is not matched to any source property
      * has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CombineFrom(LoadingState::class, SuccessAction::class)

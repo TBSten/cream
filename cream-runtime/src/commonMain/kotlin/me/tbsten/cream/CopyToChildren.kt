@@ -6,7 +6,7 @@ package me.tbsten.cream
  * type these are its direct children; for nested hierarchies the generation recurses
  * through any intermediate sealed *types* (not just the direct children).
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * @CopyToChildren
@@ -28,7 +28,7 @@ package me.tbsten.cream
  * ): UiState.Success = /* ... */
  * ```
  *
- * # Difference from [SealedCopy]
+ * ## Difference from [SealedCopy]
  *
  * `@SealedCopy` generates a single type-preserving extension on the sealed parent
  * (`UiState.copy(...): UiState`) that dispatches to each subtype's own `copy`. Use
@@ -41,14 +41,14 @@ package me.tbsten.cream
  *
  * Both annotations may coexist on the same sealed type when both shapes are useful.
  *
- * # Map
+ * ## Map
  *
  * Annotate a **property declared on the sealed parent** with [CopyToChildren.Map] to bind it to
  * differently-named constructor parameters of the children. The mapped parameter receives the
  * `= this.<property>` auto-copy default even though the names differ. This affects only the
  * `@CopyToChildren`-generated functions. See [CopyToChildren.Map] for details and an example.
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **property declared on the sealed parent** with [CopyToChildren.Exclude] to drop its
  * `= this.<property>` auto-copy default. The matching parameter becomes required at the call site
@@ -104,7 +104,7 @@ public annotation class CopyToChildren(
      * matches no child constructor parameter simply has no effect (that child's parameters keep
      * their usual matching).
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyToChildren
@@ -158,7 +158,7 @@ public annotation class CopyToChildren(
      * Applying `@CopyToChildren.Exclude` to a property that does not appear in any
      * generated per-child function's parameter list has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyToChildren

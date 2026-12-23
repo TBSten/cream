@@ -5,7 +5,7 @@ import kotlin.reflect.KClass
 /**
  * Generate `<sources class>.copyTo<annotated by CopyFrom class>()` copy functions.
  *
- * # Example
+ * ## Example
  *
  * ```kt
  * sealed interface State {
@@ -25,7 +25,7 @@ import kotlin.reflect.KClass
  * ) = Success(...)
  * ```
  *
- * # Exclude
+ * ## Exclude
  *
  * Annotate a **target-class constructor parameter** with [CopyFrom.Exclude] to drop its
  * `= this.<property>` auto-copy default. The matching parameter stays in the generated copy
@@ -64,7 +64,7 @@ public annotation class CopyFrom(
      * property name(s) that can supply it. The parameter receives the `= this.<property>`
      * auto-copy default even though the names differ.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyFrom(DataModel::class)
@@ -104,7 +104,7 @@ public annotation class CopyFrom(
      * Applying `@CopyFrom.Exclude` to a parameter that is not matched to any source property
      * has no effect and emits a KSP warning.
      *
-     * # Example
+     * ## Example
      *
      * ```kt
      * @CopyFrom(State::class)
