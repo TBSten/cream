@@ -9,6 +9,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun deprecated(
@@ -86,7 +87,7 @@ private fun deprecatedScenario(vararg children: TypeSpec): SnapshotScenario =
  */
 internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "deprecatedProperty" to
+        "deprecatedProperty" labels
             deprecatedScenario(
                 childWithDeprecatedProp(
                     name = "Child",
@@ -94,7 +95,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                     propertyDeprecation = deprecated("use new instead"),
                 ),
             ),
-        "deprecatedChildClass" to
+        "deprecatedChildClass" labels
             deprecatedScenario(
                 childWithDeprecatedProp(
                     name = "Legacy",
@@ -102,7 +103,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                     classDeprecation = deprecated("legacy state"),
                 ),
             ),
-        "deprecatedLevelError" to
+        "deprecatedLevelError" labels
             deprecatedScenario(
                 childWithDeprecatedProp(
                     name = "Child",
@@ -116,7 +117,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
             ),
         // Merged accessor: the first deprecation in branch order wins (Child1 is not deprecated,
         // Child2's property is — its message lands on the shared accessor).
-        "mergedFirstDeprecationWins" to
+        "mergedFirstDeprecationWins" labels
             deprecatedScenario(
                 childWithDeprecatedProp(
                     name = "Child1",

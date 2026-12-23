@@ -15,6 +15,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /** 同じプロパティに `@CopyTo.Map` と `@CopyTo.Exclude` の両方が付いた `Source`。 */
@@ -56,7 +57,7 @@ private fun mapAndExcludeOwner(): TypeSpec =
 internal fun excludeScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     return Generator.snapshotScenarios(
-        "excludedProperty" to
+        "excludedProperty" labels
             copyTo(
                 source =
                     dataClass(
@@ -78,7 +79,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                         ),
                     ),
             ),
-        "excludeNoEffect" to
+        "excludeNoEffect" labels
             copyTo(
                 source =
                     dataClass(
@@ -96,7 +97,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                         Prop("name"),
                     ),
             ),
-        "genericExclude" to
+        "genericExclude" labels
             copyTo(
                 source =
                     dataClass(
@@ -120,7 +121,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                         typeVariables = listOf(t),
                     ),
             ),
-        "nullableExclude" to
+        "nullableExclude" labels
             copyTo(
                 source =
                     dataClass(
@@ -140,7 +141,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                         ),
                     ),
             ),
-        "allParamsExcluded" to
+        "allParamsExcluded" labels
             copyTo(
                 source =
                     dataClass(
@@ -165,7 +166,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> {
                         ),
                     ),
             ),
-        "mapAndExclude" to
+        "mapAndExclude" labels
             copyTo(
                 source = mapAndExcludeOwner(),
                 target =

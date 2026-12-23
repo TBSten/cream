@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -41,14 +42,14 @@ private fun singlePropScenario(prop: Prop): SnapshotScenario =
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to
+        "zeroProps" labels
             combineFrom(
                 target = clazz("Target"),
                 clazz("SourceA"),
                 clazz("SourceB"),
             ),
-        "stringProp" to singlePropScenario(Prop("name")),
-        "mixedPrimitives" to
+        "stringProp" labels singlePropScenario(Prop("name")),
+        "mixedPrimitives" labels
             combineFrom(
                 target =
                     dataClass(
@@ -87,21 +88,21 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "nullableProp" to
+        "nullableProp" labels
             singlePropScenario(
                 Prop(
                     name = "name",
                     type = STRING.copy(nullable = true),
                 ),
             ),
-        "collectionProp" to
+        "collectionProp" labels
             singlePropScenario(
                 Prop(
                     name = "tags",
                     type = LIST.parameterizedBy(STRING),
                 ),
             ),
-        "customTypeProp" to
+        "customTypeProp" labels
             combineFrom(
                 target =
                     dataClass(

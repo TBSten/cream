@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> {
@@ -37,7 +38,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
             ),
         )
     return Generator.snapshotScenarios(
-        "stackedAnnotations" to
+        "stackedAnnotations" labels
             SnapshotScenario(
                 dataClass(
                     name = "Target",
@@ -51,7 +52,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                 sourceA,
                 sourceB,
             ),
-        "stackedAnnotationsSameFunName" to
+        "stackedAnnotationsSameFunName" labels
             SnapshotScenario(
                 dataClass(
                     name = "Target",
@@ -80,7 +81,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
             ),
         // Each stacked occurrence combines a DISTINCT pair of sources under its own funName, so the
         // two generated functions are independent combines (not just single-source overloads).
-        "stackedAnnotationsDistinctFunNames" to
+        "stackedAnnotationsDistinctFunNames" labels
             SnapshotScenario(
                 dataClass(
                     name = "Target",
@@ -116,7 +117,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                 sourceC,
                 sourceD,
             ),
-        "duplicateOccurrenceRejected" to
+        "duplicateOccurrenceRejected" labels
             SnapshotScenario(
                 dataClass(
                     name = "Target",
@@ -129,7 +130,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
                     .withCombineFrom(classNameOf("SourceA")),
                 sourceA,
             ),
-        "duplicateSourceWithinOccurrence" to
+        "duplicateSourceWithinOccurrence" labels
             SnapshotScenario(
                 dataClass(
                     name = "Target",

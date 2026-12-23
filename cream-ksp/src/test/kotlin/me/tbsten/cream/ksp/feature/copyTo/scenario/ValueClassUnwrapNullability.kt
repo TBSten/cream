@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -24,7 +25,7 @@ private val NULLABLE_STRING = STRING.copy(nullable = true)
 internal fun valueClassUnwrapNullabilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // DomainId -> String?: the non-null unwrap upcasts into the nullable parameter.
-        "unwrapIntoNullableTarget" to
+        "unwrapIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -46,7 +47,7 @@ internal fun valueClassUnwrapNullabilityScenarios(): Generator<SnapshotScenario>
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId? -> String?: id gets `= this.id?.value`.
-        "unwrapFromNullableSourceIntoNullableTarget" to
+        "unwrapFromNullableSourceIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -68,7 +69,7 @@ internal fun valueClassUnwrapNullabilityScenarios(): Generator<SnapshotScenario>
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId? -> String (non-null): `this.id?.value` is nullable, id stays required + warning.
-        "unwrapFromNullableSourceIntoNonNullTarget" to
+        "unwrapFromNullableSourceIntoNonNullTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -87,7 +88,7 @@ internal fun valueClassUnwrapNullabilityScenarios(): Generator<SnapshotScenario>
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId(value: String?) -> String?: unwrapping yields the nullable underlying, `= this.id.value`.
-        "unwrapNullableUnderlyingIntoNullableTarget" to
+        "unwrapNullableUnderlyingIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -115,7 +116,7 @@ internal fun valueClassUnwrapNullabilityScenarios(): Generator<SnapshotScenario>
             ),
         // DomainId(value: String?) -> String (non-null): the unwrapped value is nullable, id stays
         // required + warning.
-        "unwrapNullableUnderlyingIntoNonNullTarget" to
+        "unwrapNullableUnderlyingIntoNonNullTarget" labels
             copyTo(
                 source =
                     dataClass(

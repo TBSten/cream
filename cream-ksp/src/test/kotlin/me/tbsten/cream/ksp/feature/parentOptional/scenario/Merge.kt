@@ -10,6 +10,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /**
@@ -129,7 +130,7 @@ private fun diamondLeaf(): TypeSpec =
 
 internal fun mergeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "twoChildrenMerged" to
+        "twoChildrenMerged" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -152,7 +153,7 @@ internal fun mergeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mergeAcrossIntermediateAncestors" to
+        "mergeAcrossIntermediateAncestors" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Root",
@@ -179,6 +180,6 @@ internal fun mergeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "subtypeChildrenMostDerivedFirst" to SnapshotScenario(subtypeChildrenHierarchy()),
-        "diamondChildOfTwoSealedInterfaces" to SnapshotScenario(diamondHierarchy()),
+        "subtypeChildrenMostDerivedFirst" labels SnapshotScenario(subtypeChildrenHierarchy()),
+        "diamondChildOfTwoSealedInterfaces" labels SnapshotScenario(diamondHierarchy()),
     )

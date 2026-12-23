@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val EXCLUDE = AnnotationSpec.builder(ChildOptionals.Exclude::class).build()
@@ -68,7 +69,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // One excluded property is dropped entirely (no accessor) while its non-excluded sibling
         // still generates one.
-        "singleExcludedPropertySkipped" to
+        "singleExcludedPropertySkipped" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -95,7 +96,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
             ),
         // Two children share the `message` name; excluding one contributor drops just its `is`
         // branch from the merged accessor while the other child still contributes.
-        "excludedContributorDroppedFromMerge" to
+        "excludedContributorDroppedFromMerge" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -123,7 +124,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
             ),
         // Every contributor to the `token` name is excluded, so no `token` accessor is generated at
         // all; the leaves' other properties still generate.
-        "allContributorsExcludedNoAccessor" to
+        "allContributorsExcludedNoAccessor" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -159,7 +160,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
         // @ChildOptionals.Exclude on a property whose enclosing class is NOT part of any
         // @ChildOptionals hierarchy removes nothing -> KSP warning (pinned in Output:Console). The
         // sealed parent's own sweep still generates `data`.
-        "excludeNoEffectWarns" to
+        "excludeNoEffectWarns" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(
@@ -185,5 +186,5 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "parentOptionalOverridesExclude" to parentOptionalOverridesExcludeScenario(),
+        "parentOptionalOverridesExclude" labels parentOptionalOverridesExcludeScenario(),
     )

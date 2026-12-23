@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /** A non-`data class` child that delegates via `@SealedCopy.Via`, accepting every abstract property by name. */
@@ -103,7 +104,7 @@ private fun mappedRenamedChild(
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "mappedNonDataChild" to
+        "mappedNonDataChild" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -122,7 +123,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mappedAmongDataChildren" to
+        "mappedAmongDataChildren" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -148,7 +149,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
             ),
         // The delegate accepts a differently-named parameter for one abstract property (`label` -> `newLabel`),
         // exercising the fix for the infinitely-recursing subset-signature delegate (issue #162).
-        "mappedRenamedSubsetChild" to
+        "mappedRenamedSubsetChild" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",

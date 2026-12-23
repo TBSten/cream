@@ -11,6 +11,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun pinnedHierarchy(
@@ -98,14 +99,14 @@ private fun genericLeafUnderIndirectAncestorHierarchy(): List<TypeSpec> {
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "directPinnedTypeParam" to
+        "directPinnedTypeParam" labels
             SnapshotScenario(
                 pinnedHierarchy(
                     parentParam = TypeVariableName("T"),
                     childParam = TypeVariableName("E"),
                 ),
             ),
-        "boundedTypeParam" to
+        "boundedTypeParam" labels
             SnapshotScenario(
                 pinnedHierarchy(
                     parentParam =
@@ -123,7 +124,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
         // A type parameter with TWO upper bounds cannot be declared inline on the generated
         // accessor — it needs a `where` clause on the extension *property* (valid Kotlin, but
         // easy to regress), so this pins the rendered `where T : Comparable<T>, T : CharSequence`.
-        "multiBoundWhereClause" to
+        "multiBoundWhereClause" labels
             SnapshotScenario(
                 pinnedHierarchy(
                     parentParam =
@@ -140,6 +141,6 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "chainedTypeParamRejected" to SnapshotScenario(chainedHierarchy()),
-        "genericLeafUnderIndirectAncestor" to SnapshotScenario(genericLeafUnderIndirectAncestorHierarchy()),
+        "chainedTypeParamRejected" labels SnapshotScenario(chainedHierarchy()),
+        "genericLeafUnderIndirectAncestor" labels SnapshotScenario(genericLeafUnderIndirectAncestorHierarchy()),
     )

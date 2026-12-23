@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -22,7 +23,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // SourceA `id: String` -> Target `id: DomainId`: `= DomainId(this.id)` when SourceA is the
         // receiver, `= DomainId(sourceA.id)` in the SourceB-receiver function.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             combineFrom(
                 target =
                     dataClass(
@@ -44,7 +45,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // @CombineFrom.Map("rawId") on the target parameter renames AND the types differ by the
         // value class: the `.Map` resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "mapRenamedWrap" to
+        "mapRenamedWrap" labels
             combineFrom(
                 target =
                     dataClass(

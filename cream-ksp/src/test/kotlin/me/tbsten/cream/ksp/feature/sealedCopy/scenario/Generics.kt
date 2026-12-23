@@ -16,6 +16,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun genericHierarchy(typeVariable: TypeVariableName): TypeSpec {
@@ -153,8 +154,8 @@ private fun multiTypeParamHierarchy(): TypeSpec {
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sharedTypeParam" to sealedCopy(genericHierarchy(TypeVariableName("T"))),
-        "boundedTypeParam" to
+        "sharedTypeParam" labels sealedCopy(genericHierarchy(TypeVariableName("T"))),
+        "boundedTypeParam" labels
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
@@ -163,8 +164,8 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "extraTypeParamStarProjected" to sealedCopy(extraTypeParamHierarchy()),
-        "varianceOutTypeParam" to
+        "extraTypeParamStarProjected" labels sealedCopy(extraTypeParamHierarchy()),
+        "varianceOutTypeParam" labels
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
@@ -173,7 +174,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "multipleBoundsWhere" to
+        "multipleBoundsWhere" labels
             sealedCopy(
                 genericHierarchy(
                     TypeVariableName(
@@ -183,6 +184,6 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "concreteFixedTypeParam" to sealedCopy(concreteFixedHierarchy()),
-        "multiTypeParamParent" to sealedCopy(multiTypeParamHierarchy()),
+        "concreteFixedTypeParam" labels sealedCopy(concreteFixedHierarchy()),
+        "multiTypeParamParent" labels sealedCopy(multiTypeParamHierarchy()),
     )

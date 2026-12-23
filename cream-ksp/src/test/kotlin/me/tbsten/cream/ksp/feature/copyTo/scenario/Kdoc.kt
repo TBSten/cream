@@ -6,6 +6,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun kdocValue(
@@ -38,7 +39,7 @@ private fun kdocValue(
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to
+        "description" labels
             copyTo(
                 source =
                     dataClass(
@@ -52,7 +53,7 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
                     ),
                 kdoc = kdocValue("Custom description for the copy function."),
             ),
-        "descriptionAndExamples" to
+        "descriptionAndExamples" labels
             copyTo(
                 source =
                     dataClass(
@@ -70,7 +71,7 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
                         "# Recommended\n\nval target = source.copyToTarget()",
                     ),
             ),
-        "examplesOnly" to
+        "examplesOnly" labels
             copyTo(
                 source =
                     dataClass(
@@ -88,7 +89,7 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
                         "val target = source.copyToTarget()",
                     ),
             ),
-        "multipleExamples" to
+        "multipleExamples" labels
             copyTo(
                 source =
                     dataClass(
@@ -107,7 +108,7 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
                         "# Reuse\n\nval b = source.copyToTarget()",
                     ),
             ),
-        "multilineDescription" to
+        "multilineDescription" labels
             copyTo(
                 source =
                     dataClass(

@@ -10,6 +10,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun objectHierarchy(): TypeSpec =
@@ -76,17 +77,17 @@ private fun mixedNonCopyableHierarchy(): TypeSpec =
 
 internal fun nonCopyableStrategyScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "errorRejectsObject" to sealedCopy(objectHierarchy()),
-        "returnAsIsObject" to
+        "errorRejectsObject" labels sealedCopy(objectHierarchy()),
+        "returnAsIsObject" labels
             sealedCopy(
                 sealedParent = objectHierarchy(),
                 nonCopyableStrategy = NonCopyableStrategy.RETURN_AS_IS,
             ),
-        "returnNullObject" to
+        "returnNullObject" labels
             sealedCopy(
                 sealedParent = objectHierarchy(),
                 nonCopyableStrategy = NonCopyableStrategy.RETURN_NULL,
             ),
-        "nonDataClassRejected" to sealedCopy(nonDataClassHierarchy()),
-        "mixedNonCopyableRejected" to sealedCopy(mixedNonCopyableHierarchy()),
+        "nonDataClassRejected" labels sealedCopy(nonDataClassHierarchy()),
+        "mixedNonCopyableRejected" labels sealedCopy(mixedNonCopyableHierarchy()),
     )

@@ -165,7 +165,7 @@ your feature. Conventions, learned the hard way:
     DOES have `visibility` (every other cream annotation does too) — keep the full family. A stale profile
     claimed `@CombineMapping` had none; the live runtime is the source of truth.
 - Family functions are `internal fun <family>Scenarios(): Generator<SnapshotScenario>`, returning
-  `Generator.snapshotScenarios("caseName" to <anno>(...), …)`. Family-specific helpers are `private`.
+  `Generator.snapshotScenarios("caseName" labels <anno>(...), …)`. Family-specific helpers are `private`.
 - **Reuse the poet builders** unchanged: `classNameOf`, `Prop`, `clazz`, `dataClass`,
   `sealedInterface`, `asInner`, `containing`, `classWithNested`, `SnapshotScenario`,
   `snapshotScenarios` (all in `testing/poet/`).

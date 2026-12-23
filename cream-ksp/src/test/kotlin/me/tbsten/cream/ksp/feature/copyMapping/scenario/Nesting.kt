@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun nestingScenarios(): Generator<SnapshotScenario> {
@@ -25,7 +26,7 @@ internal fun nestingScenarios(): Generator<SnapshotScenario> {
             ),
         )
     return Generator.snapshotScenarios(
-        "sourceNestedInOuter" to
+        "sourceNestedInOuter" labels
             SnapshotScenario(
                 mappingHolder().withCopyMapping(
                     source =
@@ -41,7 +42,7 @@ internal fun nestingScenarios(): Generator<SnapshotScenario> {
                 ),
                 target,
             ),
-        "targetNestedInOuter" to
+        "targetNestedInOuter" labels
             SnapshotScenario(
                 mappingHolder().withCopyMapping(
                     source = classNameOf("Source"),
@@ -57,7 +58,7 @@ internal fun nestingScenarios(): Generator<SnapshotScenario> {
                     target,
                 ),
             ),
-        "bothNestedInSameOuter" to
+        "bothNestedInSameOuter" labels
             SnapshotScenario(
                 mappingHolder().withCopyMapping(
                     source =

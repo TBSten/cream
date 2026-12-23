@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
@@ -60,7 +61,7 @@ private fun childWithRawParam(
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // Parent `id: String` -> child ctor param `id: DomainId`: id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             copyToChildren(
                 sealedParent =
                     sealedInterfaceParent(
@@ -81,7 +82,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                 valueClass("DomainId"),
             ),
         // Parent `id: DomainId` -> child ctor param `id: String`: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
+        "unwrapFromValueClass" labels
             copyToChildren(
                 sealedParent =
                     sealedInterfaceParent(
@@ -108,7 +109,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                 valueClass("DomainId"),
             ),
         // Parent `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
-        "underlyingTypeMismatch" to
+        "underlyingTypeMismatch" labels
             copyToChildren(
                 sealedParent =
                     sealedInterfaceParent(
@@ -137,7 +138,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
         // @CopyToChildren.Exclude on the parent property wins over the conversion: the child ctor
         // param stays required, no default, and NO "@Exclude ... has no effect" warning
         // (suppressing a conversion default IS effective).
-        "excludeSuppressesConversion" to
+        "excludeSuppressesConversion" labels
             copyToChildren(
                 sealedParent =
                     sealedInterfaceParent(

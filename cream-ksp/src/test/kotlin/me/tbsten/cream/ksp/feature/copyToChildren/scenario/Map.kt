@@ -15,6 +15,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun mapAnno(vararg targetPropertyNames: String): AnnotationSpec =
@@ -135,7 +136,7 @@ private fun mapAndExcludeParent(): TypeSpec =
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyMapping" to
+        "propertyMapping" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -165,7 +166,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -195,7 +196,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -224,7 +225,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mapToDifferentNamePerChild" to
+        "mapToDifferentNamePerChild" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -268,5 +269,5 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mapAndExclude" to copyToChildren(mapAndExcludeParent()),
+        "mapAndExclude" labels copyToChildren(mapAndExcludeParent()),
     )

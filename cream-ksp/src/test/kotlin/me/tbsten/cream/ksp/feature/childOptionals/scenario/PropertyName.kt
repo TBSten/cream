@@ -9,6 +9,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /**
@@ -19,7 +20,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // The template renames every swept accessor at once; same-name contributions still merge
         // because they resolve to the same name.
-        "sweepWideTemplate" to
+        "sweepWideTemplate" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(
@@ -52,7 +53,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                 propertyName = defaultAccessorPropertyNamePlus("OrNull"),
             ),
         // A property's own propertyName wins over the sweep-wide template.
-        "propertyOverridesSweepTemplate" to
+        "propertyOverridesSweepTemplate" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(
@@ -82,7 +83,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
             ),
         // A bare @ParentOptional inside a sweep leaves every argument unset, so the sweep's
         // template AND its visibility both still apply to that property's accessor.
-        "bareParentOptionalInheritsSweepArguments" to
+        "bareParentOptionalInheritsSweepArguments" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(
@@ -111,7 +112,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
             ),
         // The parent-visible filter compares the RESOLVED name: a swept override normally gets no
         // accessor (the member wins), but the template renames it away from the member, so it does.
-        "templateRenamesAwayFromParentMember" to
+        "templateRenamesAwayFromParentMember" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(

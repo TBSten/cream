@@ -7,7 +7,7 @@ directory order, so keep it stable.
 
 Each family file is `scenario/<Family>.kt`, package `…feature.<name>.scenario`, exposing
 `internal fun <family>Scenarios(): Generator<SnapshotScenario>` =
-`Generator.snapshotScenarios("case" to <anno>(...), …)`.
+`Generator.snapshotScenarios("case" labels <anno>(...), …)`.
 
 ## 00 sourceKind — kind of the receiver/source declaration
 Vary the source's declaration kind; target fixed. Cases: `valueClassSource` (`@JvmInline value class`),
@@ -52,7 +52,7 @@ a 3rd declaration).
   is illegal Kotlin (`Data class must have at least one primary constructor parameter`), so a data-class
   zeroProps freezes a *kotlinc input error* (the error-provenance trap), not cream's zero-param copy fn.
   copyTo/copyFrom/copyMapping all shipped this bug; sealedCopy/combineMapping avoided it via plain
-  classes / `noAbstractProperties`. `"zeroProps" to copyTo(clazz("Source"), clazz("Target"))`.
+  classes / `noAbstractProperties`. `"zeroProps" labels copyTo(clazz("Source"), clazz("Target"))`.
 
 ## 06 matching — property matching / type compatibility
 `findMatchedProperty` + type compatibility; data class fixed. Case: `typeIncompatible` (same name,

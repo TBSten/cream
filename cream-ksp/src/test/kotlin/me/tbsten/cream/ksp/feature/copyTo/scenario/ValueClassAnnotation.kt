@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -23,7 +24,7 @@ internal fun valueClassAnnotationScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // @CopyTo.Map renames rawId -> id AND the types differ by the value class: the `.Map`
         // resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "mapRenamedWrap" to
+        "mapRenamedWrap" labels
             copyTo(
                 source =
                     dataClass(
@@ -46,7 +47,7 @@ internal fun valueClassAnnotationScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // @CopyTo.Exclude wins over the conversion: id stays required, no default, and NO
         // "@Exclude ... has no effect" warning (suppressing a conversion default IS effective).
-        "excludeSuppressesConversion" to
+        "excludeSuppressesConversion" labels
             copyTo(
                 source =
                     dataClass(

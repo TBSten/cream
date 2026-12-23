@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun kdocValue(
@@ -39,12 +40,12 @@ private fun kdocValue(
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to
+        "description" labels
             sealedCopy(
                 sealedParent = singleChildParent(),
                 kdoc = kdocValue("Custom description for the type-preserving copy."),
             ),
-        "descriptionAndExamples" to
+        "descriptionAndExamples" labels
             sealedCopy(
                 sealedParent = singleChildParent(),
                 kdoc =

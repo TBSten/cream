@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun noEffectParent(): TypeSpec =
@@ -42,7 +43,7 @@ private fun noEffectParent(): TypeSpec =
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludedAbstractProperty" to
+        "excludedAbstractProperty" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -72,5 +73,5 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "excludeNoEffect" to copyToChildren(noEffectParent()),
+        "excludeNoEffect" labels copyToChildren(noEffectParent()),
     )

@@ -4,11 +4,12 @@ import com.squareup.kotlinpoet.INT
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "renamedAccessor" to
+        "renamedAccessor" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -32,7 +33,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "renameAvoidsMerge" to
+        "renameAvoidsMerge" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -59,7 +60,7 @@ internal fun propertyNameScenarios(): Generator<SnapshotScenario> =
             ),
         // The DefaultAccessorPropertyName token resolves to the annotated property's own name, so
         // a suffix derives a name per property instead of spelling each one out.
-        "derivedFromDefaultToken" to
+        "derivedFromDefaultToken" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",

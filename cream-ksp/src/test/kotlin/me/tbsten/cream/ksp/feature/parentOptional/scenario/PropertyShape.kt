@@ -17,6 +17,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun singleChildScenario(vararg props: Prop): SnapshotScenario =
@@ -133,7 +134,7 @@ private fun objectChildPropertyScenario(): SnapshotScenario =
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "mixedPrimitives" to
+        "mixedPrimitives" labels
             singleChildScenario(
                 parentOptionalProp("name"),
                 parentOptionalProp(
@@ -149,21 +150,21 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     type = DOUBLE,
                 ),
             ),
-        "nullableProp" to
+        "nullableProp" labels
             singleChildScenario(
                 parentOptionalProp(
                     name = "name",
                     type = STRING.copy(nullable = true),
                 ),
             ),
-        "collectionProp" to
+        "collectionProp" labels
             singleChildScenario(
                 parentOptionalProp(
                     name = "tags",
                     type = LIST.parameterizedBy(STRING),
                 ),
             ),
-        "customTypeProp" to
+        "customTypeProp" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -187,8 +188,8 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     Prop("value"),
                 ),
             ),
-        "typealiasPreserved" to typealiasScenario(),
-        "lateinitVarProp" to
+        "typealiasPreserved" labels typealiasScenario(),
+        "lateinitVarProp" labels
             bodyPropChildScenario(
                 PropertySpec
                     .builder(
@@ -199,7 +200,7 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     .addAnnotation(parentOptional())
                     .build(),
             ),
-        "delegatedProp" to
+        "delegatedProp" labels
             bodyPropChildScenario(
                 PropertySpec
                     .builder(
@@ -209,6 +210,6 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     .addAnnotation(parentOptional())
                     .build(),
             ),
-        "objectChildProperty" to objectChildPropertyScenario(),
-        "hardKeywordPropertyName" to singleChildScenario(parentOptionalProp("object")),
+        "objectChildProperty" labels objectChildPropertyScenario(),
+        "hardKeywordPropertyName" labels singleChildScenario(parentOptionalProp("object")),
     )

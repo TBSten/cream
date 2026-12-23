@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -23,7 +24,7 @@ internal fun valueClassVisibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // A private value class constructor cannot be called from generated code: id stays
         // required + warning.
-        "privateConstructorSkipsWrap" to
+        "privateConstructorSkipsWrap" labels
             copyTo(
                 source =
                     dataClass(
@@ -47,7 +48,7 @@ internal fun valueClassVisibilityScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         // An internal constructor in the SAME compilation is callable: id wraps normally.
-        "internalConstructorWraps" to
+        "internalConstructorWraps" labels
             copyTo(
                 source =
                     dataClass(
@@ -71,7 +72,7 @@ internal fun valueClassVisibilityScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         // A private underlying property cannot be read from generated code: id stays required + warning.
-        "privateUnderlyingSkipsUnwrap" to
+        "privateUnderlyingSkipsUnwrap" labels
             copyTo(
                 source =
                     dataClass(

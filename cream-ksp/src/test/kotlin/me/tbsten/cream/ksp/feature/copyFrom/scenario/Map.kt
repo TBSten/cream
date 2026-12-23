@@ -7,11 +7,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyMapping" to
+        "propertyMapping" labels
             copyFrom(
                 target =
                     dataClass(
@@ -29,7 +30,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("shared"),
                     ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             copyFrom(
                 target =
                     dataClass(
@@ -47,7 +48,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("shared"),
                     ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             copyFrom(
                 target =
                     dataClass(
@@ -67,7 +68,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
         // A .Map belonging to a DIFFERENT annotation must not remap this generation: the lookup
         // is scoped per GenerateSourceAnnotation, so the @CopyTo.Map on the source parameter
         // leaves targetName without an auto-copy default here.
-        "copyToMapOnSourceDoesNotApply" to
+        "copyToMapOnSourceDoesNotApply" labels
             copyFrom(
                 target =
                     dataClass(

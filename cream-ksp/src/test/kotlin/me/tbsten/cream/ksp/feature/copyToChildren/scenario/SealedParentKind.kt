@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun sealedClassParent(): TypeSpec =
@@ -44,7 +45,7 @@ private fun sealedClassChild(): TypeSpec =
 
 internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sealedInterfaceParent" to
+        "sealedInterfaceParent" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -64,8 +65,8 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "sealedClassParent" to copyToChildren(sealedClassParent()),
-        "nonSealedParentRejected" to
+        "sealedClassParent" labels copyToChildren(sealedClassParent()),
+        "nonSealedParentRejected" labels
             copyToChildren(
                 dataClass(
                     name = "Source",

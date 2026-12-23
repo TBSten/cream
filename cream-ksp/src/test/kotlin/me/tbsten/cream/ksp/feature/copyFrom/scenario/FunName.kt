@@ -15,6 +15,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.containing
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -59,7 +60,7 @@ internal fun funNameScenarios(): Generator<SnapshotScenario> {
             Prop("name"),
         )
     return Generator.snapshotScenarios(
-        "literalFunName" to
+        "literalFunName" labels
             copyFrom(
                 target =
                     dataClass(
@@ -69,7 +70,7 @@ internal fun funNameScenarios(): Generator<SnapshotScenario> {
                 source = source,
                 funName = literal("toState"),
             ),
-        "tokenFunName" to
+        "tokenFunName" labels
             copyFrom(
                 target =
                     dataClass(
@@ -79,7 +80,7 @@ internal fun funNameScenarios(): Generator<SnapshotScenario> {
                 source = source,
                 funName = prefixedToken("to"),
             ),
-        "literalFunNameSealedRejected" to
+        "literalFunNameSealedRejected" labels
             copyFrom(
                 target = sealedTarget(),
                 source = source,

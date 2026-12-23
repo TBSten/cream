@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun varargTarget(): TypeSpec =
@@ -42,7 +43,7 @@ private fun varargTarget(): TypeSpec =
 
 internal fun constructorScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "multipleConstructors" to
+        "multipleConstructors" labels
             copyFrom(
                 target =
                     dataClass(
@@ -77,7 +78,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "varargParameter" to
+        "varargParameter" labels
             copyFrom(
                 target = varargTarget(),
                 source =
@@ -86,7 +87,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "varargMatchedPrimitiveArray" to
+        "varargMatchedPrimitiveArray" labels
             copyFrom(
                 target = varargTarget(),
                 source =

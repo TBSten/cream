@@ -5,6 +5,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun allObjectsParent(): TypeSpec =
@@ -25,13 +26,13 @@ private fun allObjectsParent(): TypeSpec =
 
 internal fun notCopyToObjectScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "objectChildKept" to copyToChildren(dataAndObjectParent()),
-        "objectChildSuppressed" to
+        "objectChildKept" labels copyToChildren(dataAndObjectParent()),
+        "objectChildSuppressed" labels
             copyToChildren(
                 sealedParent = dataAndObjectParent(),
                 notCopyToObject = true,
             ),
-        "allObjectsSuppressedEmptyFile" to
+        "allObjectsSuppressedEmptyFile" labels
             copyToChildren(
                 sealedParent = allObjectsParent(),
                 notCopyToObject = true,

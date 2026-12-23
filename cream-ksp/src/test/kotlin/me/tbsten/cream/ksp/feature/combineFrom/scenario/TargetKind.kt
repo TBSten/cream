@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -24,12 +25,12 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
             Prop("name"),
         )
     return Generator.snapshotScenarios(
-        "objectTarget" to
+        "objectTarget" labels
             combineFrom(
                 target = TypeSpec.objectBuilder("Target").build(),
                 source,
             ),
-        "sealedInterfaceTarget" to
+        "sealedInterfaceTarget" labels
             combineFrom(
                 target =
                     sealedInterface(
@@ -41,7 +42,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
         // TODO(#132): combine lacks copy's concreteClassRejection, so abstract/inner/privateConstructor
         // targets emit uncompilable generated code (error on the generated file) instead of a clean
         // cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to
+        "abstractTarget" labels
             combineFrom(
                 target =
                     clazz(
@@ -55,7 +56,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                     ),
                 source,
             ),
-        "nonSealedInterfaceTarget" to
+        "nonSealedInterfaceTarget" labels
             combineFrom(
                 target =
                     TypeSpec
@@ -69,7 +70,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         ).build(),
                 source,
             ),
-        "enumTarget" to
+        "enumTarget" labels
             combineFrom(
                 target =
                     TypeSpec
@@ -79,7 +80,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         .build(),
                 source,
             ),
-        "innerTarget" to
+        "innerTarget" labels
             SnapshotScenario(
                 classWithNested(
                     name = "Outer",
@@ -90,7 +91,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                 ),
                 source,
             ),
-        "privateConstructorTarget" to
+        "privateConstructorTarget" labels
             combineFrom(
                 target =
                     clazz(

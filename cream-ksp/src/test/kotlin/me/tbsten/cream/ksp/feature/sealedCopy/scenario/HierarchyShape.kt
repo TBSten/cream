@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun nestedSealed(
@@ -60,7 +61,7 @@ private fun copyableNonDataChild(
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "dataClassChildren" to
+        "dataClassChildren" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -87,7 +88,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "transitiveNestedSealed" to
+        "transitiveNestedSealed" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -125,7 +126,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "noAbstractProperties" to
+        "noAbstractProperties" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -151,7 +152,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "nonDataClassWithCopyMember" to
+        "nonDataClassWithCopyMember" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",

@@ -21,6 +21,7 @@ import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.containing
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -129,19 +130,19 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
             Prop("name"),
         )
     return Generator.snapshotScenarios(
-        "objectTarget" to
+        "objectTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,
                 target = TypeSpec.objectBuilder("Target").build(),
             ),
-        "sealedInterfaceTarget" to
+        "sealedInterfaceTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,
                 target = sealedInterfaceTarget(),
             ),
-        "abstractTarget" to
+        "abstractTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,
@@ -156,7 +157,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         modifiers = listOf(ABSTRACT),
                     ),
             ),
-        "nonSealedInterfaceTarget" to
+        "nonSealedInterfaceTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,
@@ -171,7 +172,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                                 ).build(),
                         ).build(),
             ),
-        "enumTarget" to
+        "enumTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,
@@ -182,7 +183,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         .addEnumConstant("B")
                         .build(),
             ),
-        "innerTarget" to
+        "innerTarget" labels
             SnapshotScenario(
                 mappingHolder().withCopyMapping(
                     source = classNameOf("Source"),
@@ -201,7 +202,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                     ).asInner(),
                 ),
             ),
-        "privateConstructorTarget" to
+        "privateConstructorTarget" labels
             copyMapping(
                 holder = mappingHolder(),
                 source = source,

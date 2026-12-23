@@ -10,13 +10,14 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
     val t = TypeVariableName("T")
     val u = TypeVariableName("U")
     return Generator.snapshotScenarios(
-        "singleSource" to
+        "singleSource" labels
             combinedInto(
                 target =
                     dataClass(
@@ -36,7 +37,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "twoSources" to
+        "twoSources" labels
             combinedInto(
                 target =
                     dataClass(
@@ -63,7 +64,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "threeSources" to
+        "threeSources" labels
             combinedInto(
                 target =
                     dataClass(
@@ -101,7 +102,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "overlappingProperty" to
+        "overlappingProperty" labels
             combinedInto(
                 target =
                     dataClass(
@@ -133,7 +134,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "excludeSuppressesAcrossSources" to
+        "excludeSuppressesAcrossSources" labels
             combinedInto(
                 target =
                     dataClass(
@@ -168,7 +169,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "mapAcrossSources" to
+        "mapAcrossSources" labels
             combinedInto(
                 target =
                     dataClass(
@@ -188,7 +189,7 @@ internal fun multiSourceScenarios(): Generator<SnapshotScenario> {
                     ),
                 ),
             ),
-        "multiSourceGenerics" to
+        "multiSourceGenerics" labels
             combinedInto(
                 target =
                     dataClass(

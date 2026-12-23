@@ -34,6 +34,17 @@ internal interface GeneratorBuilder<Value> {
     infix fun String.case(value: Value)
 }
 
+/** Registers every one of [values], keeping their labels. */
+internal fun <Value> GeneratorBuilder<Value>.cases(values: List<GeneratorValue<Value>>) {
+    values.forEach { (label, value) ->
+        if (label == null) {
+            case(value)
+        } else {
+            label case value
+        }
+    }
+}
+
 private class GeneratorBuilderImpl<Value> : GeneratorBuilder<Value> {
     val collected = mutableListOf<GeneratorValue<Value>>()
 

@@ -11,11 +11,12 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "internalTargetClass" to
+        "internalTargetClass" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -38,7 +39,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                             ),
                     ),
             ),
-        "propertyVisibilities" to
+        "propertyVisibilities" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -63,7 +64,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                         Prop("extra"),
                     ),
             ),
-        "visibilityOverridePublic" to
+        "visibilityOverridePublic" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -82,7 +83,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                     ),
                 visibility = CopyVisibility.PUBLIC,
             ),
-        "visibilityOverrideInternal" to
+        "visibilityOverrideInternal" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -102,7 +103,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                 visibility = CopyVisibility.INTERNAL,
             ),
         // canReverse + visibility: the same modifier must land on BOTH the forward and reverse functions.
-        "visibilityOverrideReversed" to
+        "visibilityOverrideReversed" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =

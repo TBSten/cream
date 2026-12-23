@@ -9,13 +9,14 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "valueClassSource" to
+        "valueClassSource" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -26,7 +27,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                         Prop("value"),
                     ),
             ),
-        "plainClassSource" to
+        "plainClassSource" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -44,7 +45,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "sealedInterfaceSource" to
+        "sealedInterfaceSource" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =

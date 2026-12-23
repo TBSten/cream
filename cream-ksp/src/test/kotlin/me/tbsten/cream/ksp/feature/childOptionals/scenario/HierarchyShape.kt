@@ -5,11 +5,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "leafPropertiesSweep" to
+        "leafPropertiesSweep" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -38,7 +39,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "transitiveNestedLeaves" to
+        "transitiveNestedLeaves" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Root",
@@ -64,7 +65,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mergedSameNameLeafProps" to
+        "mergedSameNameLeafProps" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",

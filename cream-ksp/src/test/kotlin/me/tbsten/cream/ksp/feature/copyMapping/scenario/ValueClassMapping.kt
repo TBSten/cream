@@ -6,6 +6,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -18,7 +19,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // Source `id: String` -> Target `id: DomainId`: id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -38,7 +39,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // Source `id: DomainId` -> Target `id: String`: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
+        "unwrapFromValueClass" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -59,7 +60,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // canReverse: the forward function wraps (`DomainId(this.id)`), the generated reverse
         // function unwraps (`this.id.value`).
-        "canReverseWrapForwardUnwrapReverse" to
+        "canReverseWrapForwardUnwrapReverse" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -81,7 +82,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // properties = [Map("rawId", "id")] renames AND the types differ by the value class: the
         // remapped resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "propertiesRenamedWrap" to
+        "propertiesRenamedWrap" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =

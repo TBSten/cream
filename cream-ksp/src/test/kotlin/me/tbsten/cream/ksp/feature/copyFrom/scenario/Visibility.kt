@@ -11,11 +11,12 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyVisibilities" to
+        "propertyVisibilities" labels
             copyFrom(
                 target =
                     dataClass(
@@ -39,7 +40,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "internalTargetClass" to
+        "internalTargetClass" labels
             copyFrom(
                 target =
                     clazz(
@@ -61,7 +62,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "visibilityOverridePublic" to
+        "visibilityOverridePublic" labels
             copyFrom(
                 target =
                     dataClass(
@@ -75,7 +76,7 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                     ),
                 visibility = CopyVisibility.PUBLIC,
             ),
-        "visibilityOverrideInternal" to
+        "visibilityOverrideInternal" labels
             copyFrom(
                 target =
                     dataClass(

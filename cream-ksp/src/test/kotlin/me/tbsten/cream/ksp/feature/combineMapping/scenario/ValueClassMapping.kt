@@ -6,6 +6,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -18,7 +19,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // Primary SourceA `id: String` -> Target `id: DomainId`: id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -43,7 +44,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // Secondary SourceB `id: DomainId` -> Target `id: String`: id gets `= sourceB.id.value`.
-        "unwrapFromSecondarySource" to
+        "unwrapFromSecondarySource" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -69,7 +70,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // properties = [Map("rawId", "id")] renames AND the types differ by the value class: the
         // remapped resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "propertiesRenamedWrap" to
+        "propertiesRenamedWrap" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =

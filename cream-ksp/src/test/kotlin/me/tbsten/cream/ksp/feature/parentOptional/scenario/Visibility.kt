@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun childScenario(
@@ -43,7 +44,7 @@ private fun childScenario(
 
 internal fun visibilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "internalChildClass" to
+        "internalChildClass" labels
             childScenario(
                 childModifiers =
                     listOf(
@@ -51,9 +52,9 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
                         DATA,
                     ),
             ),
-        "internalProperty" to childScenario(propVisibility = INTERNAL),
-        "visibilityOverrideInternal" to childScenario(annotationVisibility = CopyVisibility.INTERNAL),
-        "visibilityOverridePublicOnInternalChild" to
+        "internalProperty" labels childScenario(propVisibility = INTERNAL),
+        "visibilityOverrideInternal" labels childScenario(annotationVisibility = CopyVisibility.INTERNAL),
+        "visibilityOverridePublicOnInternalChild" labels
             childScenario(
                 childModifiers =
                     listOf(
@@ -65,12 +66,12 @@ internal fun visibilityScenarios(): Generator<SnapshotScenario> =
         // A public accessor may *read* an internal property (the getter body is not part of the
         // signature); only signature exposure (internal receiver / property type) is rejected —
         // see the goldens ParentOptionalInvalidUsageTest/forcedPublic*.output.md.
-        "visibilityOverridePublicOnInternalProperty" to
+        "visibilityOverridePublicOnInternalProperty" labels
             childScenario(
                 propVisibility = INTERNAL,
                 annotationVisibility = CopyVisibility.PUBLIC,
             ),
-        "mergedNarrowestAnnotationWins" to
+        "mergedNarrowestAnnotationWins" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",

@@ -10,6 +10,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun sealedClassParent(): TypeSpec =
@@ -46,7 +47,7 @@ private fun sealedClassChild(): TypeSpec =
 
 internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sealedInterfaceParent" to
+        "sealedInterfaceParent" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -64,5 +65,5 @@ internal fun sealedParentKindScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "sealedClassParent" to SnapshotScenario(sealedClassParent()),
+        "sealedClassParent" labels SnapshotScenario(sealedClassParent()),
     )

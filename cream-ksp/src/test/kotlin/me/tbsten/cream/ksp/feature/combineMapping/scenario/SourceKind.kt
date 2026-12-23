@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
@@ -40,7 +41,7 @@ private fun annotationClassSource(
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "valueClassSource" to
+        "valueClassSource" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -58,7 +59,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "plainClassSource" to
+        "plainClassSource" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -79,7 +80,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "annotationClassSource" to
+        "annotationClassSource" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =

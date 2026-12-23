@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -36,8 +37,8 @@ private fun toTarget(target: TypeSpec): SnapshotScenario =
 
 internal fun targetKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "objectTarget" to toTarget(TypeSpec.objectBuilder("Target").build()),
-        "sealedInterfaceTarget" to
+        "objectTarget" labels toTarget(TypeSpec.objectBuilder("Target").build()),
+        "sealedInterfaceTarget" labels
             toTarget(
                 sealedInterface(
                     name = "Target",
@@ -47,7 +48,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
         // TODO(#132): combine reuses appendCombineToFunction, which lacks copy's concreteClassRejection, so
         // abstract/inner/privateConstructor targets emit uncompilable generated code (error on the generated
         // file) instead of a clean cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to
+        "abstractTarget" labels
             toTarget(
                 clazz(
                     name = "Target",
@@ -59,7 +60,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                     modifiers = listOf(ABSTRACT),
                 ),
             ),
-        "nonSealedInterfaceTarget" to
+        "nonSealedInterfaceTarget" labels
             toTarget(
                 TypeSpec
                     .interfaceBuilder("Target")
@@ -71,7 +72,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                             ).build(),
                     ).build(),
             ),
-        "enumTarget" to
+        "enumTarget" labels
             toTarget(
                 TypeSpec
                     .enumBuilder("Target")
@@ -79,7 +80,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                     .addEnumConstant("B")
                     .build(),
             ),
-        "innerTarget" to
+        "innerTarget" labels
             SnapshotScenario(
                 listOf(
                     mappingHolder().withCombineMapping(
@@ -109,7 +110,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "privateConstructorTarget" to
+        "privateConstructorTarget" labels
             toTarget(
                 clazz(
                     name = "Target",

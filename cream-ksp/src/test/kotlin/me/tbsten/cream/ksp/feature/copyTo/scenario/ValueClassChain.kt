@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -24,7 +25,7 @@ private val NULLABLE_STRING = STRING.copy(nullable = true)
 internal fun valueClassChainScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // String -> UserId(rawId: RawId(value: String)): id gets `= UserId(RawId(this.id))`.
-        "chainedWrap" to
+        "chainedWrap" labels
             copyTo(
                 source =
                     dataClass(
@@ -50,7 +51,7 @@ internal fun valueClassChainScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         // UserId(rawId: RawId(value: String)) -> String: id gets `= this.id.rawId.value`.
-        "chainedUnwrap" to
+        "chainedUnwrap" labels
             copyTo(
                 source =
                     dataClass(
@@ -76,7 +77,7 @@ internal fun valueClassChainScenarios(): Generator<SnapshotScenario> =
                 ),
             ),
         // String? -> UserId?: the chain wraps inside the safe call, `= this.id?.let { UserId(RawId(it)) }`.
-        "chainedWrapFromNullableSourceIntoNullableTarget" to
+        "chainedWrapFromNullableSourceIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(

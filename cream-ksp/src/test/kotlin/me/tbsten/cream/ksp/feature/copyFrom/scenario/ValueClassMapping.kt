@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -25,7 +26,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // String -> DomainId(value: String): id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             copyFrom(
                 target =
                     dataClass(
@@ -44,7 +45,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId(value: String) -> String: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
+        "unwrapFromValueClass" labels
             copyFrom(
                 target =
                     dataClass(
@@ -63,7 +64,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // Source `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
-        "underlyingTypeMismatch" to
+        "underlyingTypeMismatch" labels
             copyFrom(
                 target =
                     dataClass(
@@ -86,7 +87,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // @CopyFrom.Map("rawId") on the target parameter renames AND the types differ by the value
         // class: the `.Map` resolution converts too, `id: DomainId = DomainId(this.rawId)`.
-        "mapRenamedWrap" to
+        "mapRenamedWrap" labels
             copyFrom(
                 target =
                     dataClass(
@@ -107,7 +108,7 @@ internal fun valueClassMappingScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // @CopyFrom.Exclude wins over the conversion: id stays required, no default, and NO
         // "@Exclude ... has no effect" warning (suppressing a conversion default IS effective).
-        "excludeSuppressesConversion" to
+        "excludeSuppressesConversion" labels
             copyFrom(
                 target =
                     dataClass(

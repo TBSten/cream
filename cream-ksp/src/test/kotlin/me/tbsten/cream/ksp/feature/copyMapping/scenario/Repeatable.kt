@@ -6,6 +6,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> {
@@ -37,7 +38,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> {
             ),
         )
     return Generator.snapshotScenarios(
-        "multipleAnnotations" to
+        "multipleAnnotations" labels
             SnapshotScenario(
                 mappingHolder()
                     .withCopyMapping(

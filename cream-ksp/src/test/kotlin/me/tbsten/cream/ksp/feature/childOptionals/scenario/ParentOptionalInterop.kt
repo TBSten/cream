@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /**
@@ -89,7 +90,7 @@ private fun leafOfMiddle(): TypeSpec =
 
 internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "parentOptionalRenameRespected" to
+        "parentOptionalRenameRespected" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -113,7 +114,7 @@ internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "ownershipSplitAcrossAncestors" to
+        "ownershipSplitAcrossAncestors" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Root",
@@ -147,7 +148,7 @@ internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
             ),
         // An override of a parent-visible property normally gets no accessor, but an explicit
         // @ParentOptional rename must generate the renamed accessor instead of dropping silently.
-        "overrideRenameOnParentVisibleProperty" to
+        "overrideRenameOnParentVisibleProperty" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -173,5 +174,5 @@ internal fun parentOptionalInteropScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "intermediateSealedOwnProperty" to intermediateOwnPropertyScenario(),
+        "intermediateSealedOwnProperty" labels intermediateOwnPropertyScenario(),
     )

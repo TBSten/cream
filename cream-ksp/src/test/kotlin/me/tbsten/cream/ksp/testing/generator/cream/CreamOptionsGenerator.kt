@@ -10,7 +10,8 @@ import me.tbsten.cream.ksp.options.CopyFunNamingStrategy
 import me.tbsten.cream.ksp.options.CreamOptions
 import me.tbsten.cream.ksp.options.EscapeDot
 import me.tbsten.cream.ksp.testing.generator.Generator
-import me.tbsten.cream.ksp.testing.generator.GeneratorBuilder
+import me.tbsten.cream.ksp.testing.generator.GeneratorValue
+import me.tbsten.cream.ksp.testing.generator.cases
 import me.tbsten.cream.ksp.testing.generator.generator
 import me.tbsten.cream.ksp.testing.generator.util.combine
 import me.tbsten.cream.ksp.testing.generator.util.joinLabels
@@ -114,10 +115,16 @@ private fun CreamOptions.withDefaultNamingOptions(): CreamOptions =
  * 使える文字の繰り返し」（先頭=英字/アンダースコア、以降=英数字/アンダースコア）で常に有効な識別子を作る。
  */
 internal fun Generator.Companion.copyFunNamePrefix(
-    representativeValues: List<Pair<String?, String>> =
+    representativeValues: List<GeneratorValue<String>> =
         listOf(
-            "Default" to "copyTo", // CreamOptions.default.copyFunNamePrefix
-            "to" to "to",
+            GeneratorValue(
+                label = "Default",
+                value = "copyTo", // CreamOptions.default.copyFunNamePrefix
+            ),
+            GeneratorValue(
+                label = "to",
+                value = "to",
+            ),
         ),
 ) = generator {
     cases(representativeValues)
@@ -138,35 +145,56 @@ internal fun Generator.Companion.copyFunNamePrefix(
 
 /** `copyFunNamingStrategy` の軸 generator。default の under-package ＋ 対照的な simple-name / full-name。 */
 internal fun Generator.Companion.copyFunNamingStrategy(
-    representativeValues: List<Pair<String?, CopyFunNamingStrategy>> =
+    representativeValues: List<GeneratorValue<CopyFunNamingStrategy>> =
         listOf(
-            "Default" to CopyFunNamingStrategy.`under-package`, // CreamOptions.default.copyFunNamingStrategy
-            "simple-name" to CopyFunNamingStrategy.`simple-name`,
-            "full-name" to CopyFunNamingStrategy.`full-name`,
+            GeneratorValue(
+                label = "Default",
+                value = CopyFunNamingStrategy.`under-package`, // CreamOptions.default.copyFunNamingStrategy
+            ),
+            GeneratorValue(
+                label = "simple-name",
+                value = CopyFunNamingStrategy.`simple-name`,
+            ),
+            GeneratorValue(
+                label = "full-name",
+                value = CopyFunNamingStrategy.`full-name`,
+            ),
         ),
 ) = generator {
     cases(representativeValues)
-    Arb.of(representativeValues.map { it.second })
+    Arb.of(representativeValues.map { it.value })
 }
 
 /** `escapeDot` の軸 generator。default の lower-camel-case ＋ replace-to-underscore。 */
 internal fun Generator.Companion.escapeDot(
-    representativeValues: List<Pair<String?, EscapeDot>> =
+    representativeValues: List<GeneratorValue<EscapeDot>> =
         listOf(
-            "Default" to EscapeDot.`lower-camel-case`, // CreamOptions.default.escapeDot
-            "replace-to-underscore" to EscapeDot.`replace-to-underscore`,
+            GeneratorValue(
+                label = "Default",
+                value = EscapeDot.`lower-camel-case`, // CreamOptions.default.escapeDot
+            ),
+            GeneratorValue(
+                label = "replace-to-underscore",
+                value = EscapeDot.`replace-to-underscore`,
+            ),
         ),
 ) = generator {
     cases(representativeValues)
-    Arb.of(representativeValues.map { it.second })
+    Arb.of(representativeValues.map { it.value })
 }
 
 /** `notCopyToObject` の軸 generator。default の false ＋ true。 */
 internal fun Generator.Companion.notCopyToObject(
-    representativeValues: List<Pair<String?, Boolean>> =
+    representativeValues: List<GeneratorValue<Boolean>> =
         listOf(
-            "Default" to false, // CreamOptions.default.notCopyToObject
-            "true" to true,
+            GeneratorValue(
+                label = "Default",
+                value = false, // CreamOptions.default.notCopyToObject
+            ),
+            GeneratorValue(
+                label = "true",
+                value = true,
+            ),
         ),
 ) = generator {
     cases(representativeValues)
@@ -175,14 +203,20 @@ internal fun Generator.Companion.notCopyToObject(
 
 /** `defaultVisibility` の軸 generator。default の INHERIT ＋ 非 INHERIT な INTERNAL。 */
 internal fun Generator.Companion.defaultVisibility(
-    representativeValues: List<Pair<String?, CopyVisibility>> =
+    representativeValues: List<GeneratorValue<CopyVisibility>> =
         listOf(
-            "Default" to CopyVisibility.INHERIT, // CreamOptions.default.defaultVisibility
-            "INTERNAL" to CopyVisibility.INTERNAL,
+            GeneratorValue(
+                label = "Default",
+                value = CopyVisibility.INHERIT, // CreamOptions.default.defaultVisibility
+            ),
+            GeneratorValue(
+                label = "INTERNAL",
+                value = CopyVisibility.INTERNAL,
+            ),
         ),
 ) = generator {
     cases(representativeValues)
-    Arb.of(representativeValues.map { it.second })
+    Arb.of(representativeValues.map { it.value })
 }
 
 private fun creamOptionsLabel(options: CreamOptions): String {
@@ -204,15 +238,5 @@ private fun creamOptionsLabel(options: CreamOptions): String {
             prefix = "(",
             postfix = ")",
         )
-    }
-}
-
-private fun <T> GeneratorBuilder<T>.cases(representativeValues: List<Pair<String?, T>>) {
-    representativeValues.forEach { (label, representativeValue) ->
-        if (label == null) {
-            case(representativeValue)
-        } else {
-            label case representativeValue
-        }
     }
 }

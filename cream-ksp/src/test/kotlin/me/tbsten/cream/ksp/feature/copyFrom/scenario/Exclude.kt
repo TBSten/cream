@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 /** 同じプロパティに `@CopyFrom.Map` と `@CopyFrom.Exclude` の両方が付いた `Target`。 */
@@ -54,7 +55,7 @@ private fun mapAndExcludeOwner(): TypeSpec =
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludedProperty" to
+        "excludedProperty" labels
             copyFrom(
                 target =
                     dataClass(
@@ -76,7 +77,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "excludeNoEffect" to
+        "excludeNoEffect" labels
             copyFrom(
                 target =
                     dataClass(
@@ -94,7 +95,7 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "mapAndExclude" to
+        "mapAndExclude" labels
             copyFrom(
                 target = mapAndExcludeOwner(),
                 source =

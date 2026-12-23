@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun kdocValue(
@@ -39,7 +40,7 @@ private fun kdocValue(
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to
+        "description" labels
             combineFrom(
                 target =
                     dataClass(
@@ -63,7 +64,7 @@ internal fun kdocScenarios(): Generator<SnapshotScenario> =
                 ),
                 kdoc = kdocValue("Custom description for the combine function."),
             ),
-        "descriptionAndExamples" to
+        "descriptionAndExamples" labels
             combineFrom(
                 target =
                     dataClass(

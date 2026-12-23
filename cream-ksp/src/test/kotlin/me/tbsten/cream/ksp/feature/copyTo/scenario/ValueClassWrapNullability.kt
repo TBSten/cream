@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -24,7 +25,7 @@ private val NULLABLE_STRING = STRING.copy(nullable = true)
 internal fun valueClassWrapNullabilityScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // String -> DomainId?: the non-null wrap upcasts into the nullable parameter.
-        "wrapIntoNullableTarget" to
+        "wrapIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -43,7 +44,7 @@ internal fun valueClassWrapNullabilityScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // String? -> DomainId?: id gets `= this.id?.let { DomainId(it) }`.
-        "wrapFromNullableSourceIntoNullableTarget" to
+        "wrapFromNullableSourceIntoNullableTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -65,7 +66,7 @@ internal fun valueClassWrapNullabilityScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // String? -> DomainId (non-null): unsound (null cannot wrap), id stays required + warning.
-        "wrapFromNullableSourceIntoNonNullTarget" to
+        "wrapFromNullableSourceIntoNonNullTarget" labels
             copyTo(
                 source =
                     dataClass(
@@ -88,7 +89,7 @@ internal fun valueClassWrapNullabilityScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId(value: String?): a nullable source feeds the nullable underlying directly,
         // `= DomainId(this.id)` even into a non-null parameter.
-        "wrapNullableUnderlyingFromNullableSource" to
+        "wrapNullableUnderlyingFromNullableSource" labels
             copyTo(
                 source =
                     dataClass(

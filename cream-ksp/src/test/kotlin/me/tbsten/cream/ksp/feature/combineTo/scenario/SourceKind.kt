@@ -9,13 +9,14 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
 
 internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "valueClassSource" to
+        "valueClassSource" labels
             combinedInto(
                 target =
                     dataClass(
@@ -35,7 +36,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "plainClassSource" to
+        "plainClassSource" labels
             combinedInto(
                 target =
                     dataClass(
@@ -58,7 +59,7 @@ internal fun sourceKindScenarios(): Generator<SnapshotScenario> =
                     ),
                 ),
             ),
-        "sealedInterfaceSource" to
+        "sealedInterfaceSource" labels
             combinedInto(
                 target =
                     dataClass(

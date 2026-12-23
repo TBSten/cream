@@ -5,6 +5,7 @@ import me.tbsten.cream.KDoc
 import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun kdocValue(
@@ -62,15 +63,15 @@ private fun singleChildScenario(kdoc: CodeBlock): SnapshotScenario =
 
 internal fun kdocScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "description" to singleChildScenario(kdocValue("Custom description for the accessor.")),
-        "descriptionAndExamples" to
+        "description" labels singleChildScenario(kdocValue("Custom description for the accessor.")),
+        "descriptionAndExamples" labels
             singleChildScenario(
                 kdocValue(
                     description = "Read the payload without a cast.",
                     "# Recommended\n\nval payload = state.data",
                 ),
             ),
-        "mergedKdocUsesFirstEntry" to
+        "mergedKdocUsesFirstEntry" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",

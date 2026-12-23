@@ -5,6 +5,8 @@ import com.squareup.kotlinpoet.TypeSpec
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.of
 import me.tbsten.cream.ksp.testing.generator.Generator
+import me.tbsten.cream.ksp.testing.generator.GeneratorValue
+import me.tbsten.cream.ksp.testing.generator.cases
 import me.tbsten.cream.ksp.testing.generator.clazz.GeneratedPackage
 import me.tbsten.cream.ksp.testing.generator.generator
 
@@ -81,9 +83,16 @@ internal fun SnapshotScenario.plusDeclarations(vararg declarations: TypeSpec): S
         },
     )
 
-/** curated な (label -> scenario) 群を [Generator] に。arb は representative からの一様抽選。 */
-internal fun Generator.Companion.snapshotScenarios(vararg cases: Pair<String, SnapshotScenario>): Generator<SnapshotScenario> =
+/** [scenario] に、golden のファイル名になるラベルを付ける。[snapshotScenarios] に渡す。 */
+internal infix fun String.labels(scenario: SnapshotScenario): GeneratorValue<SnapshotScenario> =
+    GeneratorValue(
+        label = this,
+        value = scenario,
+    )
+
+/** curated なラベル付き scenario 群を [Generator] に。arb は representative からの一様抽選。 */
+internal fun Generator.Companion.snapshotScenarios(vararg cases: GeneratorValue<SnapshotScenario>): Generator<SnapshotScenario> =
     generator {
-        cases.forEach { (label, scenario) -> label case scenario }
-        Arb.of(cases.map { it.second })
+        cases(cases.asList())
+        Arb.of(cases.map { it.value })
     }

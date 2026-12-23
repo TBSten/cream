@@ -5,12 +5,13 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun sourceKindValidationScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "insufficientSources" to
+        "insufficientSources" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -30,7 +31,7 @@ internal fun sourceKindValidationScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "nonClassSource" to
+        "nonClassSource" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =

@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val copyTargetSimpleName =
@@ -49,14 +50,14 @@ private val target =
 
 internal fun funNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "literalFunName" to
+        "literalFunName" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources = sources,
                 target = target,
                 funName = literal("toCombinedModel"),
             ),
-        "tokenFunName" to
+        "tokenFunName" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources = sources,

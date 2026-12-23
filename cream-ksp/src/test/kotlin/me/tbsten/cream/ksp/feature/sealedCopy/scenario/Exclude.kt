@@ -12,6 +12,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val EXCLUDE = AnnotationSpec.builder(SealedCopy.Exclude::class).build()
@@ -44,7 +45,7 @@ private fun noEffectParent(): TypeSpec =
 
 internal fun excludeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludedAbstractProperty" to
+        "excludedAbstractProperty" labels
             sealedCopy(
                 sealedInterfaceParent(
                     name = "Source",
@@ -74,5 +75,5 @@ internal fun excludeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "excludeNoEffect" to sealedCopy(noEffectParent()),
+        "excludeNoEffect" labels sealedCopy(noEffectParent()),
     )

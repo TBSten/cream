@@ -11,6 +11,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
@@ -31,8 +32,8 @@ private fun samePropsScenario(vararg props: Prop): SnapshotScenario =
 
 internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "zeroProps" to samePropsScenario(),
-        "mixedPrimitives" to
+        "zeroProps" labels samePropsScenario(),
+        "mixedPrimitives" labels
             samePropsScenario(
                 Prop("name"),
                 Prop(
@@ -48,21 +49,21 @@ internal fun propertyShapeScenarios(): Generator<SnapshotScenario> =
                     type = DOUBLE,
                 ),
             ),
-        "nullableProp" to
+        "nullableProp" labels
             samePropsScenario(
                 Prop(
                     name = "name",
                     type = STRING.copy(nullable = true),
                 ),
             ),
-        "collectionProp" to
+        "collectionProp" labels
             samePropsScenario(
                 Prop(
                     name = "tags",
                     type = LIST.parameterizedBy(STRING),
                 ),
             ),
-        "customTypeProp" to
+        "customTypeProp" labels
             copyToChildren(
                 sealedParent =
                     sealedInterfaceParent(

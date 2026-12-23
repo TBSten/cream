@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun enumLeaf(): TypeSpec =
@@ -20,7 +21,7 @@ private fun enumLeaf(): TypeSpec =
 
 internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "dataClassChildren" to
+        "dataClassChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -46,7 +47,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "sharedPropsDirectChildren" to
+        "sharedPropsDirectChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -73,7 +74,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "transitiveSharedProps" to
+        "transitiveSharedProps" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -97,7 +98,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "objectChild" to
+        "objectChild" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -110,7 +111,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "nestedSealedChildren" to
+        "nestedSealedChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -147,7 +148,7 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "mixedChildren" to
+        "mixedChildren" labels
             copyToChildren(
                 sealedInterfaceParent(
                     name = "Source",
@@ -184,10 +185,10 @@ internal fun hierarchyShapeScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "enumChildRejected" to
+        "enumChildRejected" labels
             copyToChildren(
                 sealedParent = sealedInterfaceParent("Source"),
                 enumLeaf(),
             ),
-        "noChildren" to copyToChildren(sealedInterfaceParent("Source")),
+        "noChildren" labels copyToChildren(sealedInterfaceParent("Source")),
     )

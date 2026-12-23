@@ -8,6 +8,7 @@ import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun deprecated(
@@ -31,7 +32,7 @@ private fun deprecated(
 
 internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "deprecatedSourceClass" to
+        "deprecatedSourceClass" labels
             copyTo(
                 source =
                     clazz(
@@ -46,7 +47,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "deprecationLevelError" to
+        "deprecationLevelError" labels
             copyTo(
                 source =
                     dataClass(
@@ -68,7 +69,7 @@ internal fun deprecatedScenarios(): Generator<SnapshotScenario> =
                         Prop("name"),
                     ),
             ),
-        "deprecatedSourceProperty" to
+        "deprecatedSourceProperty" labels
             copyTo(
                 source =
                     dataClass(

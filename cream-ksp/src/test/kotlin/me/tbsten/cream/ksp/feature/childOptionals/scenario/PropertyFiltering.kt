@@ -11,11 +11,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "parentVisiblePropertiesSkipped" to
+        "parentVisiblePropertiesSkipped" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -36,7 +37,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "privatePropertiesSkippedSilently" to
+        "privatePropertiesSkippedSilently" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -61,7 +62,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "privateChildClassSkippedSilently" to
+        "privateChildClassSkippedSilently" labels
             childOptionals(
                 sealedParent =
                     sealedInterfaceParent(
@@ -88,7 +89,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "bodyPropertiesIncluded" to
+        "bodyPropertiesIncluded" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -121,7 +122,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
         // skips it WITH a warning (pinned in the Console facet) while `label` still generates —
         // an explicit @ParentOptional on such a property errors instead (see
         // the golden ParentOptionalInvalidUsageTest/typeParameterNotPinnedByParent.output.md).
-        "unpinnedGenericPropertySkippedWithWarning" to
+        "unpinnedGenericPropertySkippedWithWarning" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",
@@ -150,7 +151,7 @@ internal fun propertyFilteringScenarios(): Generator<SnapshotScenario> =
             ),
         // A member *extension* property (`val String.suffix`) cannot be read by an accessor
         // (no extension receiver to supply) — the sweep skips it silently; `data` still generates.
-        "extensionPropertiesSkippedSilently" to
+        "extensionPropertiesSkippedSilently" labels
             childOptionals(
                 sealedInterfaceParent(
                     name = "Source",

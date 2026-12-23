@@ -7,11 +7,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun excludesScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "excludeSharedProp" to
+        "excludeSharedProp" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -34,7 +35,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                     ),
                 excludes = listOf("shared"),
             ),
-        "excludeMappedProperty" to
+        "excludeMappedProperty" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -58,7 +59,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                     ),
                 excludes = listOf("targetName"),
             ),
-        "excludeUnmatchedName" to
+        "excludeUnmatchedName" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -77,7 +78,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                     ),
                 excludes = listOf("missing"),
             ),
-        "excludeSharedPropWithCanReverse" to
+        "excludeSharedPropWithCanReverse" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -101,7 +102,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
                 canReverse = true,
                 excludes = listOf("shared"),
             ),
-        "excludeMappedPropertyWithCanReverse" to
+        "excludeMappedPropertyWithCanReverse" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =
@@ -128,7 +129,7 @@ internal fun excludesScenarios(): Generator<SnapshotScenario> =
             ),
         // The unmatched warning must fire ONCE (not once per direction) and name the entry as
         // the user wrote it, even though the reverse pass evaluates a Map-translated spelling.
-        "excludeUnmatchedNameWithCanReverse" to
+        "excludeUnmatchedNameWithCanReverse" labels
             copyMapping(
                 holder = mappingHolder(),
                 source =

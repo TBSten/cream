@@ -10,6 +10,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val copyTargetSimpleName =
@@ -116,39 +117,39 @@ private fun singleTransitiveLeafParent(): TypeSpec =
 internal fun funNameScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // A per-target token renames every leaf's function uniquely (intoLoading / intoDone).
-        "tokenFunName" to
+        "tokenFunName" labels
             copyToChildren(
                 sealedParent = twoLeafParent(),
                 funName = prefixedToken("into"),
             ),
         // DefaultCopyFunctionName keeps cream's derived per-leaf name and only appends a suffix.
-        "defaultSuffixFunName" to
+        "defaultSuffixFunName" labels
             copyToChildren(
                 sealedParent = twoLeafParent(),
                 funName = suffixedDefault("OrNull"),
             ),
         // A plain literal on a multi-leaf parent would collide across leaves and is rejected.
-        "literalFunNameRejected" to
+        "literalFunNameRejected" labels
             copyToChildren(
                 sealedParent = twoLeafParent(),
                 funName = literal("toState"),
             ),
         // A plain literal is allowed when only one function is generated (single direct leaf).
-        "singleLeafLiteralFunName" to
+        "singleLeafLiteralFunName" labels
             copyToChildren(
                 sealedParent = singleLeafParent(),
                 funName = literal("toState"),
             ),
         // A plain literal is allowed when the transitive concrete-leaf set is a single function, even
         // though the direct child is sealed (one sealed child -> one concrete leaf).
-        "singleTransitiveLeafLiteralFunName" to
+        "singleTransitiveLeafLiteralFunName" labels
             copyToChildren(
                 sealedParent = singleTransitiveLeafParent(),
                 funName = literal("toState"),
             ),
         // notCopyToObject suppresses the object leaf, leaving a single generated function, so a plain
         // literal funName is fine even though two leaves exist.
-        "notCopyToObjectSingleLeafLiteralFunName" to
+        "notCopyToObjectSingleLeafLiteralFunName" labels
             copyToChildren(
                 sealedParent = dataAndObjectParent(),
                 funName = literal("toState"),

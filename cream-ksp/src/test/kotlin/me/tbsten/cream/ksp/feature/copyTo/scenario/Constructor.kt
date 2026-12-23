@@ -15,6 +15,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun varargTarget(
@@ -50,7 +51,7 @@ private fun varargTarget(
 
 internal fun constructorScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "multipleConstructors" to
+        "multipleConstructors" labels
             copyTo(
                 source =
                     dataClass(
@@ -85,7 +86,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                             ),
                     ),
             ),
-        "varargParameter" to
+        "varargParameter" labels
             copyTo(
                 source =
                     dataClass(
@@ -94,7 +95,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                     ),
                 target = varargTarget(),
             ),
-        "varargMatchedPrimitiveArray" to
+        "varargMatchedPrimitiveArray" labels
             copyTo(
                 source =
                     dataClass(
@@ -111,7 +112,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                     ),
                 target = varargTarget(),
             ),
-        "varargMatchedObjectArray" to
+        "varargMatchedObjectArray" labels
             copyTo(
                 source =
                     dataClass(
@@ -128,7 +129,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                         elementType = STRING,
                     ),
             ),
-        "varargNullableArrayRequired" to
+        "varargNullableArrayRequired" labels
             copyTo(
                 source =
                     dataClass(
@@ -145,7 +146,7 @@ internal fun constructorScenarios(): Generator<SnapshotScenario> =
                     ),
                 target = varargTarget(),
             ),
-        "varargInMiddle" to
+        "varargInMiddle" labels
             copyTo(
                 source =
                     dataClass(

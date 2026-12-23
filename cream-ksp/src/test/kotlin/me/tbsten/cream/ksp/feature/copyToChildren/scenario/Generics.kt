@@ -13,6 +13,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private fun genericHierarchy(typeVariable: TypeVariableName): TypeSpec {
@@ -39,8 +40,8 @@ private fun genericHierarchy(typeVariable: TypeVariableName): TypeSpec {
 
 internal fun genericsScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "sharedTypeParam" to copyToChildren(genericHierarchy(TypeVariableName("T"))),
-        "boundedTypeParam" to
+        "sharedTypeParam" labels copyToChildren(genericHierarchy(TypeVariableName("T"))),
+        "boundedTypeParam" labels
             copyToChildren(
                 genericHierarchy(
                     TypeVariableName(

@@ -6,11 +6,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "propertyMapping" to
+        "propertyMapping" labels
             copyTo(
                 source =
                     dataClass(
@@ -28,7 +29,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("shared"),
                     ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             copyTo(
                 source =
                     dataClass(
@@ -46,7 +47,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         Prop("shared"),
                     ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             copyTo(
                 source =
                     dataClass(

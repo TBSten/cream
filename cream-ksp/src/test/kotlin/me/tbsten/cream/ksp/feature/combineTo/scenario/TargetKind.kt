@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.classWithNested
 import me.tbsten.cream.ksp.testing.poet.clazz
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.sealedInterface
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
@@ -24,12 +25,12 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
             Prop("name"),
         )
     return Generator.snapshotScenarios(
-        "objectTarget" to
+        "objectTarget" labels
             combineTo(
                 source = source,
                 target = TypeSpec.objectBuilder("Target").build(),
             ),
-        "sealedInterfaceTarget" to
+        "sealedInterfaceTarget" labels
             combineTo(
                 source = source,
                 target =
@@ -41,7 +42,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
         // TODO(#132): combine lacks copy's concreteClassRejection, so abstract/inner/privateConstructor
         // targets emit uncompilable generated code (error on the generated file) instead of a clean
         // cream rejection. These goldens freeze that known bug until #132 is fixed.
-        "abstractTarget" to
+        "abstractTarget" labels
             combineTo(
                 source = source,
                 target =
@@ -55,7 +56,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         modifiers = listOf(ABSTRACT),
                     ),
             ),
-        "nonSealedInterfaceTarget" to
+        "nonSealedInterfaceTarget" labels
             combineTo(
                 source = source,
                 target =
@@ -69,7 +70,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                                 ).build(),
                         ).build(),
             ),
-        "enumTarget" to
+        "enumTarget" labels
             combineTo(
                 source = source,
                 target =
@@ -79,7 +80,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         .addEnumConstant("B")
                         .build(),
             ),
-        "innerTarget" to
+        "innerTarget" labels
             SnapshotScenario(
                 source.withCombineTo(
                     classNameOf(
@@ -95,7 +96,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                     ).asInner(),
                 ),
             ),
-        "privateConstructorTarget" to
+        "privateConstructorTarget" labels
             combineTo(
                 source = source,
                 target =
@@ -109,7 +110,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                         constructorVisibility = PRIVATE,
                     ),
             ),
-        "duplicateTargetRejected" to
+        "duplicateTargetRejected" labels
             SnapshotScenario(
                 source.withCombineTo(
                     classNameOf("Target"),
@@ -120,7 +121,7 @@ internal fun targetKindScenarios(): Generator<SnapshotScenario> {
                     Prop("name"),
                 ),
             ),
-        "annotationClassTarget" to
+        "annotationClassTarget" labels
             combineTo(
                 source = source,
                 target = TypeSpec.annotationBuilder("Target").build(),

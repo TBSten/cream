@@ -11,11 +11,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun repeatableScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "stackedVariants" to
+        "stackedVariants" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",
@@ -48,7 +49,7 @@ internal fun repeatableScenarios(): Generator<SnapshotScenario> =
                         ),
                 ),
             ),
-        "duplicateFunNameRejected" to
+        "duplicateFunNameRejected" labels
             SnapshotScenario(
                 sealedInterfaceParent(
                     name = "Source",

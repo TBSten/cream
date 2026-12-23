@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val taggedPartnerSource =
@@ -23,7 +24,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
             COMPARABLE.parameterizedBy(TypeVariableName("T")),
         )
     return Generator.snapshotScenarios(
-        "targetOnlyTypeParam" to
+        "targetOnlyTypeParam" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -46,7 +47,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                         typeVariables = listOf(t),
                     ),
             ),
-        "sourceOnlyTypeParam" to
+        "sourceOnlyTypeParam" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -67,7 +68,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                         Prop("tag"),
                     ),
             ),
-        "sharedTypeParam" to
+        "sharedTypeParam" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -93,7 +94,7 @@ internal fun genericsScenarios(): Generator<SnapshotScenario> {
                         typeVariables = listOf(t),
                     ),
             ),
-        "boundedTypeParam" to
+        "boundedTypeParam" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =

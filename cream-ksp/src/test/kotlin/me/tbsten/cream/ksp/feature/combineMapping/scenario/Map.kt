@@ -6,11 +6,12 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 internal fun mapScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
-        "singleMapping" to
+        "singleMapping" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -40,7 +41,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "multipleMappings" to
+        "multipleMappings" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -80,7 +81,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "mapToNonexistentProperty" to
+        "mapToNonexistentProperty" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =
@@ -110,7 +111,7 @@ internal fun mapScenarios(): Generator<SnapshotScenario> =
                         ),
                     ),
             ),
-        "mapOverridesNameMatch" to
+        "mapOverridesNameMatch" labels
             combineMapping(
                 holder = mappingHolder(),
                 sources =

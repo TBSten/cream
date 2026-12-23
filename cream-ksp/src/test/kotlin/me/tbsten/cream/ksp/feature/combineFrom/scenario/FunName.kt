@@ -7,6 +7,7 @@ import me.tbsten.cream.ksp.testing.generator.Generator
 import me.tbsten.cream.ksp.testing.poet.Prop
 import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.dataClass
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 
 private val copyTargetSimpleName =
@@ -52,14 +53,14 @@ internal fun funNameScenarios(): Generator<SnapshotScenario> {
             ),
         )
     return Generator.snapshotScenarios(
-        "literalFunName" to
+        "literalFunName" labels
             combineFrom(
                 target = target,
                 sourceA,
                 sourceB,
                 funName = literal("toTargetState"),
             ),
-        "tokenFunName" to
+        "tokenFunName" labels
             combineFrom(
                 target = target,
                 sourceA,

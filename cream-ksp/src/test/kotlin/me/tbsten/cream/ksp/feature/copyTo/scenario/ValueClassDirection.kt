@@ -14,6 +14,7 @@ import me.tbsten.cream.ksp.testing.poet.SnapshotScenario
 import me.tbsten.cream.ksp.testing.poet.classNameOf
 import me.tbsten.cream.ksp.testing.poet.dataClass
 import me.tbsten.cream.ksp.testing.poet.inputFileSpec
+import me.tbsten.cream.ksp.testing.poet.labels
 import me.tbsten.cream.ksp.testing.poet.plusDeclarations
 import me.tbsten.cream.ksp.testing.poet.snapshotScenarios
 import me.tbsten.cream.ksp.testing.poet.valueClass
@@ -22,7 +23,7 @@ import me.tbsten.cream.ksp.testing.poet.valueClass
 internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
     Generator.snapshotScenarios(
         // String -> DomainId(value: String): id gets `= DomainId(this.id)`.
-        "wrapIntoValueClass" to
+        "wrapIntoValueClass" labels
             copyTo(
                 source =
                     dataClass(
@@ -41,7 +42,7 @@ internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // DomainId(value: String) -> String: id gets `= this.id.value`.
-        "unwrapFromValueClass" to
+        "unwrapFromValueClass" labels
             copyTo(
                 source =
                     dataClass(
@@ -60,7 +61,7 @@ internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
                     ),
             ).plusDeclarations(valueClass("DomainId")),
         // Source `id: Int` vs DomainId(value: String): underlying type mismatch, id stays required.
-        "underlyingTypeMismatch" to
+        "underlyingTypeMismatch" labels
             copyTo(
                 source =
                     dataClass(
@@ -83,7 +84,7 @@ internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
             ).plusDeclarations(valueClass("DomainId")),
         // typealias DomainIdAlias = DomainId as the parameter type: the wrap constructor call
         // renders the RESOLVED class (`DomainId(this.id)`), not the alias.
-        "typealiasTarget" to
+        "typealiasTarget" labels
             SnapshotScenario(
                 listOf(
                     inputFileSpec(
@@ -115,7 +116,7 @@ internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
         // Holder(wrapper: Wrapper) -> Wrapper(raw: Any): BOTH directions apply (unwrap extracts
         // the exact Wrapper, wrap would box the Holder into Any) — unwrap wins deterministically,
         // `= this.item.wrapper`.
-        "unwrapWinsOverWrap" to
+        "unwrapWinsOverWrap" labels
             copyTo(
                 source =
                     dataClass(
@@ -149,7 +150,7 @@ internal fun valueClassDirectionScenarios(): Generator<SnapshotScenario> =
             ),
         // Two DIFFERENT value classes over the same underlying: unwrap + re-wrap is never mixed,
         // id stays required.
-        "differentValueClassesMismatch" to
+        "differentValueClassesMismatch" labels
             copyTo(
                 source =
                     dataClass(
