@@ -1,0 +1,103 @@
+# Re-runs CI jobs that GitHub never assigned a runner to (typically macOS, when capacity is short).
+#
+# Such a job never starts, so a retry step inside the job cannot help. This workflow watches the CI
+# run from outside, waits, and re-runs the failed jobs. Real test failures are not retried.
+#
+# Note: `workflow_run` only fires for the version of this file on the default branch.
+name: Rerun unacquired jobs
+
+on:
+  workflow_run:
+    workflows: [ "Java CI with Gradle" ]
+    types: [ completed ]
+
+permissions:
+  actions: write # re-run jobs
+  checks: read # read job annotations
+
+# One watcher per CI run. A watcher queued behind another re-reads the latest state when it starts.
+concurrency:
+  group: rerun-unacquired-jobs-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait and re-run jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          MAX_ATTEMPTS: 4 # including the first run
+          WAIT_SECONDS: 600
+          POLL_SECONDS: 60
+        run: |
+          set -euo pipefail
+          run_api="repos/$REPO/actions/runs/$RUN_ID"
+
+          # Succeeds only if a job never got a runner and no job failed by itself.
+          # Fail-fast also cancels jobs before they get a runner, so check the annotation too.
+          only_unacquired() {
+            local jobs ids id messages
+            jobs=$(gh api "$run_api/attempts/$1/jobs?per_page=100")
+            if jq -e 'any(.jobs[]; .conclusion == "failure" or .conclusion == "timed_out")' <<<"$jobs" >/dev/null; then
+              echo "A job failed by itself."
+              return 1
+            fi
+            ids=$(jq -r '.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0) | .id' <<<"$jobs")
+            for id in $ids; do
+              messages=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message')
+              if [[ "$messages" == *"was not acquired by Runner"* ]]; then
+                return 0
+              fi
+            done
+            echo "No job was left without a runner."
+            return 1
+          }
+
+          # Loops here instead of relying on `workflow_run` firing again, because events caused by
+          # GITHUB_TOKEN generally do not start new workflow runs.
+          while true; do
+            run=$(gh api "$run_api")
+            attempt=$(jq -r .run_attempt <<<"$run")
+            if [[ $(jq -r .conclusion <<<"$run") != failure ]]; then
+              echo "Attempt $attempt is not a completed failure. Nothing to do."
+              exit 0
+            fi
+            if ! only_unacquired "$attempt"; then
+              echo "Not re-running attempt $attempt."
+              exit 0
+            fi
+            if (( attempt >= MAX_ATTEMPTS )); then
+              echo "::warning::No runner was available after $attempt attempts. Giving up."
+              exit 0
+            fi
+
+            echo "Attempt $attempt never got a runner. Waiting ${WAIT_SECONDS}s."
+            sleep "$WAIT_SECONDS"
+
+            # Skip if someone re-ran it, or a newer commit replaced it, while we waited.
+            state=$(gh api "$run_api" --jq '"\(.run_attempt) \(.status)"')
+            if [[ "$state" != "$attempt completed" ]]; then
+              echo "The run was already re-run (now: $state)."
+              exit 0
+            fi
+            latest=$(gh api -X GET "repos/$REPO/actions/workflows/$(jq -r .workflow_id <<<"$run")/runs" \
+              -f branch="$(jq -r .head_branch <<<"$run")" -f event="$(jq -r .event <<<"$run")" \
+              -F per_page=1 --jq '.workflow_runs[0].id')
+            if [[ "$latest" != "$RUN_ID" ]]; then
+              echo "A newer run ($latest) replaced this one."
+              exit 0
+            fi
+
+            gh api -X POST "$run_api/rerun-failed-jobs"
+            echo "Started attempt $((attempt + 1))."
+
+            until state=$(gh api "$run_api" --jq '"\(.run_attempt) \(.status)"') &&
+              [[ "${state#* }" == completed ]] && (( ${state% *} > attempt )); do
+              sleep "$POLL_SECONDS"
+            done
+          done
