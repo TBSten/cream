@@ -6,6 +6,7 @@ plugins {
 
 kotlin {
     explicitApi()
+    compilerOptions.allWarningsAsErrors.set(true)
     jvmToolchain(
         libs.versions.jvm
             .get()

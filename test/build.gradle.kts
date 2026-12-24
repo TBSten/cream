@@ -31,6 +31,8 @@ android {
 }
 
 kotlin {
+    compilerOptions.allWarningsAsErrors.set(true)
+
     jvmToolchain(
         libs.versions.jvm
             .get()
